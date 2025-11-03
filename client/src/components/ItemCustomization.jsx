@@ -1,9 +1,10 @@
-import '../styles/cashier.css';
+import '../styles/menu.css';
 
-export default function ItemCustomization(props) {
+export default function ItemCustomization({item, onExit}) {
     return (
     <>
-    <h1 className="item-popup">Item</h1>
+    <button onClick={() => onExit(null)} className="exit-button">BACK</button> 
+    <h1 className="item-popup">{item.name}</h1>
     </>
     );
 };

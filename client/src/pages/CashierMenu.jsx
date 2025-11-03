@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 import {Link} from 'react-router-dom';
 import { getMenuItems } from '../services/menuService';
-import '../styles/cashier.css';
+import '../styles/menu.css';
 import ItemCustomization from '../components/ItemCustomization';
-import Grid from '@mui/material/Grid'
+import TeaSeriesGrid from '../components/TeaSeriesGrid';
+import Blur from '../components/Blur';
+
 /*
-format:
+intended format for props passed to checkout
 
 order = {
   orderId, price, etc. (fields in database)
@@ -13,7 +15,6 @@ order = {
 orderItems: {
     orderItemId, orderId, etc. (fields in database)
 
-    Except, you can also include toppings as a nested object.
     toppings: {
       toppingId, name, etc... (fields in database)
     }
@@ -21,7 +22,7 @@ orderItems: {
 */
 export default function CashierMenu() {
   const [menuItems, setMenuItems] = useState([]);
-  const [itemIsOpen, setItemIsOpen] = useState(false);
+  const [itemOpen, setItemOpen] = useState(false);
   const [order, setOrder] = useState([]);
   const [orderItems, setOrderItems] = useState([]);
 
@@ -33,41 +34,23 @@ export default function CashierMenu() {
     loadMenu();
   }, [])
 
-  function getTeaSeries(teaid) {
-    return (
-      <Grid container spacing={2} columns={6}>
-        {menuItems.filter(function(item) { return item.baseteaid === teaid; }).map(item => (
-          <Grid size={1} key={item.id}>
-            <button onClick={() => setItemIsOpen(true)} className="menu-card" >
-              <h4>{item.name}</h4>
-              ${Number(item.price).toFixed(2)}
-            </button>
-          </Grid>
-        ))}
-      </Grid>
-    );
-  }
-
   return (
     <>
+    <h1>Drink Menu</h1>
     <h2>Black Tea Series</h2>
-    <Grid>
-      {getTeaSeries(1)}
-    </Grid>
+    <TeaSeriesGrid menuItems={menuItems} teaId={1} onClick={setItemOpen} />
 
     <h2>Green Tea Series</h2>
-    <Grid>
-      {getTeaSeries(2)}
-    </Grid>
+    <TeaSeriesGrid menuItems={menuItems} teaId={2} onClick={setItemOpen} />
 
     <h2>Oolong Tea Series</h2>
-    <Grid>
-      {getTeaSeries(3)}
-    </Grid>
+    <TeaSeriesGrid menuItems={menuItems} teaId={3} onClick={setItemOpen} />
 
-    {itemIsOpen && <ItemCustomization />}
+    {itemOpen && <Blur />}
+    {itemOpen && <ItemCustomization item={itemOpen} onExit={setItemOpen} />}
 
-    <Link to="/cashierCheckout" state={{order: order, orderItems: orderItems, testString: "Hi"}} className="checkout-button">
+    <br></br>
+    <Link to="/cashierCheckout" state={{order: order, orderItems: orderItems}} className="checkout-button">
       Checkout 
     </Link>
     </>
