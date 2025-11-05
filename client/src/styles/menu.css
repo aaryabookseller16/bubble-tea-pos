@@ -37,6 +37,47 @@
   z-index: 1000;
 }
 
+.customization-label {
+  position: fixed;
+  left: 11%;
+  z-index: 1001;
+  font-size: 20;
+}
+
+.customization-label.ice {
+  top: 19%;
+}
+
+.customization-label.sugar {
+  top: 29%;
+}
+
+.customization-label.size {
+  top: 39%;
+}
+
+.customization-label.tea {
+  top: 49%;
+}
+
+.notes {
+  position: fixed;
+  top: 59%;
+  left: 12%;
+  height: 20%;
+  width: 20%;
+}
+
+.add-item-button {
+  position: fixed;
+  top: 58%; 
+  left: 57%;
+  height: 20%;
+  width: 30%;
+  background-color: #5555ff;
+  color: white;
+}
+
 .checkout-button {
   display: flex;
   justify-content: center;
@@ -113,7 +154,23 @@
 
 .item-name {
   position: fixed;
-  top: 10%;
-  left: 50%;
+  top: 5%;
+  left: 35%;
   z-index: 1001;
+}
+
+.topping-grid {
+  position: fixed;
+  top: 22%;
+  left: 40%;
+  width: 40%;
+  height: 30%;
+}
+
+.topping-button {
+  background-color: white;
+  width: 100%;
+  height: 100%;
+  min-height: 90px;
+  text-align: center;
 }

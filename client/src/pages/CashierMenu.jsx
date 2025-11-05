@@ -1,29 +1,18 @@
 import { useEffect, useState } from 'react';
 import {Link} from 'react-router-dom';
 import { getMenuItems } from '../services/menuService';
+import { getNextOrderId, getNextOrderItemId } from '../services/orderService';
 import '../styles/menu.css';
 import ItemCustomization from '../components/ItemCustomization';
 import TeaSeriesGrid from '../components/TeaSeriesGrid';
 import Blur from '../components/Blur';
 
-/*
-intended format for props passed to checkout
-
-order = {
-  orderId, price, etc. (fields in database)
-}
-orderItems: {
-    orderItemId, orderId, etc. (fields in database)
-
-    toppings: {
-      toppingId, name, etc... (fields in database)
-    }
-}
-*/
 export default function CashierMenu() {
   const [menuItems, setMenuItems] = useState([]);
   const [itemOpen, setItemOpen] = useState(false);
   const [order, setOrder] = useState([]);
+  const [orderId, setOrderId] = useState(-1);
+  const [orderItemId, setOrderItemId] = useState(-1);
   const [orderItems, setOrderItems] = useState([]);
 
   useEffect(() => {
@@ -32,7 +21,21 @@ export default function CashierMenu() {
       setMenuItems(items);
     }
     loadMenu();
+
+    async function loadOrderId() {
+      const id = await getNextOrderId();
+      setOrderId(id.nextId);
+    }
+    loadOrderId();
+
+    async function loadOrderItemId() {
+      const itemId = await getNextOrderItemId();
+      setOrderItemId(itemId.nextId);
+    }
+    loadOrderItemId();
   }, [])
+
+  console.log(orderItems);
 
   return (
     <>
@@ -47,7 +50,12 @@ export default function CashierMenu() {
     <TeaSeriesGrid menuItems={menuItems} teaId={3} onClick={setItemOpen} />
 
     {itemOpen && <Blur />}
-    {itemOpen && <ItemCustomization item={itemOpen} onExit={setItemOpen} />}
+    {itemOpen && <ItemCustomization 
+        item={itemOpen} 
+        orderId={orderId} 
+        orderItemId={orderItemId + orderItems.length} 
+        onExit={setItemOpen} 
+        onSuccess={(newItem) => setOrderItems([...orderItems, newItem])} />}
 
     <br></br>
     <Link to="/cashierCheckout" state={{order: order, orderItems: orderItems}} className="checkout-button">
