@@ -35,18 +35,16 @@ export default function CustomerMenu() {
     loadOrderItemId();
   }, [])
 
-  console.log(orderItems);
-
   return (
     <>
-    <h1>Drink Menu</h1>
-    <h2>Black Tea Series</h2>
+    <h1 className="title">Drink Menu</h1>
+    <h2 className="series">Black Tea Series</h2>
     <TeaSeriesGrid menuItems={menuItems} teaId={1} onClick={setItemOpen} />
 
-    <h2>Green Tea Series</h2>
+    <h2 className="series">Green Tea Series</h2>
     <TeaSeriesGrid menuItems={menuItems} teaId={2} onClick={setItemOpen} />
 
-    <h2>Oolong Tea Series</h2>
+    <h2 className="series">Oolong Tea Series</h2>
     <TeaSeriesGrid menuItems={menuItems} teaId={3} onClick={setItemOpen} />
 
     {itemOpen && <Blur />}
