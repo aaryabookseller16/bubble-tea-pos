@@ -20,7 +20,7 @@ export default function Homepage() {
 
             <main className="hp-hero">
                 <div className="hp-hero-card">
-                    <h1 className="hp-hero-title">Fresh bubble tea — made your way</h1>
+                    <h1 className="hp-hero-title">Fresh bubble tea made your way</h1>
                     <p className="hp-hero-sub">Fast ordering, simple customization, and a cashier flow built for teamwork.</p>
 
                     <div className="hp-cta-row">

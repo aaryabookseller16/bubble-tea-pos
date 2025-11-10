@@ -38,6 +38,8 @@ export default function CashierMenu() {
   return (
     <>
     <h1 className="title">Drink Menu</h1>
+       <Link to="/" style={{display:'inline-block', margin:'0.75rem 0', padding:'0.45rem 0.75rem', background:'#6464ff', color:'white', borderRadius:8, textDecoration:'none'}}>Home</Link>
+
     <h2 className="series">Black Tea Series</h2>
     <TeaSeriesGrid menuItems={menuItems} teaId={1} onClick={setItemOpen} />
 
