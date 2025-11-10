@@ -11,9 +11,9 @@ export default function CustomerCheckout() {
         
     }
     const calcTotal = () => {
-        return orderItems.reduce((sum, it) => {
-            const price = Number(it.price);
-            const qty = Number(it.quantity);
+        return orderItems.reduce((sum, item) => {
+            const price = Number(item.price);
+            const qty = Number(item.quantity);
             return sum + price * qty;
         }, 0);
     };

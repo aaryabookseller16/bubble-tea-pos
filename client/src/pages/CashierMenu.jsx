@@ -56,7 +56,7 @@ export default function CashierMenu() {
         onSuccess={(newItem) => setOrderItems([...orderItems, newItem])} />}
 
     <br></br>
-    <Link to="/cashierCheckout" state={{order: order, orderItems: orderItems}} className="checkout-button">
+    <Link to="/cashierCheckout" state={{order: { orderId: orderId }, orderItems: orderItems}} className="checkout-button">
       Checkout 
     </Link>
     </>
