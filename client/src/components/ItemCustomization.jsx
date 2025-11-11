@@ -44,8 +44,6 @@ export default function ItemCustomization({item, orderId, orderItemId, onExit, o
     
 
     useEffect(() => {
-        console.log("Hi!" + orderItem.size);
-
         let scale = 1;
         switch (orderItem.size) {
             case 'Small':
