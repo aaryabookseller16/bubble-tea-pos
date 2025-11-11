@@ -80,14 +80,21 @@ html, body {
 }
 
 .customization-label.tea {
-  top: 49%;
+  top: 52%;
+}
+
+.customization-label.price {
+  display: flex;
+  gap: 42px;
+  top: 44.5%;
+  left: 16%;
 }
 
 .notes {
   position: fixed;
-  top: 59%;
+  top: 62%;
   left: 12%;
-  height: 20%;
+  height: 17%;
   width: 20%;
 }
 
@@ -172,7 +179,7 @@ html, body {
 }
 
 .toggle-button-grid.tea {
-  top: 50%;
+  top: 53%;
 }
 
 .item-name {
