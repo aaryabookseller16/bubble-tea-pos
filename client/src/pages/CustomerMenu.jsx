@@ -14,8 +14,8 @@ export default function CustomerMenu() {
   const [itemListOpen, setItemListOpen] = useState(false);  
   const [order, setOrder] = useState([]);
   const [orderId, setOrderId] = useState(-1);
-  const [orderItemId, setOrderItemId] = useState(-1);
   const [orderItems, setOrderItems] = useState([]);
+  const [nextOrderItemId, setNextOrderItemId] = useState(0); 
 
   useEffect(() => {
     async function loadMenu() {
@@ -29,12 +29,6 @@ export default function CustomerMenu() {
       setOrderId(id.nextId);
     }
     loadOrderId();
-
-    async function loadOrderItemId() {
-      const itemId = await getNextOrderItemId();
-      setOrderItemId(itemId.nextId);
-    }
-    loadOrderItemId();
   }, [])
 
   return (
@@ -58,11 +52,18 @@ export default function CustomerMenu() {
     {itemOpen && <ItemCustomization 
         item={itemOpen} 
         orderId={orderId} 
-        orderItemId={orderItemId + orderItems.length} 
+        orderItemId={nextOrderItemId} 
         onExit={setItemOpen} 
-        onSuccess={(newItem) => setOrderItems([...orderItems, newItem])} />}
+        onSuccess={(newItem) => {
+          setOrderItems([...orderItems, newItem]); 
+          setNextOrderItemId(prev => prev + 1);
+          console.log(orderItems);
+        }}/>}
 
-    {itemListOpen && <OrderItemList orderItems={orderItems} onExit={setItemListOpen}/>}
+    {itemListOpen && <OrderItemList 
+      orderItems={orderItems} 
+      onExit={setItemListOpen}
+      setOrderItems={setOrderItems}/>}
 
     <br></br>
     <Link to="/customerCheckout" state={{order: order, orderItems: orderItems}} className="checkout-button">

@@ -235,6 +235,8 @@ html, body {
 
   height: 90%;
   width: 90%;
+  display: flex;
+  flex-direction: column;
 
   z-index: 1001;
 }
@@ -252,17 +254,32 @@ html, body {
 }
 
 .order-items {
+  flex: 1;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
+  
   gap: 10px;
-  padding: 0;
+  padding: 5px;
   align-items: center;
 }
 
 .order-item {
+  display: flex;
+  align-items: center;
   padding: 10px;
   text-align: left;
   background-color: white;
   border-radius: 15px;
   width: 90%;
+}
+
+.edit-item-button {
+  background-color: #fd0;
+  margin-left: auto;
+  margin-right: 5px;
+}
+
+.delete-item-button {
+  background-color: #ff6060;
 }
