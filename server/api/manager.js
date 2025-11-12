@@ -5,6 +5,8 @@ export function handleManager(req, res) {
 
     if (url.endsWith('/getSales')) return getSales(req, res);
     if (url.endsWith('/getInventory')) return getInventory(req, res);
+    if (url.endsWith('/getSalesSummary')) return getSalesSummary(req, res);
+    if (url.endsWith('/getProductUsage')) return getProductUsage(req, res);
 
     res.writeHead(404, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ error: 'URL not Found' }));
@@ -56,5 +58,170 @@ export async function getInventory(req, res) {
     } else {
         res.writeHead(405, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ error: 'Method Not Allowed' }));
+    }
+}
+
+/**
+ * Utility: safely parse query params from the incoming request URL
+ * without introducing any framework (keeps this file "manual router" style).
+ * Example: /api/manager/getProductUsage?from=2025-11-01&amp;to=2025-11-30
+ */
+function parseQueryParams(req) {
+    try {
+        // Use the request host as base so URL can be resolved on localhost
+        const parsed = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+        return Object.fromEntries(parsed.searchParams.entries());
+    } catch (e) {
+        return {};
+    }
+}
+
+/**
+ * POST /api/manager/getSalesSummary
+ * Body: { "startDate": "YYYY-MM-DD", "endDate": "YYYY-MM-DD" }
+ *
+ * Purpose:
+ *  - Returns a summarized sales report grouped by menu item within a date range.
+ *  - This is distinct from getSales (which returns raw order rows).
+ *
+ * Notes on schema assumptions (adjust SQL to your actual schema):
+ *  - orders(id, created_at)
+ *  - order_items(id, order_id, menu_item_id, qty, unit_price)
+ *  - menu_items(id, name)
+ *
+ * If your schema differs (e.g., capitalized "Order", "OrderItem", etc.),
+ * update the table/column names in the SQL below accordingly.
+ */
+export async function getSalesSummary(req, res) {
+    if (req.method !== 'POST') {
+        res.writeHead(405, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ error: 'Method Not Allowed' }));
+    }
+
+    let body = '';
+    req.on('data', chunk => { body += chunk.toString(); });
+    req.on('end', async () => {
+        try {
+            const { startDate, endDate, page = 1, limit = 25 } = JSON.parse(body || '{}');
+
+            if (!startDate || !endDate) {
+                res.writeHead(400, { 'Content-Type': 'application/json' });
+                return res.end(JSON.stringify({ error: 'startDate and endDate are required' }));
+            }
+
+            // Defensive pagination handling
+            const p = Math.max(1, parseInt(page, 10) || 1);
+            const l = Math.min(100, Math.max(1, parseInt(limit, 10) || 25));
+            const offset = (p - 1) * l;
+
+            // ===== Adjust table/column names here to match your DB =====
+            const detailSql = `
+                SELECT mi.id,
+                       mi.name,
+                       SUM(oi.qty)                   AS qty_sold,
+                       SUM(oi.qty * oi.unit_price)   AS revenue
+                FROM orders o
+                JOIN order_items oi ON oi.order_id = o.id
+                JOIN menu_items mi  ON mi.id = oi.menu_item_id
+                WHERE o.created_at >= $1::date
+                  AND o.created_at < ($2::date + INTERVAL '1 day')
+                GROUP BY mi.id, mi.name
+                ORDER BY revenue DESC
+                LIMIT $3 OFFSET $4;
+            `;
+
+            const countSql = `
+                SELECT COUNT(*)::int AS total_rows
+                FROM (
+                    SELECT mi.id
+                    FROM orders o
+                    JOIN order_items oi ON oi.order_id = o.id
+                    JOIN menu_items mi  ON mi.id = oi.menu_item_id
+                    WHERE o.created_at >= $1::date
+                      AND o.created_at < ($2::date + INTERVAL '1 day')
+                    GROUP BY mi.id
+                ) t;
+            `;
+
+            const [detail, count] = await Promise.all([
+                pool.query(detailSql, [startDate, endDate, l, offset]),
+                pool.query(countSql, [startDate, endDate])
+            ]);
+
+            res.writeHead(200, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({
+                data: detail.rows,
+                page: p,
+                limit: l,
+                total: count.rows[0]?.total_rows ?? 0
+            }));
+        } catch (err) {
+            // Helpful error for schema mismatches / missing tables
+            console.error('Error in getSalesSummary:', err && err.stack ? err.stack : err);
+            res.writeHead(500, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({
+                error: 'Database query failed',
+                hint: 'Verify table names/columns in getSalesSummary SQL match your schema.'
+            }));
+        }
+    });
+}
+
+/**
+ * GET /api/manager/getProductUsage?from=YYYY-MM-DD&amp;to=YYYY-MM-DD
+ *
+ * Purpose:
+ *  - Returns total ingredient usage over a date range, useful for an inventory/product usage chart.
+ *
+ * Notes on schema assumptions (adjust SQL to your actual schema):
+ *  - orders(id, created_at)
+ *  - order_items(id, order_id, menu_item_id, qty)
+ *  - menu_item_ingredients(menu_item_id, ingredient_id, units_per_item)
+ *  - ingredients(id, name, unit)
+ *
+ * Fallback behavior:
+ *  - If your schema doesn’t have recipe mapping tables yet, this endpoint will 500 with a helpful hint.
+ */
+export async function getProductUsage(req, res) {
+    if (req.method !== 'GET') {
+        res.writeHead(405, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ error: 'Method Not Allowed' }));
+    }
+
+    try {
+        const { from, to } = parseQueryParams(req);
+
+        if (!from || !to) {
+            res.writeHead(400, { 'Content-Type': 'application/json' });
+            return res.end(JSON.stringify({ error: 'from and to are required query params (YYYY-MM-DD)' }));
+        }
+
+        // ===== Adjust table/column names here to match your DB =====
+        const sql = `
+            SELECT i.id,
+                   i.name,
+                   i.unit,
+                   SUM(oi.qty * mii.units_per_item) AS total_used
+            FROM orders o
+            JOIN order_items oi           ON oi.order_id = o.id
+            JOIN menu_item_ingredients mii ON mii.menu_item_id = oi.menu_item_id
+            JOIN ingredients i            ON i.id = mii.ingredient_id
+            WHERE o.created_at >= $1::date
+              AND o.created_at < ($2::date + INTERVAL '1 day')
+            GROUP BY i.id, i.name, i.unit
+            ORDER BY total_used DESC;
+        `;
+
+        const { rows } = await pool.query(sql, [from, to]);
+
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify(rows));
+    } catch (err) {
+        console.error('Error in getProductUsage:', err && err.stack ? err.stack : err);
+        res.writeHead(500, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({
+            error: 'Database query failed',
+            hint: 'Verify table names/columns in getProductUsage SQL match your schema. If you do not maintain recipes, return a stub or implement inventory movement first.'
+        }));
     }
 }
