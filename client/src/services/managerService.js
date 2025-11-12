@@ -1,7 +1,9 @@
+const API_URL = import.meta.env.VITE_API_URL;
+
 export async function getSales(startDate, endDate) {
 
     try {
-        const res = await fetch(`/api/manager/getSales`,
+        const res = await fetch(`${API_URL}/api/manager/getSales`,
             {
                 method: 'POST',
                 headers: {
@@ -32,7 +34,7 @@ export async function getSales(startDate, endDate) {
 
 export async function getInventory() {
     try {
-        const res = await fetch('/api/manager/getInventory');
+        const res = await fetch(`${API_URL}/api/manager/getInventory`);
         if (!res.ok) {
             let text;
             try { text = await res.text(); } catch (e) { text = '<unable to read response body>'; }
