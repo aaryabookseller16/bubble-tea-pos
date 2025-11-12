@@ -26,6 +26,9 @@ export default function Homepage() {
                     <div className="hp-cta-row">
                         <Link to="/customerMenu" className="cta-button primary">Order as Customer</Link>
                         <Link to="/cashierMenu" className="cta-button secondary">Open Cashier</Link>
+                        <Link to="/manager/analytics" className="cta-button secondary" style={{ marginLeft: 12 }}>
+                            Manager Analytics
+                        </Link>
                     </div>
                 </div>
 
@@ -56,4 +59,3 @@ export default function Homepage() {
         </div>
     );
 }
-
