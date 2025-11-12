@@ -1,4 +1,4 @@
-export default function TextField({prompt, onChange, style}) {
+export default function TextField({prompt, onChange, style, value}) {
     const handleInputChange = (e) => {
         onChange(e.target.value);
     };
@@ -9,6 +9,7 @@ export default function TextField({prompt, onChange, style}) {
             placeholder={prompt}
             onChange={handleInputChange} 
             className={style}
+            value={value}
         />
     );
 }
