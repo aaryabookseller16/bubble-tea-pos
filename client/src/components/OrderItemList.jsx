@@ -26,7 +26,7 @@ export default function OrderItemList({orderItems, onExit, setOrderItems}) {
                             <i> Tea</i>: {orderItem.tea}
                         </p>
                         <p>{orderItem.toppings.map(t => t.name).join(' | ')}</p>
-                        <p><i>Notes</i>: {orderItem.notes || "None"}</p>
+                        <p><i>Notes</i>: {orderItem.notes || ""}</p>
                         ${Number(orderItem.totalPrice).toFixed(2)}
                     </div>
                     <button className='edit-item-button' onClick={() => setItemOpen(orderItem)}>Edit</button>
