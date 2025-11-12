@@ -10,5 +10,3 @@ export default defineConfig({
     },
   },
 })
-
-//https://backend-project3team21.onrender.com:10000
