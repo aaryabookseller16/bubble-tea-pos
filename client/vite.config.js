@@ -6,7 +6,9 @@ export default defineConfig({
   plugins: [react()],
   server: {
     proxy: {
-      '/api': 'https://backend-project3team21.onrender.com:10000',
+      '/api': 'http://localhost:3000',
     },
   },
 })
+
+//https://backend-project3team21.onrender.com:10000
