@@ -1,29 +1,23 @@
-import js from '@eslint/js'
-import globals from 'globals'
-import reactHooks from 'eslint-plugin-react-hooks'
-import reactRefresh from 'eslint-plugin-react-refresh'
-import { defineConfig, globalIgnores } from 'eslint/config'
+import { Pool } from 'pg'
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{js,jsx}'],
-    extends: [
-      js.configs.recommended,
-      reactHooks.configs['recommended-latest'],
-      reactRefresh.configs.vite,
-    ],
-    languageOptions: {
-      ecmaVersion: 2020,
-      globals: globals.browser,
-      parserOptions: {
-        ecmaVersion: 'latest',
-        ecmaFeatures: { jsx: true },
-        sourceType: 'module',
-      },
-    },
-    rules: {
-      'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]' }],
-    },
-  },
-])
+// Prefer a single connection string via DB_URL. Example:
+// postgres://user:pass@host:5432/dbname
+const { DB_URL, DB_SSL } = process.env
+
+// Default to SSL true for campus DBs that require TLS
+const useSSL = String(DB_SSL ?? 'true').toLowerCase() === 'true'
+
+/**
+ * Centralized PG pool. SSL is enabled by default (with relaxed cert check)
+ * because csce-315-db.engr.tamu.edu negotiates TLS. If you run locally against
+ * a dockerized Postgres, set DB_SSL=false in server/.env.
+ */
+const pool = new Pool({
+  connectionString: DB_URL,
+  ssl: useSSL ? { rejectUnauthorized: false } : false,
+})
+
+export default pool
+
+// Small helper for convenience if some modules import { query }
+export const query = (text, params) => pool.query(text, params)

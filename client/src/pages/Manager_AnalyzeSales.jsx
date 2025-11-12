@@ -2,6 +2,38 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { getProductUsage, getSalesSummary } from "../services/managerService";
 
+// Simple helpers for formatting and CSV export
+function fmtCurrency(n) {
+  const x = Number(n || 0);
+  if (!Number.isFinite(x)) return '$0.00';
+  return `$${x.toFixed(2)}`;
+}
+
+function toCSV(headers, rows) {
+  const esc = (v) => {
+    if (v == null) return '';
+    const s = String(v);
+    if (/[",\n]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
+    return s;
+  };
+  const head = headers.map(esc).join(',');
+  const body = rows.map(r => r.map(esc).join(',')).join('\n');
+  return `${head}\n${body}`;
+}
+
+function downloadCSV(filename, csv) {
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
 /**
  * ManagerAnalyzeSales
  *
@@ -50,12 +82,11 @@ export default function ManagerAnalyzeSales() {
    * Fetch both datasets with the given date range and page.
    */
   async function run(rangeFrom, rangeTo, p = 1) {
-    // Basic validation (client-side)
-    if (!rangeFrom || !rangeTo) {
-      setErr("Please select both start and end dates.");
-      return;
-    }
-    if (rangeFrom > rangeTo) {
+    // Provide safe defaults so backend always receives required dates
+    const safeFrom = (rangeFrom && String(rangeFrom).trim()) ? rangeFrom : '2000-01-01';
+    const safeTo   = (rangeTo && String(rangeTo).trim())     ? rangeTo   : '2100-01-01';
+
+    if (safeFrom > safeTo) {
       setErr("Start date must be before or equal to end date.");
       return;
     }
@@ -66,8 +97,8 @@ export default function ManagerAnalyzeSales() {
     try {
       // Fire both requests in parallel
       const [u, s] = await Promise.all([
-        getProductUsage({ from: rangeFrom, to: rangeTo }),
-        getSalesSummary({ startDate: rangeFrom, endDate: rangeTo, page: p, limit })
+        getProductUsage({ from: safeFrom, to: safeTo }),
+        getSalesSummary({ startDate: safeFrom, endDate: safeTo, page: p, limit })
       ]);
 
       setUsage(Array.isArray(u) ? u : []);
@@ -92,9 +123,42 @@ export default function ManagerAnalyzeSales() {
 
   const totalPages = Math.max(1, Math.ceil(total / limit));
 
+  // Totals for quick at-a-glance summary (current page only for sales)
+  const salesPageQty = (sales || []).reduce((acc, r) => acc + Number(r?.qty_sold || 0), 0);
+  const salesPageRevenue = (sales || []).reduce((acc, r) => acc + Number(r?.revenue || 0), 0);
+  const usageTotalUsed = (usage || []).reduce((acc, r) => acc + Number(r?.total_used || 0), 0);
+
   return (
     <div className="manager-analyze-sales" style={{ padding: 16 }}>
       <h1>Manager Analytics</h1>
+
+      {/* Summary Bar */}
+      <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', marginBottom: 12 }}>
+        <div style={{ padding: 8, border: '1px solid #ddd', borderRadius: 6 }}>
+          <div style={{ fontSize: 12, color: '#666' }}>Range</div>
+          <div>{from || '—'} → {to || '—'}</div>
+        </div>
+        <div style={{ padding: 8, border: '1px solid #ddd', borderRadius: 6 }}>
+          <div style={{ fontSize: 12, color: '#666' }}>Usage Rows</div>
+          <div>{usage?.length || 0}</div>
+        </div>
+        <div style={{ padding: 8, border: '1px solid #ddd', borderRadius: 6 }}>
+          <div style={{ fontSize: 12, color: '#666' }}>Total Used (sum)</div>
+          <div>{usageTotalUsed}</div>
+        </div>
+        <div style={{ padding: 8, border: '1px solid #ddd', borderRadius: 6 }}>
+          <div style={{ fontSize: 12, color: '#666' }}>Sales Rows (page)</div>
+          <div>{sales?.length || 0}</div>
+        </div>
+        <div style={{ padding: 8, border: '1px solid #ddd', borderRadius: 6 }}>
+          <div style={{ fontSize: 12, color: '#666' }}>Qty Sold (page)</div>
+          <div>{salesPageQty}</div>
+        </div>
+        <div style={{ padding: 8, border: '1px solid #ddd', borderRadius: 6 }}>
+          <div style={{ fontSize: 12, color: '#666' }}>Revenue (page)</div>
+          <div>{fmtCurrency(salesPageRevenue)}</div>
+        </div>
+      </div>
 
       <form onSubmit={handleSubmit} className="analyze-sales-form" style={{ marginBottom: 12 }}>
         <label style={{ marginRight: 8 }}>
@@ -117,9 +181,23 @@ export default function ManagerAnalyzeSales() {
       {/* Product Usage */}
       <section style={{ marginBottom: 20 }}>
         <h2>Product Usage</h2>
+        <div style={{ margin: '4px 0 8px' }}>
+          <button
+            type="button"
+            disabled={!usage || usage.length === 0}
+            onClick={() => {
+              const headers = ['ingredient_id', 'ingredient_name', 'total_used', 'unit'];
+              const rows = (usage || []).map(u => [u.id, u.name, u.total_used, u.unit]);
+              downloadCSV(`product_usage_${from || 'start'}_${to || 'end'}.csv`, toCSV(headers, rows));
+            }}
+          >
+            Export CSV
+          </button>
+        </div>
         <table border="1" cellPadding="6" style={{ borderCollapse: "collapse", width: "100%" }}>
           <thead>
             <tr>
+              <th>ID</th>
               <th>Ingredient</th>
               <th>Total Used</th>
               <th>Unit</th>
@@ -129,6 +207,7 @@ export default function ManagerAnalyzeSales() {
             {(usage || []).length > 0 ? (
               usage.map((u) => (
                 <tr key={u.id}>
+                  <td>{u.id}</td>
                   <td>{u.name}</td>
                   <td>{u.total_used}</td>
                   <td>{u.unit}</td>
@@ -136,7 +215,7 @@ export default function ManagerAnalyzeSales() {
               ))
             ) : (
               <tr>
-                <td colSpan="3" style={{ textAlign: "center" }}>
+                <td colSpan="4" style={{ textAlign: "center" }}>
                   {loading ? "Loading..." : "No usage data for the selected range."}
                 </td>
               </tr>
@@ -148,9 +227,23 @@ export default function ManagerAnalyzeSales() {
       {/* Sales Summary with Pagination */}
       <section>
         <h2>Sales Report</h2>
+        <div style={{ margin: '4px 0 8px' }}>
+          <button
+            type="button"
+            disabled={!sales || sales.length === 0}
+            onClick={() => {
+              const headers = ['menu_item_id', 'menu_item_name', 'qty_sold', 'revenue'];
+              const rows = (sales || []).map(s => [s.id, s.name, s.qty_sold, Number(s.revenue || 0).toFixed(2)]);
+              downloadCSV(`sales_report_${from || 'start'}_${to || 'end'}_page_${page}.csv`, toCSV(headers, rows));
+            }}
+          >
+            Export CSV
+          </button>
+        </div>
         <table border="1" cellPadding="6" style={{ borderCollapse: "collapse", width: "100%" }}>
           <thead>
             <tr>
+              <th>ID</th>
               <th>Menu Item</th>
               <th>Qty Sold</th>
               <th>Revenue</th>
@@ -160,6 +253,7 @@ export default function ManagerAnalyzeSales() {
             {(sales || []).length > 0 ? (
               sales.map((s) => (
                 <tr key={s.id}>
+                  <td>{s.id}</td>
                   <td>{s.name}</td>
                   <td>{s.qty_sold}</td>
                   <td>${Number(s.revenue || 0).toFixed(2)}</td>
@@ -167,7 +261,7 @@ export default function ManagerAnalyzeSales() {
               ))
             ) : (
               <tr>
-                <td colSpan="3" style={{ textAlign: "center" }}>
+                <td colSpan="4" style={{ textAlign: "center" }}>
                   {loading ? "Loading..." : "No sales data for the selected range."}
                 </td>
               </tr>

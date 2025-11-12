@@ -1,7 +1,14 @@
+// Resolve API base: prefer VITE_API_BASE_URL (e.g., http://localhost:3000/api), then VITE_API_URL (e.g., http://localhost:3000); default to relative '/api'
+const RAW_API = import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_API_URL || '';
+const BASE_API = RAW_API ? (RAW_API.endsWith('/api') ? RAW_API : `${RAW_API}/api`) : '/api';
+if (BASE_API === '/api' && !window.__API_BASE_WARNED__) {
+  console.warn('[managerService] VITE_API_URL / VITE_API_BASE_URL not set; defaulting to relative /api. Requests will go to the Vite dev server unless a dev proxy is configured.');
+  window.__API_BASE_WARNED__ = true;
+}
 export async function getSales(startDate, endDate) {
 
     try {
-        const res = await fetch(`/api/manager/getSales`,
+        const res = await fetch(`${BASE_API}/manager/getSales`,
             {
                 method: 'POST',
                 headers: {
@@ -32,7 +39,7 @@ export async function getSales(startDate, endDate) {
 
 export async function getInventory() {
     try {
-        const res = await fetch('/api/manager/getInventory');
+        const res = await fetch(`${BASE_API}/manager/getInventory`, { method: 'GET', credentials: 'same-origin' });
         if (!res.ok) {
             let text;
             try { text = await res.text(); } catch (e) { text = '<unable to read response body>'; }
@@ -47,19 +54,22 @@ export async function getInventory() {
 }
 
 export async function getMenu() {
+  return [];
 }
 
 export async function getStaff() {
+  return [];
 }
 
 
 // Fetch summarized sales data (POST)
 export async function getSalesSummary({ startDate, endDate, page = 1, limit = 25 }) {
     try {
-        const base = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000/api';
+        const base = BASE_API;
         const res = await fetch(`${base}/manager/getSalesSummary`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
+            credentials: 'same-origin',
             body: JSON.stringify({ startDate, endDate, page, limit }),
         });
         if (!res.ok) {
@@ -78,23 +88,22 @@ export async function getSalesSummary({ startDate, endDate, page = 1, limit = 25
 // Fetch product usage data (GET)
 export async function getProductUsage({ from, to }) {
     try {
-        const base = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000/api';
-        const url = new URL(`${base}/manager/getProductUsage`);
-        url.searchParams.set('from', from);
-        url.searchParams.set('to', to);
-
-        const res = await fetch(url);
-        if (!res.ok) {
-            let text;
-            try { text = await res.text(); } catch (e) { text = '<unable to read response body>'; }
-            console.error('getProductUsage failed:', res.status, text);
-            throw new Error('Failed to fetch product usage');
-        }
-
-        return await res.json();
+      const base = BASE_API;
+      if (!from || !to) {
+        console.error('getProductUsage missing from/to');
+        throw new Error('from/to required');
+      }
+      const url = `${base}/manager/getProductUsage?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`;
+      const res = await fetch(url, { method: 'GET', credentials: 'same-origin' });
+      if (!res.ok) {
+        let text;
+        try { text = await res.text(); } catch (e) { text = '<unable to read response body>'; }
+        console.error('getProductUsage failed:', res.status, text);
+        throw new Error('Failed to fetch product usage');
+      }
+      return await res.json();
     } catch (err) {
-        console.error(err);
-        return [];
+      console.error(err);
+      return [];
     }
 }
-
