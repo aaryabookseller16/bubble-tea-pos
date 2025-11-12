@@ -4,6 +4,8 @@ import CashierCheckout from './pages/CashierCheckout';
 import CustomerMenu from './pages/CustomerMenu';
 import CustomerCheckout from './pages/CustomerCheckout';
 import ManagerMenu from './pages/ManagerMenu';
+import Manager_AnalyzeSales from './pages/Manager_AnalyzeSales';
+import Manager_ManageInventory from './pages/Manager_ManageInventory';
 import Homepage from './pages/Homepage'
 import './App.css'
 
@@ -19,6 +21,12 @@ export default function App() {
         <Route path="/customerMenu" element={<CustomerMenu />} />
         <Route path="/customerCheckout" element={<CustomerCheckout />} />
         <Route path="/managerMenu" element={<ManagerMenu />} />
+        <Route path="/analyzeSales" element={<Manager_AnalyzeSales />} />
+        <Route path="/manageInventory" element={<Manager_ManageInventory />} />
+        {/* 
+        <Route path="/manageMenu" element={<Manager_ManageMenu />} />
+        <Route path="/manageStaff" element={<Manager_ManageStaff />} />
+        */}
       </Routes>
     </Router>
   );
