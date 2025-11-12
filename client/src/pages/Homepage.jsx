@@ -15,6 +15,7 @@ export default function Homepage() {
                 <nav className="hp-nav">
                     <Link to="/customerMenu" className="hp-nav-link">Customer</Link>
                     <Link to="/cashierMenu" className="hp-nav-link">Cashier</Link>
+                    <Link to="/managerMenu" className="hp-nav-link">Manager</Link>
                 </nav>
             </header>
 
@@ -26,6 +27,7 @@ export default function Homepage() {
                     <div className="hp-cta-row">
                         <Link to="/customerMenu" className="cta-button primary">Order as Customer</Link>
                         <Link to="/cashierMenu" className="cta-button secondary">Open Cashier</Link>
+                        {/*<Link to="managerMenu"></Link>*/}
                     </div>
                 </div>
 
