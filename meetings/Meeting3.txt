@@ -1,0 +1,39 @@
+SCRUM Meeting 3 for 21 Savage
+Prepared by: Henry Hoover
+Meeting Date: 11/10/25
+
+Meeting Attendees
+-----------------------
+Henry Hoover
+Aarya Bookseller
+Jack Lao
+Aldo Avila
+Suhas Guddeti
+
+Meeting Agenda Items
+    - Sprint 1 Remaining Tasks
+
+Status Update Since Last Meeting
+------------------------------------
+Accomplishments:
+    - Home page added
+    - Partial deployment on Render
+    - Item customization functional
+
+Tasks Completed:
+    - Home Page (Suhas)
+    - Deployed on Render (Henry)
+    - Item customization functional (Henry)
+
+Before The Next Meeting:
+    - Reorganize backlog to reflect incomplete tasks on first Sprint Backlog
+    - Continue work on leftover Sprint 1 Tasks
+
+Task Assignments:
+    - Reorganize Backlog (Henry)
+    - Checkout Screen (Aldo)
+    - Manager Analytics (Aarya, Jack, Suhas)
+    - Additional Styling and Polish (Suhas)
+
+Minutes
+The team reviewed progress on Sprint 1, including the addition of the home page, a partial deployment on Render, and the completion of item customization functionality. Before the next meeting, Henry will reorganize the backlog to prioritize incomplete Sprint 1 tasks and continue progress on remaining items. New task assignments include Aldo developing the checkout screen, and Aarya, Jack, and Suhas working on manager analytics. 
