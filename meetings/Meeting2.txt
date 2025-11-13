@@ -1,0 +1,45 @@
+SCRUM Meeting 2 for 21 Savage
+Prepared by: Aarya Bookseller
+Meeting Date: 11/04/2025
+
+Meeting Attendees
+-----------------------
+Aarya Bookseller
+Aldo Avila
+Henry Hoover
+Suhas Guddeti
+Jack Lao
+
+Meeting Agenda Items
+    - Review progress on the initial interface builds (customer and cashier).
+    - Discuss backend setup and deployment plan.
+    - Clarify remaining tasks to ensure a functional MVP for Sprint 1.
+
+
+Status Update Since Last Meeting
+------------------------------------
+Accomplishments:
+    - Basic file structure completed and shared on GitHub.
+    - Customer and cashier menu screens successfully display menu data.
+    - Customization screen built and verified with selectable options.
+
+Tasks Completed:
+    - File structure outlined on GitHub (Henry)
+    - Temporary test files for correctness (Henry)
+    - Customer and cashier menu query setup (Aarya)
+    - Customization screen prototype (Aldo)
+    - Initial server route testing (Jack)
+
+Before The Next Meeting:
+    - Begin checkout flow implementation for both customer and cashier views.
+    - Connect front-end screens to the server for data persistence.
+    - Start analytics backend (product usage chart and sales report).
+
+Task Assignments:
+    - Check out screen (Aldo)
+    - Database integration (Suhas)
+    - Analytics (Aarya and Jack)
+    - Menu and Customization (Henry)
+
+Minutes
+The team reviewed progress on the initial interface views, along with backend setup and deployment. Since the last meeting, the basic file structure was completed and shared on GitHub, and customer and cashier menus are displaying data correctly. Before the next meeting, the team will focus on implementing the checkout flow and beginning the analytics backend. Task assignments include Aldo handling the checkout screen, Suhas managing backend work, Aarya and Jack working on analytics, and Henry refining the menu screen.
