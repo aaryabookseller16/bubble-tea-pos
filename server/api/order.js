@@ -1,5 +1,13 @@
+/**
+ * This file provides API endpoints and functionality for order services.
+ * 
+ * Author: Henry Hoover
+ */
+
+//manages connection to the database
 import { pool } from '../db/pool.js';
 
+//routes calls to the correct functions
 export function handleOrder(req, res) {
     const { url } = req;
 
@@ -10,6 +18,7 @@ export function handleOrder(req, res) {
     res.end(JSON.stringify({ error: 'URL not Found' }));
 }
 
+//returns next available orderId; i.e., largest orderId in the DB plus one
 export async function nextOrderId(req, res) {
   if (req.method === 'GET') {
     try {
@@ -27,6 +36,7 @@ export async function nextOrderId(req, res) {
   }
 }
 
+//returns next available orderItemId; i.e., largest orderItemId in the DB plus one
 export async function nextOrderItemId(req, res) {
     if (req.method === 'GET') {
       try {

@@ -80,14 +80,21 @@ html, body {
 }
 
 .customization-label.tea {
-  top: 49%;
+  top: 52%;
+}
+
+.customization-label.price {
+  display: flex;
+  gap: 42px;
+  top: 44.5%;
+  left: 16%;
 }
 
 .notes {
   position: fixed;
-  top: 59%;
+  top: 62%;
   left: 12%;
-  height: 20%;
+  height: 17%;
   width: 20%;
 }
 
@@ -140,7 +147,7 @@ html, body {
   background-color: rgba(255, 255, 255, 0.5);
   backdrop-filter: blur(2px);
 
-  z-index: 999;
+  z-index: 800;
 }
 
 .exit-button {
@@ -172,7 +179,7 @@ html, body {
 }
 
 .toggle-button-grid.tea {
-  top: 50%;
+  top: 53%;
 }
 
 .item-name {
@@ -209,4 +216,70 @@ html, body {
 
 .topping-button:hover {
   background-color: #eee !important;
+}
+
+.edit-order-button {
+  background-color: rgb(190, 180, 100);
+  color: white;
+  position: fixed;
+  left: 20px;
+  bottom: 10px;
+}
+
+.order-item-list {
+  position: fixed;
+  top: 5%;
+  left: 5%;
+  background-color: #e0e0b0;
+  border-radius: 15px;
+
+  height: 90%;
+  width: 90%;
+  display: flex;
+  flex-direction: column;
+
+  z-index: 900;
+}
+
+.list-back-button {
+  position: absolute;
+  left: 1%;
+  top: 1%;
+  background-color: red;
+  color: white;
+}
+
+.item-list {
+  z-index: 900;
+}
+
+.order-items {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  
+  gap: 10px;
+  padding: 5px;
+  align-items: center;
+}
+
+.order-item {
+  display: flex;
+  align-items: center;
+  padding: 10px;
+  text-align: left;
+  background-color: white;
+  border-radius: 15px;
+  width: 90%;
+}
+
+.edit-item-button {
+  background-color: #fd0;
+  margin-left: auto;
+  margin-right: 5px;
+}
+
+.delete-item-button {
+  background-color: #ff6060;
 }

@@ -1,5 +1,13 @@
+/*
+This file provides services primarily related to the menu of the store.
+It fetches information from endpoints defined in /server.
+
+Author: Henry Hoover
+*/
+
 const API_URL = import.meta.env.VITE_API_URL;
 
+//returns all menu items on the menu
 export async function getMenuItems() {
     try {
       const res = await fetch(`${API_URL}/api/menu/items`);
@@ -11,6 +19,7 @@ export async function getMenuItems() {
     }
 }
 
+//returns all toppings on the menu
 export async function getToppings() {
   try {
     const res = await fetch(`${API_URL}/api/menu/toppings`);
