@@ -1,3 +1,10 @@
+/*
+This file provides services primarily related to ordering.
+It fetches information from endpoints defined in /server.
+
+Author: Henry Hoover
+*/
+
 const API_URL = import.meta.env.VITE_API_URL;
 
 //returns next available order id

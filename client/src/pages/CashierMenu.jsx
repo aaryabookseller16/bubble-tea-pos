@@ -1,3 +1,9 @@
+/**
+ * This file creates the menu view for cashiers.
+ * 
+ * Author: Henry Hoover 
+ */
+
 import { useEffect, useState } from 'react';
 import {Link} from 'react-router-dom';
 import { getMenuItems } from '../services/menuService';
@@ -17,6 +23,7 @@ export default function CashierMenu() {
   const [orderItems, setOrderItems] = useState([]);
   const [nextOrderItemId, setNextOrderItemId] = useState(0); 
 
+  //load full menu and orderId once on mount
   useEffect(() => {
     async function loadMenu() {
       const items = await getMenuItems();
@@ -35,6 +42,9 @@ export default function CashierMenu() {
     <>
     <h1 className="title">Drink Menu</h1>
     <Link to="/" style={{display:'inline-block', margin:'0.75rem 0', padding:'0.45rem 0.75rem', background:'#6464ff', color:'white', borderRadius:8, textDecoration:'none'}}>Home</Link>
+    
+    {//organize the drinks into series depending on the drink's tea type
+    }
     <h2 className="series">Black Tea Series</h2>
     <TeaSeriesGrid menuItems={menuItems} teaId={1} onClick={setItemOpen} />
 
@@ -45,9 +55,9 @@ export default function CashierMenu() {
     <TeaSeriesGrid menuItems={menuItems} teaId={3} onClick={setItemOpen} />
 
     <button className="edit-order-button" onClick={() => setItemListOpen(true)}>Edit Order</button>
-
     
-
+    {//open item customization pane if an item has been clicked, passing order information
+    }
     {(itemOpen || itemListOpen) && <Blur />}
     {itemOpen && <ItemCustomization 
         item={itemOpen} 
@@ -57,9 +67,10 @@ export default function CashierMenu() {
         onSuccess={(newItem) => {
           setOrderItems([...orderItems, newItem]); 
           setNextOrderItemId(prev => prev + 1);
-          console.log(orderItems);
         }}/>}
 
+    {//open edit order view if the edit order button is clicked
+    }
     {itemListOpen && <OrderItemList 
       orderItems={orderItems} 
       onExit={setItemListOpen}

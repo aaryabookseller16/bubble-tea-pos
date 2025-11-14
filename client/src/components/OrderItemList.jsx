@@ -1,3 +1,10 @@
+/**
+ * Given a list of order items, displays them and provides functionality to 
+ * edit and delete drinks on the order.
+ * 
+ * Author: Henry Hoover
+ */
+
 import { useState } from 'react';
 import ItemCustomization from './ItemCustomization';
 
@@ -5,6 +12,7 @@ export default function OrderItemList({orderItems, onExit, setOrderItems}) {
 
     const [itemOpen, setItemOpen] = useState(null);
 
+    //removes a drink from the list of order items
     const handleDeleteItem = (id) => {
         setOrderItems(prev => prev.filter(item => item.id != id));
     };
@@ -13,7 +21,9 @@ export default function OrderItemList({orderItems, onExit, setOrderItems}) {
     <div className='order-item-list'>  
         <button className='list-back-button' onClick={() => onExit(false)}>Back to Order</button>
         <p>Your Order</p>
-
+        
+        {/*list of order items with all relevant customizations displayed
+           each order item gets its own edit and delete button*/}
         <div className='order-items'>
             {orderItems.map(orderItem => { 
                 return <div key={orderItem.id} className='order-item'>
@@ -34,12 +44,15 @@ export default function OrderItemList({orderItems, onExit, setOrderItems}) {
                 </div>
             })}
         </div>
-
+        
+        {/*pull up item customization pane if an item is being edited
+           uses the existingItem prop to load in specific drink info*/}
         {itemOpen && <ItemCustomization 
             item={itemOpen.menuItem}
             orderId={itemOpen.orderId}
             orderItemId={itemOpen.id}
             onExit={setItemOpen}
+            //finds the item with matching id and replaces it with the new item
             onSuccess={(updatedItem) => {
                 setOrderItems(prev => prev.map(oi => oi.id === updatedItem.id ? updatedItem : oi));
                 setItemOpen(null);

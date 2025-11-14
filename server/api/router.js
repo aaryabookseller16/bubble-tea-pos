@@ -1,3 +1,9 @@
+/**
+ * This file routes API calls into the correct handler function.
+ * 
+ * Author: Henry Hoover
+ */
+
 import { handleMenu } from './menu.js';
 import { handleOrder } from './order.js';
 

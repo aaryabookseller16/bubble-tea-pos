@@ -1,5 +1,13 @@
+/**
+ * This file provides API endpoints and functionality for menu services.
+ * 
+ * Author: Henry Hoover
+ */
+
+//manages connection to the database
 import { pool } from '../db/pool.js';
 
+//routes calls to the correct functions
 export function handleMenu(req, res) {
   const { url } = req;
 
@@ -10,6 +18,7 @@ export function handleMenu(req, res) {
   res.end(JSON.stringify({ error: 'URL not Found' }));
 }
 
+//returns all MenuItems from the database
 export async function getMenuItems(req, res) {
   if (req.method === 'GET') {
     try {
@@ -27,6 +36,7 @@ export async function getMenuItems(req, res) {
   }
 }
 
+//returns all toppings from the database
 export async function getToppings(req, res) {
   if (req.method === 'GET') {
     try {
