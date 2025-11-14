@@ -7,6 +7,7 @@ import ManagerMenu from './pages/ManagerMenu';
 import Manager_AnalyzeSales from './pages/Manager_AnalyzeSales';
 import Manager_ManageInventory from './pages/Manager_ManageInventory';
 import Homepage from './pages/Homepage'
+import './App.css'
 
 export default function App() {
   return (
