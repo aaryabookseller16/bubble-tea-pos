@@ -16,7 +16,7 @@ export async function getNextOrderId() {
   
 //returns next available order item id
 export async function getNextOrderItemId() {
-    const res = await fetch(`${API_URL}/api/orderItems/itemId`);
+    const res = await fetch(`${API_URL}/api/orders/itemId`);
     if (!res.ok) throw new Error('Failed to fetch next order item ID');
     return await res.json();
 }

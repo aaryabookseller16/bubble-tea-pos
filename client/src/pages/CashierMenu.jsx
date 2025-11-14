@@ -77,7 +77,7 @@ export default function CashierMenu() {
       setOrderItems={setOrderItems}/>}
 
     <br></br>
-    <Link to="/cashierCheckout" state={{order: order, orderItems: orderItems}} className="checkout-button">
+    <Link to="/cashierCheckout" state={{order: { orderId: orderId }, orderItems: orderItems}} className="checkout-button">
       Checkout 
     </Link>
     </>
