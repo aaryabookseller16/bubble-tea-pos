@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { getMenuItems } from '../services/menuService'
+import { sendOrder } from '../services/orderService'
 
 export default function CustomerCheckout() {
     const location = useLocation()
@@ -26,6 +27,8 @@ export default function CustomerCheckout() {
 
     const handleCheckout = () => {
         console.log('Place order', { order, orderItems })
+        //TODO: Modify to reflect send order status, include success/failure behavior.
+        sendOrder({order, orderItems});
         alert('Order placed (simulated). Check console for details.')
     }
 
