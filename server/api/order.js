@@ -55,7 +55,7 @@ async function nextOrderItemId(req, res) {
     }
   }
 
-//TODO: checks out an order, updating inventory in the process
+//checks out an order, updating inventory in the process
 async function checkout(req, res) {
   if (req.method === 'POST') {
     try {
@@ -111,7 +111,7 @@ async function sendOrder({order, orderItems, orderId}) {
   }
 }
 
-//TODO: adds order items and their toppings to database
+//adds order items and their toppings to database
 async function sendOrderItems({orderItems, orderId, orderItemId}) {
   try {
     if (orderItems.length === 0) return;
@@ -170,13 +170,16 @@ async function sendOrderItems({orderItems, orderId, orderItemId}) {
       VALUES ${valuesClauses.join(', ')}
     `;
 
-    const toppingQuery = `
-      INSERT INTO OrderItem_Topping ("orderItemId", "toppingId")
-      VALUES ${toppingClauses.join(',')}
-    `;
-
     await pool.query(query, values);
-    await pool.query(toppingQuery, toppingValues);
+
+    //do not attempt to add toppings if there are none
+    if (toppingClauses.length > 0) {
+      const toppingQuery = `
+        INSERT INTO OrderItem_Topping ("orderItemId", "toppingId")
+        VALUES ${toppingClauses.join(',')}
+      `;
+      await pool.query(toppingQuery, toppingValues);
+    }
     
   } catch (err) {
     console.error('Failed to send order items to database.');
@@ -184,16 +187,125 @@ async function sendOrderItems({orderItems, orderId, orderItemId}) {
   }
 }
 
-//TODO: updates inventory with ingredient usage from orderitems
+//decrements inventory with ingredient usage from orderitems
 async function updateInventory({orderItems}) {
-  // try {
-  //   orderItems.forEach(oi => {
+  try {
+    const totalUsage = {};
+    
+    //await all inventory usages for items on the order
+    const allItemUsages = await Promise.all(
+      orderItems.map(oi => getItemInventoryUsage({item: oi}))
+    );
 
-  //   });
-  // } catch (err) {
-  //   console.error('Failed to update inventory.');
-  //   console.error(err);
-  // }
-  //pool.query(`SELECT * FROM Recipe WHERE "menuItemId"=${oi.menuItem.id}`)
-  //pool.query(`SELECT * FROM Topping WHERE id=${oi.t.id}`)
+    //for each item, go through each recipe ingredient and add to total usage
+    allItemUsages.forEach(itemUsage => {
+      itemUsage.forEach(ingredient => {
+        if (totalUsage[ingredient.inventoryId]) {
+          totalUsage[ingredient.inventoryId] += ingredient.quantity;
+        } else {
+          totalUsage[ingredient.inventoryId] = ingredient.quantity;
+        }
+      });
+    });
+
+    //break down totalUsage map into Number arrays
+    const inventoryIds = Object.keys(totalUsage).map(Number);
+    const quantities = Object.values(totalUsage);
+
+    //unnest breaks down the arrays into rows, allows one command to handle all updates
+    if (inventoryIds.length > 0) {
+      await pool.query(
+        `UPDATE Inventory AS i
+        SET quantity = i.quantity - u.usage
+        FROM (
+          SELECT unnest($1::int[]) AS id, unnest($2::float[]) AS usage
+        ) AS u
+        WHERE i.id = u.id`,
+        [inventoryIds, quantities]
+      );
+    }
+  } catch (err) {
+    console.error('Failed to update inventory.');
+    console.error(err);
+  }
+}
+
+//calculates the inventory usage of a given item, including toppings and customizations
+//return array of objects containing inventoryId and quantity
+async function getItemInventoryUsage({item}) {
+  try {
+
+    //get default recipe for the given menu item
+    const { rows: recipe } = await pool.query(
+      `SELECT * FROM Recipe WHERE "menuItemId" = $1`,
+      [item.menuItem.id]
+    );
+
+    //usage map, key = inventoryId, value = quantity/usage of that ingredient
+    const inventoryUsage = {};
+
+    //size multipliers that apply to every ingredient
+    const sizeMultiplier = {
+      'Small': 0.75,
+      'Medium': 1.0,
+      'Large': 1.25
+    }[item.size] || 1.0;
+
+    const sugarMultiplier = item.sugar / 100;
+    const iceMultiplier = item.ice / 100;
+
+    //convert tea string to corresponding inventory id
+    const teaInventoryId = {
+      'Black': 1,
+      'Green': 2,
+      'Oolong': 3
+    }[item.tea];
+
+    //update each recipe ingredient to match customizations
+    recipe.forEach(ingredient => {
+      let inventoryId = ingredient.inventoryId;
+      //change tea to customer's chosen tea
+      if ([1, 2, 3].includes(inventoryId)) {
+        inventoryId = teaInventoryId;
+      }
+
+      let quantity = ingredient.quantity * sizeMultiplier;
+
+      //Sugar Syrup inventoryId is 7
+      if (inventoryId === 7) {
+        quantity *= sugarMultiplier;
+      }
+
+      //Ice inventoryId is 18
+      if (inventoryId === 18) {
+        quantity *= iceMultiplier;
+      }
+
+      //add to inventory usage map
+      if (inventoryUsage[inventoryId]) {
+        inventoryUsage[inventoryId] += quantity;
+      } else {
+        inventoryUsage[inventoryId] = quantity;
+      }
+    });
+
+    //add toppings to inventory usage
+    item.toppings.forEach(topping => {
+      if (inventoryUsage[topping.inventoryid]) {
+        inventoryUsage[topping.inventoryid] += Number(topping.quantity);
+      } else {
+        inventoryUsage[topping.inventoryid] = Number(topping.quantity);
+      }
+    });
+
+    //convert map to array
+    return Object.entries(inventoryUsage).map(([inventoryId, quantity]) => ({
+      inventoryId: parseInt(inventoryId),
+      quantity
+    }));
+
+  } catch (err) {
+    console.error('Failed to calculate inventory usage.');
+    console.error(err);
+  }
 }
