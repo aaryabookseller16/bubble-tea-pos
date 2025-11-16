@@ -1,0 +1,43 @@
+SCRUM Meeting 4 for 21 Savage
+Prepared by: Henry Hoover
+Meeting Date: 11/14/25
+
+Meeting Attendees
+-----------------------
+Henry Hoover
+Aarya Bookseller
+Jack Lao
+Aldo Avila
+Suhas Guddeti
+
+Meeting Agenda Items
+    - Sprint 2 Beginning
+    - Sprint 1 Leftover Tasks 
+    - Accessibility Planning
+
+Status Update Since Last Meeting
+------------------------------------
+Accomplishments:
+    - Basic manager analytics
+    - Basic checkout view
+    - Full deployment on Render
+    - Order Edit/Delete functional
+
+Tasks Completed:
+    - Inventory queried (Jack)
+    - Can view order history in timeframe (Jack)
+    - Checkout screen (Aldo)
+    - Ability to edit order in-plcae (Henry)
+
+Before The Next Meeting:
+    - Continue work on assigned Sprint 2 tasks
+    - Solidify accessibility plans (no need to implement yet)
+
+Task Assignments:
+    - Checkout backend functionality (Henry)
+    - Complete checkout screen (Aldo)
+    - Complete manager analytics (Aarya, Jack, Suhas)
+    - Additional styling and polish (Suhas)
+
+Minutes
+The meeting outlined the start of Sprint 2 and reviewed remaining tasks from Sprint 1. Progress included completion of some manager analytics, the checkout view, full deployment on Render, and functional order edit/delete features. The team discussed initial accessibility planning based on chosen personas, considering translation API, high-contrast mode, and including images. Upcoming work includes continuing assigned Sprint 2 tasks, with Henry handling checkout backend functionality, Aldo completing the checkout screen, Aarya/Jack/Suhas finishing manager analytics, and Suhas adding styling and polish. 

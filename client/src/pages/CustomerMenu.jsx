@@ -77,7 +77,10 @@ export default function CustomerMenu() {
       setOrderItems={setOrderItems}/>}
 
     <br></br>
-    <Link to="/customerCheckout" state={{order: { orderId: orderId }, orderItems: orderItems}} className="checkout-button">
+    
+    {//TODO: Change customerId and employeeId to be accurate.
+    }
+    <Link to="/customerCheckout" state={{order: { orderId: orderId, customerId: -1, employeeId: 1}, orderItems: orderItems}} className="checkout-button">
       Checkout 
     </Link>
     </>
