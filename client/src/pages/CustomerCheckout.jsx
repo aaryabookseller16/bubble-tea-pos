@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { getMenuItems } from '../services/menuService'
 import { sendOrder } from '../services/orderService'
 
 export default function CustomerCheckout() {
@@ -8,22 +7,8 @@ export default function CustomerCheckout() {
     const order = location.state.order;
     const orderItems = location.state.orderItems;
 
-    const [menuItems, setMenuItems] = useState([]);
-
-    useEffect(() => {
-        async function loadMenu() {
-            try {
-                const items = await getMenuItems();
-                setMenuItems(items || []);
-            } catch (e) {
-                console.error(e);
-            }
-        }
-        loadMenu();
-    }, []);
-
     const calcTotal = () => orderItems.reduce((sum, item) =>
-        sum + Number((menuItems.find(m => m.id === item.menuItemId)?.price)) * 1, 0)
+        sum + Number((item.totalPrice)) * 1, 0)
 
     const handleCheckout = () => {
         console.log('Place order', { order, orderItems })
@@ -45,17 +30,23 @@ export default function CustomerCheckout() {
                         {orderItems.map((it, idx) => (
                             <li key={idx} style={{ marginBottom: 10 }}>
                                 <div>
-                                    <strong>{menuItems.find(m => m.id === it.menuItemId)?.name}</strong>
+                                    <strong>{it.menuItem.name}</strong>
                                     <div style={{ fontSize: 13, color: '#666' }}>
-                                        ${Number(menuItems.find(m => m.id === it.menuItemId)?.price ).toFixed(2)}
+                                        ${Number(it.totalPrice).toFixed(2)}
                                     </div>
                                 </div>
                                 <div style={{ fontSize: 13, color: '#444', marginLeft: 8 }}>
-                                    {Number(it.quantity ?? it.qty ?? 1)} × ${Number(menuItems.find(m => m.id === it.menuItemId)?.price).toFixed(2)} = ${(Number(menuItems.find(m => m.id === it.menuItemId)?.price) * Number(it.quantity ?? it.qty ?? 1)).toFixed(2)}
+                                    {Number(it.quantity ?? it.qty ?? 1)} × ${Number(it.menuItem.price).toFixed(2)} = ${(Number(it.menuItem.price) * Number(it.quantity ?? it.qty ?? 1)).toFixed(2)}
                                     {it.size && <span> • Size: {it.size}</span>}
                                     {it.sugar !== undefined && <span> • Sugar: {it.sugar}</span>}
                                     {it.ice !== undefined && <span> • Ice: {it.ice}</span>}
-                                    {Array.isArray(it.toppings) && it.toppings.length > 0 && <span> • Extras: {it.toppings.map(t => (typeof t === 'string' ? t : t?.name ?? '')).filter(Boolean).join(', ')}</span>}
+                                    {it.notes !== undefined && <span> • Notes: {it.notes}</span>}
+                                    {<br/>}
+                                    {Array.isArray(it.toppings) && it.toppings.length > 0 && <span> • Extras: {it.toppings.map(t => {
+                                        const name = typeof t === 'string' ? t : t?.name ?? '';
+                                        const price = typeof t === 'object' && t?.price != null ? ` ($${Number(t.price).toFixed(2)})` : '';
+                                        return name + price;
+                                        }).filter(Boolean).join(', ')}</span>}  
                                 </div>
                             </li>
                         ))}
