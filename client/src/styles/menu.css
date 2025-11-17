@@ -3,6 +3,10 @@ html, body {
   padding: 0;
 }
 
+.row {
+  display: flex;
+}
+
 .title {
   border: 1px solid black;
   background-color:rgb(100, 100, 255);
@@ -282,4 +286,21 @@ html, body {
 
 .delete-item-button {
   background-color: #ff6060;
+}
+
+.menu-board-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  background-color: #101010;
+  padding: 10px;
+  align-items: center;
+  margin: 10px;
+  gap: 15px;
+}
+
+.menu-board-item {
+  background-color: #088;
+  padding: 10px;
+  border-radius: 15px;
+  color: white;
 }
