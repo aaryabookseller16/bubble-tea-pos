@@ -3,6 +3,10 @@ html, body {
   padding: 0;
 }
 
+.row {
+  display: flex;
+}
+
 .title {
   border: 1px solid black;
   background-color:rgb(100, 100, 255);
@@ -33,9 +37,9 @@ html, body {
   text-align: center;
   
   width: 100%;
+  box-shadow: 2px 2px 5px rgba(0,0,0,0.2);
 
-  min-height: 140px;
-  height: 100%;
+  min-height: 330px;
 }
 
 .menu-card h4 {
@@ -44,65 +48,47 @@ html, body {
   font-size: 15px;
 }
 
+.menu-card.cashier {
+  min-height: 150px;
+  align-items: center;
+}
+
+.cashier-icon {
+  width: 40%;
+}
+
 .item-popup {
   position: fixed;
   top: 5%;
-  left: 10%;
-  width: 80vw;
-  height: 80vh;
+  left: 7.5%;
+  width: 85vw;
+  height: 85vh;
 
-  background: rgba(190, 190, 190, 1);
+  background: rgb(240,240,240);
+  border: 5px solid #55f;
+  border-radius: 15px;
   
   display: flex;
   justify-content: center;
-  align-items: top;
+  flex-direction: column;
+  align-items: center;
 
   z-index: 1000;
 }
 
-.customization-label {
-  position: fixed;
-  left: 11%;
-  z-index: 1001;
-  font-size: 20;
-}
-
-.customization-label.ice {
-  top: 19%;
-}
-
-.customization-label.sugar {
-  top: 29%;
-}
-
-.customization-label.size {
-  top: 39%;
-}
-
-.customization-label.tea {
-  top: 52%;
-}
-
-.customization-label.price {
-  display: flex;
-  gap: 42px;
-  top: 44.5%;
-  left: 16%;
-}
-
 .notes {
-  position: fixed;
-  top: 62%;
-  left: 12%;
-  height: 17%;
-  width: 20%;
+  position: relative;
+  top: 68%;
+  right: 2.67%;
+  height: 13%;
+  width: 25%;
 }
 
 .add-item-button {
-  position: fixed;
-  top: 58%; 
-  left: 57%;
-  height: 20%;
+  position: relative;
+  top: 55%; 
+  left: 33%;
+  height: 13%;
   width: 30%;
   background-color: #5555ff;
   color: white;
@@ -123,6 +109,8 @@ html, body {
   color: #ffffff;
   text-decoration: none;
 
+  padding: 10px;
+  
   height: 50px;
   width: 120px;
   border-radius: 8px;
@@ -136,6 +124,20 @@ html, body {
   background-color: rgb(120, 120, 255);
   color: #ffffff;
   transform: translateX(-50%) scale(1.03);
+}
+
+.disabled-link {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+
+  font-size: 20px;
+  background-color: gray;
+  color: #bbbbbb;
+  text-decoration: none;
+  cursor: default;
+  opacity: 0.5;
 }
 
 .blur {
@@ -152,49 +154,101 @@ html, body {
 
 .exit-button {
   position: fixed;
-  top: 11%;
-  left: 11%;
+  top: 7%;
+  left: 12%;
+  width: 7%;
+  height: 6%;
   background-color: #ff0000;
   color: white;
   z-index: 1001;
 }
 
-.toggle-button-grid {
+
+.toggle-button-element {
+  min-width: 70px !important;
+  min-height: 70px !important;
+  color: black !important;
+} 
+
+.toggle-button-element.Mui-selected {
+  background-color: #afa !important;
+}
+
+.customization-container {
   position: fixed;
-  background-color: white;
-  left: 15%;
-  z-index: 1001;
+  display: flex;
+  flex-direction: column;
+  width: 25%;
+  height: 75%;
+  top: 17%;
+  left: 10%;
+  gap: 5px;
 }
 
-.toggle-button-grid.ice {
-  top: 20%;
+.customization-section {
+  background-color: #fff;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 16px;
+  max-height: 25%;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-direction: row; 
 }
 
-.toggle-button-grid.sugar {
-  top: 30%;
+
+.customization-label {
+  margin: 0 0 12px 0;
+  font-weight: 600;
+  font-size: 1.0rem;
+  text-align: center;
 }
 
-.toggle-button-grid.size {
-  top: 40%;
+.customization-price {
+  display: flex;
+  justify-content: space-evenly;
+  margin: 8px 0;
+  font-size: 0.9rem;
+  color: black;
 }
 
-.toggle-button-grid.tea {
-  top: 53%;
+.customization-price span {
+  flex: 1;
+  text-align: center;
 }
 
 .item-name {
-  position: fixed;
-  top: 5%;
-  left: 35%;
+  margin-top: 10px;
+  margin-bottom: auto;
+  height: 0%;
+  padding: 0;
   z-index: 1001;
+}
+
+.item-image {
+  position: relative;
+  bottom: 25%;
+  left: 34%;
+  height: 60%;
+  background: radial-gradient(circle,rgba(255, 255, 255, 1) 58%, rgba(255, 214, 229, 1) 100%);
+  border: 3px solid rgb(165,134,149);
+  border-radius: 10px;
 }
 
 .topping-grid {
   position: fixed;
-  top: 22%;
-  left: 40%;
-  width: 40%;
-  height: 30%;
+  top: 17%;
+  left: 37%;
+  width: 30%;
+  max-height: 50%; 
+  overflow-y: auto; 
+  overflow-x: hidden;
+  border: 1px solid #ddd; 
+  border-radius: 8px; 
+  padding: 8px;
+  background-color: #f9f9f9; 
 }
 
 .topping-button {
@@ -202,28 +256,48 @@ html, body {
   border: 1px solid #aaa !important;
   width: 100%;
   height: 100%;
-  min-height: 90px;
-  text-align: center;
+  min-height: 120px; 
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 8px !important;
+  color: #444 !important;
 }
 
 .topping-button.Mui-selected {
   background-color: #aaffaa !important;
 }
 
-.topping-button.Mui-selected:hover {
-  background-color: #bbb !important;
+.topping-image {
+  width: 70%; 
+  height: auto;
+  max-height: 70px; 
+  object-fit: contain;
+  margin-bottom: 4px; 
 }
 
-.topping-button:hover {
-  background-color: #eee !important;
+.topping-button p {
+  margin: 0;
+  font-size: 0.85rem;
+  text-align: center;
 }
 
 .edit-order-button {
   background-color: rgb(190, 180, 100);
   color: white;
   position: fixed;
-  left: 20px;
+  width: 15%;
+  height: 10%;
+  right: 20px;
   bottom: 10px;
+}
+
+.edit-order-button:disabled {
+  background-color: gray;
+  color: #bbbbbb;
+  cursor: default;
+  opacity: 0.5; 
 }
 
 .order-item-list {
@@ -282,4 +356,21 @@ html, body {
 
 .delete-item-button {
   background-color: #ff6060;
+}
+
+.menu-board-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  background-color: #101010;
+  padding: 10px;
+  align-items: center;
+  margin: 10px;
+  gap: 15px;
+}
+
+.menu-board-item {
+  background-color: #088;
+  padding: 10px;
+  border-radius: 15px;
+  color: white;
 }

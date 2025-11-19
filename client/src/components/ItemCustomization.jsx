@@ -31,11 +31,12 @@ export default function ItemCustomization({item, orderId, orderItemId, onExit, o
     function handleToggle(topping) {
         setSelectedToppings(prev => {
           const isSelected = prev.some(t => t.id === topping.id);          
-      
+          console.log(isSelected);
           return isSelected
             ? prev.filter(t => t.id !== topping.id)
             : [...prev, topping];
         });
+
     }
 
     /*load in the order item, either from existing item or using defaults
@@ -131,25 +132,36 @@ export default function ItemCustomization({item, orderId, orderItemId, onExit, o
         <h1 className="item-name">{item.name}</h1>
         <button onClick={() => onExit(null)} className="exit-button">BACK</button> 
         
-        {//functionality for each customizable feature of the drink
-        }
-        <p className="customization-label ice">Ice</p>
-        <ToggleButtonGrid labels={["0", "50", "100"]} start={startingIndices.ice} style="ice" onChange={handleIceChange} />
+        <div className="customization-container">
+        {/*functionality for each customizable feature of the drink*/}
+        <div className="customization-section ice">
+            <div><p className="customization-label">Ice %</p></div>
+            <div><ToggleButtonGrid labels={["0", "50", "100"]} start={startingIndices.ice} style="ice" onChange={handleIceChange} /></div>
+        </div>
 
-        <p className="customization-label sugar">Sugar</p>
-        <ToggleButtonGrid labels={["0", "50", "100"]} start={startingIndices.sugar} style="sugar" onChange={handleSugarChange} />
+        <div className="customization-section sugar">
+            <p className="customization-label">Sugar %</p>
+            <ToggleButtonGrid labels={["0", "50", "100"]} start={startingIndices.sugar} style="sugar" onChange={handleSugarChange} />
+        </div>
 
-        <p className="customization-label size">Size</p>
-        <p className="customization-label price">
-            <span>${Number(0.8*Number(item.price)).toFixed(2)} </span>
-            <span>${Number(1.0*Number(item.price)).toFixed(2)} </span>
-            <span>${Number(1.15*Number(item.price)).toFixed(2)}</span>
-        </p>
-        <ToggleButtonGrid labels={["Small", "Medium", "Large"]} start={startingIndices.size} style="size" onChange={handleSizeChange} />
-        
-        <p className="customization-label tea">Tea</p>
-        <ToggleButtonGrid labels={["Black", "Green", "Oolong"]} start={startingIndices.tea} style="tea" onChange={handleTeaChange} />
+        <div className="customization-section size">
+            <p className="customization-label">Size</p>
+            <div>
+                <p className="customization-price">
+                    <span>${Number(0.8*Number(item.price)).toFixed(2)}</span>
+                    <span>${Number(1.0*Number(item.price)).toFixed(2)}</span>
+                    <span>${Number(1.15*Number(item.price)).toFixed(2)}</span>
+                </p>
+                <ToggleButtonGrid labels={["Small", "Medium", "Large"]} start={startingIndices.size} style="size" onChange={handleSizeChange} />
+            </div>
+        </div>
 
+        <div className="customization-section tea">
+            <p className="customization-label">Tea</p>
+            <ToggleButtonGrid labels={["Black", "Green", "Oolong"]} start={startingIndices.tea} style="tea" onChange={handleTeaChange} />
+        </div>
+
+        </div>
         <TextField prompt="Notes" onChange={handleNotesChange} style="notes" value={notes}/>
         
         {/*creates button grid of all toppings on the menu
@@ -161,10 +173,12 @@ export default function ItemCustomization({item, orderId, orderItemId, onExit, o
                         selected={selectedToppings.some(t => t.id === topping.id)} 
                         className="topping-button" 
                         onClick={() => handleToggle(topping)}
-                    >
-                        {topping.name}
+                    >   
+                        <img src={`../../public/topping${topping.id}.webp`} className="topping-image"/>
                         <br />
-                        +${topping.price}
+                        <p>
+                        {`${topping.name} (+$${topping.price})`}
+                        </p>
                     </ToggleButton>     
                 </Grid>
             ))}
@@ -175,6 +189,8 @@ export default function ItemCustomization({item, orderId, orderItemId, onExit, o
             <br></br>
             ${Number(orderItem.totalPrice).toFixed(2)}
         </button>
+
+        <img src={`drink${item.id}.png`} className="item-image"/>
     </div>
     );
 };

@@ -38,6 +38,10 @@ export default function CashierMenu() {
     loadOrderId();
   }, [])
 
+  //update edit order and checkout buttons when order items change
+  useEffect(() => {
+  }, [orderItems]);
+
   return (
     <>
     <h1 className="title">Drink Menu</h1>
@@ -46,15 +50,20 @@ export default function CashierMenu() {
     {//organize the drinks into series depending on the drink's tea type
     }
     <h2 className="series">Black Tea Series</h2>
-    <TeaSeriesGrid menuItems={menuItems} teaId={1} onClick={setItemOpen} />
+    <TeaSeriesGrid menuItems={menuItems} teaId={1} onClick={setItemOpen} style=" cashier" />
 
     <h2 className="series">Green Tea Series</h2>
-    <TeaSeriesGrid menuItems={menuItems} teaId={2} onClick={setItemOpen} />
+    <TeaSeriesGrid menuItems={menuItems} teaId={2} onClick={setItemOpen} style=" cashier" />
 
     <h2 className="series">Oolong Tea Series</h2>
-    <TeaSeriesGrid menuItems={menuItems} teaId={3} onClick={setItemOpen} />
+    <TeaSeriesGrid menuItems={menuItems} teaId={3} onClick={setItemOpen} style=" cashier"/>
 
-    <button className="edit-order-button" onClick={() => setItemListOpen(true)}>Edit Order</button>
+    <button 
+      className="edit-order-button" 
+      onClick={() => setItemListOpen(true)} 
+      disabled={orderItems.length === 0}>
+        Edit Order ({orderItems.length})
+    </button>
     
     {//open item customization pane if an item has been clicked, passing order information
     }
@@ -77,9 +86,21 @@ export default function CashierMenu() {
       setOrderItems={setOrderItems}/>}
 
     <br></br>
-    <Link to="/cashierCheckout" state={{order: { orderId: orderId }, orderItems: orderItems}} className="checkout-button">
-      Checkout 
-    </Link>
+
+    {//only enable checkout once items are in the cart
+    }
+    {orderItems.length === 0 ? (
+      <button disabled className="disabled-link">Checkout</button>
+    ) : (
+      <Link 
+        to="/cashierCheckout" 
+        state={{order: { orderId: orderId }, orderItems: orderItems}} 
+        disabled={orderItems.length === 0}
+        className="checkout-button">
+        Checkout ${orderItems.reduce((sum, oi) => {return sum + oi.totalPrice; }, 0)}
+      </Link>
+    )}
+    
     </>
   );
 }
