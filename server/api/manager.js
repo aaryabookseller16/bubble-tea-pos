@@ -1,12 +1,23 @@
+
 import { pool } from '../db/pool.js';
 
-export function handleManager(req, res) {
-    const { url } = req;
+// Helper to extract pathname from the request URL
+function getPathname(req) {
+    try {
+        const parsed = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+        return parsed.pathname;
+    } catch {
+        return req.url;
+    }
+}
 
-    if (url.endsWith('/getSales')) return getSales(req, res);
-    if (url.endsWith('/getInventory')) return getInventory(req, res);
-    if (url.endsWith('/getSalesSummary')) return getSalesSummary(req, res);
-    if (url.endsWith('/getProductUsage')) return getProductUsage(req, res);
+export function handleManager(req, res) {
+    const pathname = getPathname(req);
+
+    if (pathname.endsWith('/getSales')) return getSales(req, res);
+    if (pathname.endsWith('/getInventory')) return getInventory(req, res);
+    if (pathname.endsWith('/getSalesSummary')) return getSalesSummary(req, res);
+    if (pathname.endsWith('/getProductUsage')) return getProductUsage(req, res);
 
     res.writeHead(404, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ error: 'URL not Found' }));
@@ -118,14 +129,14 @@ export async function getSalesSummary(req, res) {
             const detailSql = `
                 SELECT mi.id,
                        mi.name,
-                       SUM(oi.qty)                   AS qty_sold,
-                       SUM(oi.qty * oi.unit_price)   AS revenue
-                FROM orders o
-                JOIN order_items oi ON oi.order_id = o.id
-                JOIN menu_items mi  ON mi.id = oi.menu_item_id
-                WHERE o.created_at >= $1::date
-                  AND o.created_at < ($2::date + INTERVAL '1 day')
-                GROUP BY mi.id, mi.name
+                       COUNT(oi.id)                        AS qty_sold,
+                       COUNT(oi.id) * COALESCE(mi.price,0) AS revenue
+                FROM "Order" o
+                JOIN orderitem oi ON oi."orderId" = o.id
+                JOIN menuitem mi  ON mi.id = oi."menuItemId"
+                WHERE o.date >= $1::date
+                  AND o.date < ($2::date + INTERVAL '1 day')
+                GROUP BY mi.id, mi.name, mi.price
                 ORDER BY revenue DESC
                 LIMIT $3 OFFSET $4;
             `;
@@ -134,11 +145,11 @@ export async function getSalesSummary(req, res) {
                 SELECT COUNT(*)::int AS total_rows
                 FROM (
                     SELECT mi.id
-                    FROM orders o
-                    JOIN order_items oi ON oi.order_id = o.id
-                    JOIN menu_items mi  ON mi.id = oi.menu_item_id
-                    WHERE o.created_at >= $1::date
-                      AND o.created_at < ($2::date + INTERVAL '1 day')
+                    FROM "Order" o
+                    JOIN orderitem oi ON oi."orderId" = o.id
+                    JOIN menuitem mi  ON mi.id = oi."menuItemId"
+                    WHERE o.date >= $1::date
+                      AND o.date < ($2::date + INTERVAL '1 day')
                     GROUP BY mi.id
                 ) t;
             `;
@@ -198,17 +209,16 @@ export async function getProductUsage(req, res) {
 
         // ===== Adjust table/column names here to match your DB =====
         const sql = `
-            SELECT i.id,
-                   i.name,
-                   i.unit,
-                   SUM(oi.qty * mii.units_per_item) AS total_used
-            FROM orders o
-            JOIN order_items oi           ON oi.order_id = o.id
-            JOIN menu_item_ingredients mii ON mii.menu_item_id = oi.menu_item_id
-            JOIN ingredients i            ON i.id = mii.ingredient_id
-            WHERE o.created_at >= $1::date
-              AND o.created_at < ($2::date + INTERVAL '1 day')
-            GROUP BY i.id, i.name, i.unit
+            SELECT mi.id,
+                   mi.name,
+                   'orders'::text AS unit,
+                   COUNT(oi.id)  AS total_used
+            FROM "Order" o
+            JOIN orderitem oi ON oi."orderId" = o.id
+            JOIN menuitem mi  ON mi.id = oi."menuItemId"
+            WHERE o.date >= $1::date
+              AND o.date < ($2::date + INTERVAL '1 day')
+            GROUP BY mi.id, mi.name
             ORDER BY total_used DESC;
         `;
 
