@@ -18,6 +18,8 @@ export function handleManager(req, res) {
     if (pathname.endsWith('/getSalesSummary')) return getSalesSummary(req, res);
     if (pathname.endsWith('/getProductUsage')) return getProductUsage(req, res);
     if (pathname.endsWith('/getMonthlySummary')) return getMonthlySummary(req, res);
+    if (pathname.endsWith('/getXReport')) return getXReport(req, res);
+    if (pathname.endsWith('/runZReport')) return runZReport(req, res);
 
     res.writeHead(404, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ error: 'URL not Found' }));
@@ -314,6 +316,101 @@ export async function getMonthlySummary(req, res) {
     );
   } catch (err) {
     console.error('Error in getMonthlySummary:', err && err.stack ? err.stack : err);
+    res.writeHead(500, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ error: 'Database query failed' }));
+  }
+}
+
+/**
+ * GET /api/manager/getXReport
+ *
+ * X-Report: summary from beginning of the current day up to now.
+ * Returns:
+ *  - orderCount
+ *  - totalSales
+ */
+export async function getXReport(req, res) {
+  if (req.method !== 'GET') {
+    res.writeHead(405, { 'Content-Type': 'application/json' });
+    return res.end(JSON.stringify({ error: 'Method Not Allowed' }));
+  }
+
+  try {
+    const sql = `
+      SELECT
+        COUNT(*)::int                    AS order_count,
+        COALESCE(SUM(price), 0)::numeric AS total_sales
+      FROM "Order"
+      WHERE date >= date_trunc('day', CURRENT_TIMESTAMP)
+        AND date <= CURRENT_TIMESTAMP;
+    `;
+
+    const { rows } = await pool.query(sql);
+    const row = rows[0] || {};
+
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(
+      JSON.stringify({
+        orderCount: row.order_count ?? 0,
+        totalSales: row.total_sales ?? 0,
+      }),
+    );
+  } catch (err) {
+    console.error('Error in getXReport:', err && err.stack ? err.stack : err);
+    res.writeHead(500, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ error: 'Database query failed' }));
+  }
+}
+
+/**
+ * POST /api/manager/runZReport
+ *
+ * Z-Report: summary for the current business day.
+ * For this implementation we treat it as the same window as X-Report
+ * (beginning of day to now). If you later want it to "reset" based
+ * on a lastZReport table, the date window can be adjusted.
+ *
+ * Returns:
+ *  - orderCount
+ *  - totalSales
+ *  - range: { from, to }
+ */
+export async function runZReport(req, res) {
+  if (req.method !== 'POST') {
+    res.writeHead(405, { 'Content-Type': 'application/json' });
+    return res.end(JSON.stringify({ error: 'Method Not Allowed' }));
+  }
+
+  try {
+    const sql = `
+      SELECT
+        COUNT(*)::int                    AS order_count,
+        COALESCE(SUM(price), 0)::numeric AS total_sales
+      FROM "Order"
+      WHERE date >= date_trunc('day', CURRENT_TIMESTAMP)
+        AND date <= CURRENT_TIMESTAMP;
+    `;
+
+    const { rows } = await pool.query(sql);
+    const row = rows[0] || {};
+
+    const to = new Date();
+    const from = new Date(to);
+    from.setHours(0, 0, 0, 0);
+
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(
+      JSON.stringify({
+        orderCount: row.order_count ?? 0,
+        totalSales: row.total_sales ?? 0,
+        range: {
+          from: from.toISOString(),
+          to: to.toISOString(),
+        },
+      }),
+    );
+  } catch (err) {
+    console.error('Error in runZReport:', err && err.stack ? err.stack : err);
     res.writeHead(500, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ error: 'Database query failed' }));
   }

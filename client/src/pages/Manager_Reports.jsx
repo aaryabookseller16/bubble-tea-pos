@@ -1,6 +1,12 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { getSalesSummary, getProductUsage, getMonthlySummary } from "../services/managerService";
+import {
+  getSalesSummary,
+  getProductUsage,
+  getMonthlySummary,
+  getXReport,
+  runZReport,
+} from "../services/managerService";
 import "../styles/Manager_AnalyzeSales.css";
 
 const fmtCurrency = (n) => `$${Number(n || 0).toFixed(2)}`;
@@ -19,6 +25,16 @@ export default function Manager_Reports() {
   const [monthlyLoading, setMonthlyLoading] = useState(false);
   const [monthlyErr, setMonthlyErr] = useState(null);
 
+  // X / Z report state
+  const [xReport, setXReport] = useState(null);
+  const [xLoading, setXLoading] = useState(false);
+  const [xErr, setXErr] = useState(null);
+
+  const [zResult, setZResult] = useState(null);
+  const [zLoading, setZLoading] = useState(false);
+  const [zErr, setZErr] = useState(null);
+
+  // Load monthly summary on mount
   useEffect(() => {
     let cancelled = false;
 
@@ -48,17 +64,17 @@ export default function Manager_Reports() {
     };
   }, []);
 
-  async function run() {
+  async function runRangeReport() {
     setLoading(true);
     setErr(null);
 
     try {
       const [salesResult, usageResult] = await Promise.all([
-        getSalesSummary(from, to, 1, 9999), // get everything, no pagination
-        getProductUsage(from, to)
+        getSalesSummary(from, to, 1, 9999), // grab all rows, no pagination here
+        getProductUsage(from, to),
       ]);
 
-      setSales(salesResult.data || []);
+      setSales(salesResult?.data || []);
       setUsage(usageResult || []);
     } catch (e) {
       console.error(e);
@@ -74,7 +90,7 @@ export default function Manager_Reports() {
 
     return [
       headers.join(","),
-      ...rows.map((row) => row.map(clean).join(","))
+      ...rows.map((row) => row.map(clean).join(",")),
     ].join("\n");
   }
 
@@ -98,7 +114,7 @@ export default function Manager_Reports() {
       s.id,
       s.name,
       s.qty_sold,
-      Number(s.revenue || 0).toFixed(2)
+      Number(s.revenue || 0).toFixed(2),
     ]);
 
     const usageHeaders = ["ingredient_id", "ingredient_name", "total_used", "unit"];
@@ -106,17 +122,50 @@ export default function Manager_Reports() {
       u.id,
       u.name,
       u.total_used,
-      u.unit
+      u.unit,
     ]);
 
-    const divider = [["-----"], [""]];
-
-    const csv = toCSV(salesHeaders, salesRows)
-      + "\n\n"
-      + "Ingredient Usage\n"
-      + toCSV(usageHeaders, usageRows);
+    const csv =
+      toCSV(salesHeaders, salesRows) +
+      "\n\n" +
+      "Ingredient Usage\n" +
+      toCSV(usageHeaders, usageRows);
 
     downloadCSV(fileName, csv);
+  }
+
+  // Handlers for X / Z reports
+  async function handleXReport() {
+    try {
+      setXLoading(true);
+      setXErr(null);
+      const data = await getXReport();
+      setXReport(data);
+    } catch (e) {
+      console.error(e);
+      setXErr("Failed to generate X-Report.");
+    } finally {
+      setXLoading(false);
+    }
+  }
+
+  async function handleZReport() {
+    const ok = window.confirm(
+      "Running a Z-Report will close out the day and reset totals. Continue?"
+    );
+    if (!ok) return;
+
+    try {
+      setZLoading(true);
+      setZErr(null);
+      const data = await runZReport();
+      setZResult(data);
+    } catch (e) {
+      console.error(e);
+      setZErr("Failed to run Z-Report.");
+    } finally {
+      setZLoading(false);
+    }
   }
 
   return (
@@ -127,7 +176,8 @@ export default function Manager_Reports() {
       <section className="analytics-section" style={{ marginBottom: 24 }}>
         <h2>Current Month Overview</h2>
         <small className="field-hint">
-          This summary automatically covers the current calendar month (from the 1st up to today).
+          This summary automatically covers the current calendar month (from the
+          1st up to today).
         </small>
 
         <button
@@ -139,7 +189,9 @@ export default function Manager_Reports() {
           Download Monthly PDF
         </button>
 
-        {monthlyLoading && <div className="loading-message">Loading monthly summary…</div>}
+        {monthlyLoading && (
+          <div className="loading-message">Loading monthly summary…</div>
+        )}
         {monthlyErr && <div className="error-message">{monthlyErr}</div>}
 
         {monthlySummary && !monthlyLoading && (
@@ -167,27 +219,28 @@ export default function Manager_Reports() {
               </div>
             </div>
 
-            {Array.isArray(monthlySummary.topItems) && monthlySummary.topItems.length > 0 && (
-              <div className="top-items-wrapper">
-                <h3 style={{ marginBottom: 8 }}>Top 5 Items This Month</h3>
-                <table className="analytics-table">
-                  <thead>
-                    <tr>
-                      <th>Item</th>
-                      <th>Times Ordered</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {monthlySummary.topItems.map((item, idx) => (
-                      <tr key={idx}>
-                        <td>{item.name}</td>
-                        <td>{item.times_ordered}</td>
+            {Array.isArray(monthlySummary.topItems) &&
+              monthlySummary.topItems.length > 0 && (
+                <div className="top-items-wrapper">
+                  <h3 style={{ marginBottom: 8 }}>Top 5 Items This Month</h3>
+                  <table className="analytics-table">
+                    <thead>
+                      <tr>
+                        <th>Item</th>
+                        <th>Times Ordered</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
+                    </thead>
+                    <tbody>
+                      {monthlySummary.topItems.map((item, idx) => (
+                        <tr key={idx}>
+                          <td>{item.name}</td>
+                          <td>{item.times_ordered}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
           </>
         )}
 
@@ -213,12 +266,75 @@ export default function Manager_Reports() {
         </button>
       </section>
 
-      {/* Date Range Form */}
+      {/* End-of-Day X/Z Reports */}
+      <section className="analytics-section" style={{ marginBottom: 24 }}>
+        <h2>End-of-Day X / Z Reports</h2>
+        <small className="field-hint">
+          X-Report: Shows today&apos;s totals without resetting. Z-Report:
+          Prints and resets end-of-day totals.
+        </small>
+
+        <div className="summary-bar" style={{ marginTop: 12 }}>
+          <div className="summary-card">
+            <div className="summary-card-label">X-Report (Today)</div>
+            {xLoading ? (
+              <div className="summary-card-value">Loading…</div>
+            ) : xReport ? (
+              <div className="summary-card-value">
+                Orders: {xReport.totalOrders ?? 0} &nbsp;•&nbsp; Sales:{" "}
+                {fmtCurrency(xReport.totalSales)}
+              </div>
+            ) : (
+              <div className="summary-card-value">No X-report yet.</div>
+            )}
+          </div>
+
+          <div className="summary-card">
+            <div className="summary-card-label">Last Z-Report</div>
+            {zLoading ? (
+              <div className="summary-card-value">Running…</div>
+            ) : zResult ? (
+              <div className="summary-card-value">
+                {zResult.closedAt
+                  ? `Closed at ${zResult.closedAt}`
+                  : "Closed."}
+              </div>
+            ) : (
+              <div className="summary-card-value">No Z-report run yet.</div>
+            )}
+          </div>
+        </div>
+
+        {xErr && <div className="error-message">{xErr}</div>}
+        {zErr && <div className="error-message">{zErr}</div>}
+
+        <div style={{ marginTop: 12, display: "flex", gap: 12 }}>
+          <button
+            type="button"
+            className="submit-button"
+            onClick={handleXReport}
+            disabled={xLoading}
+          >
+            Generate X-Report (Today)
+          </button>
+
+          <button
+            type="button"
+            className="export-button"
+            onClick={handleZReport}
+            disabled={zLoading}
+          >
+            Run Z-Report (Close Day)
+          </button>
+        </div>
+      </section>
+
+      {/* Date Range Form for detailed CSV report */}
       <form
         className="analyze-sales-form"
         onSubmit={(e) => {
           e.preventDefault();
-          run();
+          runRangeReport();
         }}
       >
         <label title="Include orders on or after this date.">
@@ -247,7 +363,8 @@ export default function Manager_Reports() {
           Generate Report
         </button>
         <small className="field-hint">
-          Tip: Use smaller date ranges (for example, 1–7 days) for faster CSV exports.
+          Tip: Use smaller date ranges (for example, 1–7 days) for faster CSV
+          exports.
         </small>
       </form>
 
@@ -301,7 +418,7 @@ export default function Manager_Reports() {
                 <tr key={s.id}>
                   <td>{s.name}</td>
                   <td>{s.qty_sold}</td>
-                <td>{fmtCurrency(s.revenue)}</td>
+                  <td>{fmtCurrency(s.revenue)}</td>
                 </tr>
               ))}
             </tbody>

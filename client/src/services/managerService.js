@@ -173,3 +173,49 @@ export async function getMonthlySummary() {
     return null;
   }
 }
+
+// Fetch X-Report (beginning of current day to now)
+export async function getXReport() {
+  try {
+    const res = await fetch(`${BASE_API}/manager/getXReport`, {
+      method: 'GET',
+      credentials: 'same-origin',
+    });
+
+    if (!res.ok) {
+      let text;
+      try { text = await res.text(); } catch (e) { text = '<unable to read response body>'; }
+      console.error('getXReport failed:', res.status, text);
+      throw new Error('Failed to fetch X-Report');
+    }
+
+    return await res.json();
+  } catch (err) {
+    console.error(err);
+    return null;
+  }
+}
+
+// Run Z-Report (current day closing report)
+export async function runZReport() {
+  try {
+    const res = await fetch(`${BASE_API}/manager/runZReport`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify({}), // no payload needed for now
+    });
+
+    if (!res.ok) {
+      let text;
+      try { text = await res.text(); } catch (e) { text = '<unable to read response body>'; }
+      console.error('runZReport failed:', res.status, text);
+      throw new Error('Failed to run Z-Report');
+    }
+
+    return await res.json();
+  } catch (err) {
+    console.error(err);
+    return null;
+  }
+}
