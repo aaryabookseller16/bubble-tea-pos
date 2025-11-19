@@ -127,6 +127,15 @@ export default function Manager_Reports() {
       <section className="analytics-section" style={{ marginBottom: 24 }}>
         <h2>Current Month Overview</h2>
 
+        <button
+          type="button"
+          className="export-button download-pdf-btn"
+          style={{ marginBottom: 12 }}
+          onClick={() => window.print()}
+        >
+          Download Monthly PDF
+        </button>
+
         {monthlyLoading && <div className="loading-message">Loading monthly summary…</div>}
         {monthlyErr && <div className="error-message">{monthlyErr}</div>}
 
