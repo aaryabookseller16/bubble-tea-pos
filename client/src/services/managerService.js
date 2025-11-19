@@ -1,4 +1,4 @@
-const API_URL = import.meta.env.VITE_API_URL;
+const API_URL = "http://localhost:3000";
 
 export async function getSales(startDate, endDate) {
 
@@ -45,6 +45,32 @@ export async function getInventory() {
     } catch (err) {
         console.error(err);
         return [];
+    }
+}
+
+export async function editInventoryItem(modificationIndex, itemIdOrData, newQuantity) {
+    // If modificationIndex is 0, we are adding stock
+    // If modificationIndex is 1, we are removing stock
+    // If modificationIndex is 2, we are setting stock to newQuantity
+    // If modificationIndex is 3, we are adding a new inventory item (itemIdOrData is the new item object)
+    try {
+        const res = await fetch(`${API_URL}/api/manager/editInventoryItem`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ modificationIndex, itemId: itemIdOrData, newQuantity }),
+        });
+        if (!res.ok) {
+            let text;
+            try { text = await res.text(); } catch (e) { text = '<unable to read response body>'; }
+            console.error('editInventoryItem failed:', res.status, text);
+            throw new Error('Failed to edit inventory item');
+        }
+        return await res.json();
+    } catch (err) {
+        console.error(err);
+        return null;
     }
 }
 
