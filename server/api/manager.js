@@ -78,15 +78,15 @@ export async function editInventoryItem(req, res) {
 
                 if (modificationIndex === 0) {
                     // Add stock
-                    query = 'UPDATE "Inventory" SET quantity = quantity + $1 WHERE id = $2 RETURNING *';
+                    query = 'UPDATE Inventory SET quantity = quantity + $1 WHERE id = $2 RETURNING *';
                     params = [newQuantity, itemId];
                 } else if (modificationIndex === 1) {
                     // Remove stock
-                    query = 'UPDATE "Inventory" SET quantity = GREATEST(0, quantity - $1) WHERE id = $2 RETURNING *';
+                    query = 'UPDATE Inventory SET quantity = GREATEST(0, quantity - $1) WHERE id = $2 RETURNING *';
                     params = [newQuantity, itemId];
                 } else if (modificationIndex === 2) {
                     // Set stock to exact quantity
-                    query = 'UPDATE "Inventory" SET quantity = $1 WHERE id = $2 RETURNING *';
+                    query = 'UPDATE Inventory SET quantity = $1 WHERE id = $2 RETURNING *';
                     params = [newQuantity, itemId];
                 } else if (modificationIndex === 3) {
                     // Add new inventory item
@@ -97,11 +97,11 @@ export async function editInventoryItem(req, res) {
                     const placeholders = columns.map((_, i) => `$${i + 1}`).join(', ');
                     const columnNames = columns.map(col => `"${col}"`).join(', ');
                     
-                    query = `INSERT INTO "Inventory" (${columnNames}) VALUES (${placeholders}) RETURNING *`;
+                    query = `INSERT INTO Inventory (${columnNames}) VALUES (${placeholders}) RETURNING *`;
                     params = values;
                     } else if (modificationIndex === 4) {
                         // Delete inventory item
-                        query = 'DELETE FROM "Inventory" WHERE id = $1 RETURNING *';
+                        query = 'DELETE FROM Inventory WHERE id = $1 RETURNING *';
                         params = [itemId];
                 } else {
                     res.writeHead(400, { 'Content-Type': 'application/json' });
