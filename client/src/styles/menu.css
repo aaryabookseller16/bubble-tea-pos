@@ -1,48 +1,94 @@
-html, body {
+
+/* ===========================
+   Global Reset / Base
+   =========================== */
+
+html,
+body {
   margin: 0;
   padding: 0;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+  background-color: #020617;
+  color: #f9fafb;
 }
 
+/* ===========================
+   Page Title & Series Headers
+   =========================== */
+
 .title {
-  border: 1px solid black;
-  background-color:rgb(100, 100, 255);
-  color: white;
-  margin: 0;
   width: 100%;
+  margin: 0;
+  padding: 16px 20px;
+  background: linear-gradient(90deg, #4f46e5, #22c55e);
+  color: #ffffff;
+  font-size: 1.3rem;
+  font-weight: 600;
+  text-align: center;
+  letter-spacing: 0.03em;
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.5);
+  border: none;
 }
 
 .series {
-  border: 1px solid black;
-  border-radius: 10px;
-  background-color: #ccc;
-  color: black;
-  margin-top: 20px;
   width: 100%;
-  font-size: 25px;
+  margin-top: 20px;
+  padding: 10px 16px;
+  background: #0b1120;
+  color: #e5e7eb;
+  font-size: 1.1rem;
+  font-weight: 600;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.4);
 }
+
+/* ===========================
+   MENU CARDS
+   =========================== */
 
 .menu-card {
   flex: 1;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  align-items: center;
+  gap: 8px;
 
-  border: 1px solid #ccc;
-  border-radius: 8px;
-  padding: 12px;
-  text-align: center;
-  
   width: 100%;
-
-  min-height: 140px;
+  min-height: 150px;
   height: 100%;
+
+  padding: 14px 12px;
+  text-align: center;
+
+  background: #020617;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.45);
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.6);
+
+  transition: transform 0.1s ease, box-shadow 0.1s ease,
+    border-color 0.1s ease;
+}
+
+.menu-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 40px rgba(15, 23, 42, 0.7);
+  border-color: rgba(129, 140, 248, 0.9);
 }
 
 .menu-card h4 {
   margin-top: auto;
-  margin-bottom: 0px;
-  font-size: 15px;
+  margin-bottom: 0;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #e5e7eb;
 }
+
+/* ===========================
+   CUSTOMIZATION POPUP
+   =========================== */
 
 .item-popup {
   position: fixed;
@@ -50,21 +96,31 @@ html, body {
   left: 10%;
   width: 80vw;
   height: 80vh;
+  z-index: 1000;
 
-  background: rgba(190, 190, 190, 1);
-  
+  background: radial-gradient(circle at top left, #1e293b, #020617);
+  border-radius: 18px;
+  border: 1px solid rgba(148, 163, 184, 0.45);
+  box-shadow: 0 24px 80px rgba(15, 23, 42, 0.9);
+
   display: flex;
   justify-content: center;
-  align-items: top;
-
-  z-index: 1000;
+  align-items: flex-start;
+  padding-top: 40px;
 }
+
+/* Labels for customization categories */
 
 .customization-label {
   position: fixed;
   left: 11%;
   z-index: 1001;
-  font-size: 20;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #e5e7eb;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  opacity: 0.9;
 }
 
 .customization-label.ice {
@@ -83,53 +139,96 @@ html, body {
   top: 49%;
 }
 
+/* Notes text area */
+
 .notes {
   position: fixed;
   top: 59%;
   left: 12%;
   height: 20%;
   width: 20%;
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.5);
+  background: #020617;
+  color: #f9fafb;
+  resize: none;
+  font-size: 0.9rem;
 }
+
+/* Add item button inside popup */
 
 .add-item-button {
   position: fixed;
-  top: 58%; 
+  top: 58%;
   left: 57%;
   height: 20%;
   width: 30%;
-  background-color: #5555ff;
-  color: white;
+
+  background: linear-gradient(135deg, #22c55e, #4ade80);
+  color: #020617;
+  font-size: 1.05rem;
+  font-weight: 600;
+  border-radius: 12px;
+  border: none;
+  cursor: pointer;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  box-shadow: 0 18px 40px rgba(22, 163, 74, 0.5);
+  transition: transform 0.1s ease, box-shadow 0.1s ease,
+    filter 0.1s ease;
 }
 
-.checkout-button {
-  display: flex;
-  justify-content: center;
-  align-items: center;
+.add-item-button:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.03);
+  box-shadow: 0 22px 50px rgba(22, 163, 74, 0.6);
+}
 
+/* ===========================
+   CHECKOUT BUTTON
+   =========================== */
+
+.checkout-button {
   position: fixed;
   bottom: 0;
   left: 50%;
   transform: translateX(-50%);
 
-  font-size: 20px;
-  background-color: rgb(100, 100, 255);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  height: 52px;
+  width: 140px;
+  font-size: 1rem;
+  font-weight: 600;
+
+  background: #4f46e5;
   color: #ffffff;
   text-decoration: none;
 
-  height: 50px;
-  width: 120px;
-  border-radius: 8px;
+  border-radius: 999px;
   border: none;
   cursor: pointer;
 
-  transition: background-color 0.2s, transform 0.1s ease-in-out;
+  box-shadow: 0 18px 50px rgba(37, 99, 235, 0.6);
+  transition: background-color 0.15s ease, transform 0.08s ease,
+    box-shadow 0.15s ease;
 }
 
 .checkout-button:hover {
-  background-color: rgb(120, 120, 255);
-  color: #ffffff;
-  transform: translateX(-50%) scale(1.03);
+  background-color: #4338ca;
+  transform: translateX(-50%) translateY(-1px) scale(1.02);
+  box-shadow: 0 22px 60px rgba(37, 99, 235, 0.75);
 }
+
+/* ===========================
+   BACKDROP / BLUR
+   =========================== */
 
 .blur {
   position: fixed;
@@ -137,26 +236,52 @@ html, body {
   left: 0;
   width: 100%;
   height: 100%;
-  background-color: rgba(255, 255, 255, 0.5);
-  backdrop-filter: blur(2px);
-
+  backdrop-filter: blur(3px);
+  background-color: rgba(15, 23, 42, 0.45);
   z-index: 999;
 }
+
+/* ===========================
+   EXIT BUTTON
+   =========================== */
 
 .exit-button {
   position: fixed;
   top: 11%;
   left: 11%;
-  background-color: #ff0000;
-  color: white;
   z-index: 1001;
+
+  background-color: #ef4444;
+  color: white;
+  border-radius: 999px;
+  border: none;
+  padding: 6px 12px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  box-shadow: 0 10px 24px rgba(239, 68, 68, 0.7);
+  transition: background-color 0.12s ease, transform 0.08s ease;
 }
+
+.exit-button:hover {
+  background-color: #b91c1c;
+  transform: translateY(-1px);
+}
+
+/* ===========================
+   TOGGLE BUTTON GRIDS
+   =========================== */
 
 .toggle-button-grid {
   position: fixed;
-  background-color: white;
   left: 15%;
   z-index: 1001;
+  background-color: #020617;
+  padding: 6px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.55);
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.7);
 }
 
 .toggle-button-grid.ice {
@@ -175,12 +300,23 @@ html, body {
   top: 50%;
 }
 
+/* ===========================
+   ITEM NAME LABEL
+   =========================== */
+
 .item-name {
   position: fixed;
-  top: 5%;
+  top: 7%;
   left: 35%;
   z-index: 1001;
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: #f9fafb;
 }
+
+/* ===========================
+   TOPPING GRID & BUTTONS
+   =========================== */
 
 .topping-grid {
   position: fixed;
@@ -190,23 +326,30 @@ html, body {
   height: 30%;
 }
 
+/* Material-UI button overrides */
 .topping-button {
-  background-color: white !important;
-  border: 1px solid #aaa !important;
+  background-color: #020617 !important;
+  border: 1px solid rgba(148, 163, 184, 0.7) !important;
   width: 100%;
   height: 100%;
   min-height: 90px;
   text-align: center;
+  color: #e5e7eb !important;
+  font-weight: 500 !important;
+  transition: background-color 0.1s ease, border-color 0.1s ease,
+    transform 0.05s ease !important;
 }
 
 .topping-button.Mui-selected {
-  background-color: #aaffaa !important;
+  background-color: rgba(74, 222, 128, 0.15) !important;
+  border-color: #22c55e !important;
 }
 
 .topping-button.Mui-selected:hover {
-  background-color: #bbb !important;
+  background-color: rgba(74, 222, 128, 0.25) !important;
 }
 
 .topping-button:hover {
-  background-color: #eee !important;
+  background-color: rgba(15, 23, 42, 0.9) !important;
+  transform: translateY(-1px);
 }
