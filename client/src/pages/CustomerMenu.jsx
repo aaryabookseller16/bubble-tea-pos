@@ -54,7 +54,12 @@ export default function CustomerMenu() {
     <h2 className="series">Oolong Tea Series</h2>
     <TeaSeriesGrid menuItems={menuItems} teaId={3} onClick={setItemOpen} />
 
-    <button className="edit-order-button" onClick={() => setItemListOpen(true)}>Edit Order</button>
+    <button 
+      className="edit-order-button" 
+      onClick={() => setItemListOpen(true)} 
+      disabled={orderItems.length === 0}>
+        Edit Order ({orderItems.length})
+    </button>
     
     {//open item customization pane if an item has been clicked, passing order information
     }
@@ -78,11 +83,19 @@ export default function CustomerMenu() {
 
     <br></br>
     
-    {//TODO: Change customerId and employeeId to be accurate.
+    {//only enable checkout once items are in the cart
     }
-    <Link to="/customerCheckout" state={{order: { orderId: orderId, customerId: -1, employeeId: 1}, orderItems: orderItems}} className="checkout-button">
-      Checkout 
-    </Link>
+    {orderItems.length === 0 ? (
+      <button disabled className="disabled-link">Checkout</button>
+    ) : (
+      <Link 
+        to="/customerCheckout" 
+        state={{order: { orderId: orderId }, orderItems: orderItems}} 
+        disabled={orderItems.length === 0}
+        className="checkout-button">
+        Checkout ${orderItems.reduce((sum, oi) => {return sum + oi.totalPrice; }, 0)}
+      </Link>
+    )}
     </>
   );
 }
