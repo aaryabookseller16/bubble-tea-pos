@@ -83,10 +83,8 @@ export async function editInventoryItem(modificationIndex, itemIdOrData, newQuan
 }
 
 export async function getMenu() {
-    // implement if/when needed
 }
 
 export async function getStaff() {
-    // implement if/when needed
 }
 
