@@ -46,13 +46,13 @@ export default function CashierMenu() {
     {//organize the drinks into series depending on the drink's tea type
     }
     <h2 className="series">Black Tea Series</h2>
-    <TeaSeriesGrid menuItems={menuItems} teaId={1} onClick={setItemOpen} />
+    <TeaSeriesGrid menuItems={menuItems} teaId={1} onClick={setItemOpen} style=" cashier" />
 
     <h2 className="series">Green Tea Series</h2>
-    <TeaSeriesGrid menuItems={menuItems} teaId={2} onClick={setItemOpen} />
+    <TeaSeriesGrid menuItems={menuItems} teaId={2} onClick={setItemOpen} style=" cashier" />
 
     <h2 className="series">Oolong Tea Series</h2>
-    <TeaSeriesGrid menuItems={menuItems} teaId={3} onClick={setItemOpen} />
+    <TeaSeriesGrid menuItems={menuItems} teaId={3} onClick={setItemOpen} style=" cashier"/>
 
     <button className="edit-order-button" onClick={() => setItemListOpen(true)}>Edit Order</button>
     

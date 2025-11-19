@@ -37,15 +37,24 @@ html, body {
   text-align: center;
   
   width: 100%;
+  box-shadow: 2px 2px 5px rgba(0,0,0,0.2);
 
-  min-height: 140px;
-  height: 100%;
+  min-height: 330px;
 }
 
 .menu-card h4 {
   margin-top: auto;
   margin-bottom: 0px;
   font-size: 15px;
+}
+
+.menu-card.cashier {
+  min-height: 150px;
+  align-items: center;
+}
+
+.cashier-icon {
+  width: 40%;
 }
 
 .item-popup {
