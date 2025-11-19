@@ -126,6 +126,9 @@ export default function Manager_Reports() {
       {/* Monthly Summary (current calendar month) */}
       <section className="analytics-section" style={{ marginBottom: 24 }}>
         <h2>Current Month Overview</h2>
+        <small className="field-hint">
+          This summary automatically covers the current calendar month (from the 1st up to today).
+        </small>
 
         <button
           type="button"
@@ -218,19 +221,34 @@ export default function Manager_Reports() {
           run();
         }}
       >
-        <label>
+        <label title="Include orders on or after this date.">
           From:
-          <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+          <input
+            type="date"
+            value={from}
+            onChange={(e) => setFrom(e.target.value)}
+          />
+          <small className="field-hint">Format: YYYY-MM-DD</small>
         </label>
 
-        <label>
+        <label title="Include orders on or before this date.">
           To:
-          <input type="date" value={to} onChange={(e) => setTo(e.target.value)} />
+          <input
+            type="date"
+            value={to}
+            onChange={(e) => setTo(e.target.value)}
+          />
+          <small className="field-hint">
+            Leave empty to include up to today&apos;s date.
+          </small>
         </label>
 
         <button type="submit" className="submit-button" disabled={loading}>
           Generate Report
         </button>
+        <small className="field-hint">
+          Tip: Use smaller date ranges (for example, 1–7 days) for faster CSV exports.
+        </small>
       </form>
 
       {err && <div className="error-message">{err}</div>}
