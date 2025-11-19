@@ -1,4 +1,3 @@
-// Cleaned managerService with safe URL building and content-type checks
 const API_URL = import.meta.env.VITE_API_URL;
 
 function buildUrl(path) {
