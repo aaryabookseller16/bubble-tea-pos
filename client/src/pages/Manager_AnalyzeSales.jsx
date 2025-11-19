@@ -222,6 +222,33 @@ export default function ManagerAnalyzeSales() {
             )}
           </tbody>
         </table>
+
+        {/* Simple Horizontal Bar Chart for Product Usage */}
+        <div style={{ marginTop: 20 }}>
+          <h3>Usage Chart</h3>
+          {(usage || []).length > 0 ? (
+            usage.map((u) => (
+              <div key={u.id} style={{ marginBottom: 12 }}>
+                <div style={{ fontSize: 14, marginBottom: 4 }}>
+                  {u.name} — {u.total_used} {u.unit}
+                </div>
+                <div
+                  style={{
+                    height: "20px",
+                    width: `${Math.max(10, u.total_used * 10)}px`,
+                    background: "#4caf50",
+                    borderRadius: 4,
+                  }}
+                ></div>
+              </div>
+            ))
+          ) : (
+            <div style={{ marginTop: 12 }}>
+              {loading ? "Loading chart..." : "No usage data to display."}
+            </div>
+          )}
+        </div>
+
       </section>
 
       {/* Sales Summary with Pagination */}
