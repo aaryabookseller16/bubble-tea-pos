@@ -79,6 +79,10 @@ export default function Manager_Sales() {
     (sum, row) => sum + Number(row.revenue || 0),
     0
   );
+  const maxQtySold = sales.reduce(
+    (max, row) => Math.max(max, Number(row.qty_sold || 0)),
+    0
+  );
 
   function handleSubmit(e) {
     e.preventDefault();
@@ -154,6 +158,35 @@ export default function Manager_Sales() {
           </div>
         </div>
       </div>
+
+      {/* Sales Chart */}
+      <section className="analytics-section">
+        <h2>Sales Quantity Chart</h2>
+        {sales.length === 0 ? (
+          <p className="analytics-empty">Run a report to see charted sales by drink.</p>
+        ) : (
+          <div className="usage-chart">
+            {sales.map((s) => {
+              const qty = Number(s.qty_sold || 0);
+              const pct = maxQtySold > 0 ? (qty / maxQtySold) * 100 : 0;
+              return (
+                <div key={s.id} className="usage-chart-row">
+                  <div className="usage-chart-label" title={s.name}>
+                    {s.name}
+                  </div>
+                  <div className="usage-chart-bar-outer">
+                    <div
+                      className="usage-chart-bar-inner"
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
+                  <div className="usage-chart-value">{qty}</div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </section>
 
       {/* Sales Table */}
       <section className="analytics-section">

@@ -128,6 +128,14 @@ export default function ManagerAnalyzeSales() {
     (acc, r) => acc + Number(r?.total_used || 0),
     0
   );
+  const maxUsage = (usage || []).reduce(
+    (max, r) => Math.max(max, Number(r?.total_used || 0)),
+    0
+  );
+  const maxSalesRevenue = (sales || []).reduce(
+    (max, r) => Math.max(max, Number(r?.revenue || 0)),
+    0
+  );
 
   return (
     <div className="manager-analyze-sales">
@@ -221,6 +229,36 @@ export default function ManagerAnalyzeSales() {
             Export CSV
           </button>
 
+          {/* Usage Chart FIRST so it’s always visible */}
+          <div className="usage-chart-container">
+            <h3>Usage Chart</h3>
+            {(usage || []).length > 0 ? (
+              usage.map((u) => {
+                const value = Number(u.total_used || 0);
+                const pct =
+                  maxUsage > 0 ? Math.max(3, (value / maxUsage) * 100) : 0;
+                return (
+                  <div key={u.id} className="usage-bar-wrapper">
+                    <div className="usage-bar-label">
+                      {u.name} — {value} {u.unit}
+                    </div>
+                    <div className="usage-bar-track">
+                      <div
+                        className="usage-bar"
+                        style={{ width: `${pct}%` }}
+                      />
+                    </div>
+                  </div>
+                );
+              })
+            ) : (
+              <div className="no-data">
+                {loading ? "Loading chart..." : "No usage data to display."}
+              </div>
+            )}
+          </div>
+
+          {/* Table under the chart */}
           <table className="analytics-table">
             <thead>
               <tr>
@@ -251,28 +289,6 @@ export default function ManagerAnalyzeSales() {
               )}
             </tbody>
           </table>
-
-          {/* Simple Horizontal Bar Chart for Product Usage */}
-          <div className="usage-chart-container">
-            <h3>Usage Chart</h3>
-            {(usage || []).length > 0 ? (
-              usage.map((u) => (
-                <div key={u.id} className="usage-bar-wrapper">
-                  <div className="usage-bar-label">
-                    {u.name} — {u.total_used} {u.unit}
-                  </div>
-                  <div
-                    className="usage-bar"
-                    style={{ width: `${Math.max(10, u.total_used * 10)}px` }}
-                  ></div>
-                </div>
-              ))
-            ) : (
-              <div className="no-data">
-                {loading ? "Loading chart..." : "No usage data to display."}
-              </div>
-            )}
-          </div>
         </section>
 
         {/* Sales Summary with Pagination */}
@@ -304,6 +320,37 @@ export default function ManagerAnalyzeSales() {
           >
             Export CSV
           </button>
+
+          {/* Sales Revenue Chart */}
+          <div className="usage-chart-container sales-chart-container">
+            <h3>Sales Revenue Chart</h3>
+            {(sales || []).length > 0 ? (
+              sales.map((s) => {
+                const value = Number(s.revenue || 0);
+                const pct =
+                  maxSalesRevenue > 0
+                    ? Math.max(3, (value / maxSalesRevenue) * 100)
+                    : 0;
+                return (
+                  <div key={s.id} className="usage-bar-wrapper">
+                    <div className="usage-bar-label">
+                      {s.name} — {fmtCurrency(value)}
+                    </div>
+                    <div className="usage-bar-track">
+                      <div
+                        className="usage-bar"
+                        style={{ width: `${pct}%` }}
+                      />
+                    </div>
+                  </div>
+                );
+              })
+            ) : (
+              <div className="no-data">
+                {loading ? "Loading chart..." : "No sales data to display."}
+              </div>
+            )}
+          </div>
 
           <table className="analytics-table">
             <thead>
