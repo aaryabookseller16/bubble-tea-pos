@@ -17,6 +17,7 @@ export function handleManager(req, res) {
     if (pathname.endsWith('/getInventory')) return getInventory(req, res);
     if (pathname.endsWith('/getSalesSummary')) return getSalesSummary(req, res);
     if (pathname.endsWith('/getProductUsage')) return getProductUsage(req, res);
+    if (pathname.endsWith('/getMonthlySummary')) return getMonthlySummary(req, res);
 
     res.writeHead(404, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ error: 'URL not Found' }));
@@ -243,5 +244,77 @@ export async function getProductUsage(req, res) {
           'Verify that "Order", orderitem, recipe, and inventory tables exist and match this SQL.',
       }),
     );
+  }
+}
+
+/**
+ * GET /api/manager/getMonthlySummary
+ *
+ * Purpose:
+ *  - Returns a high-level summary for the current calendar month:
+ *      * totalOrders    – count of orders this month
+ *      * totalRevenue   – sum of Order.price
+ *      * avgTicket      – average Order.price
+ *      * topItems       – top 5 menu items by times ordered this month
+ *
+ * Notes on schema:
+ *  - Uses your existing tables:
+ *      "Order"(id, date, price, ...)
+ *      orderitem(id, "orderId", "menuItemId", ...)
+ *      menuitem(id, name, ...)
+ */
+export async function getMonthlySummary(req, res) {
+  if (req.method !== 'GET') {
+    res.writeHead(405, { 'Content-Type': 'application/json' });
+    return res.end(JSON.stringify({ error: 'Method Not Allowed' }));
+  }
+
+  try {
+    const sql = `
+      WITH monthly_orders AS (
+        SELECT *
+        FROM "Order"
+        WHERE date >= date_trunc('month', CURRENT_DATE)
+          AND date < (CURRENT_DATE + INTERVAL '1 day')
+      ),
+      order_items AS (
+        SELECT oi.*, mi.name AS menu_name
+        FROM orderitem oi
+        JOIN menuitem mi ON mi.id = oi."menuItemId"
+        JOIN monthly_orders o ON o.id = oi."orderId"
+      )
+      SELECT
+        (SELECT COUNT(*) FROM monthly_orders) AS total_orders,
+        (SELECT COALESCE(SUM(price), 0) FROM monthly_orders) AS total_revenue,
+        (SELECT COALESCE(AVG(price), 0) FROM monthly_orders) AS avg_ticket,
+        (
+          SELECT json_agg(row_to_json(t))
+          FROM (
+            SELECT menu_name AS name,
+                   COUNT(*)   AS times_ordered
+            FROM order_items
+            GROUP BY menu_name
+            ORDER BY times_ordered DESC
+            LIMIT 5
+          ) t
+        ) AS top_items;
+    `;
+
+    const { rows } = await pool.query(sql);
+    const row = rows[0] || {};
+
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(
+      JSON.stringify({
+        totalOrders: Number(row.total_orders || 0),
+        totalRevenue: Number(row.total_revenue || 0),
+        avgTicket: Number(row.avg_ticket || 0),
+        topItems: row.top_items || [],
+      }),
+    );
+  } catch (err) {
+    console.error('Error in getMonthlySummary:', err && err.stack ? err.stack : err);
+    res.writeHead(500, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ error: 'Database query failed' }));
   }
 }

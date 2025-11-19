@@ -5,36 +5,55 @@ if (BASE_API === '/api' && !window.__API_BASE_WARNED__) {
   console.warn('[managerService] VITE_API_URL / VITE_API_BASE_URL not set; defaulting to relative /api. Requests will go to the Vite dev server unless a dev proxy is configured.');
   window.__API_BASE_WARNED__ = true;
 }
+
+// Normalize various date-like inputs to YYYY-MM-DD
+function toISODate(value) {
+  if (!value) return '';
+  if (value instanceof Date) {
+    return value.toISOString().slice(0, 10);
+  }
+  if (typeof value === 'string') {
+    // If it's already ISO-like, just trim to date part
+    return value.slice(0, 10);
+  }
+  // Fallback: stringify and trim
+  return String(value).slice(0, 10);
+}
+
 export async function getSales(startDate, endDate) {
+  const from = toISODate(startDate);
+  const to = toISODate(endDate);
 
-    try {
-        const res = await fetch(`${BASE_API}/manager/getSales`,
-            {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({ startDate, endDate }),
-            }
-        );
-        if (!res.ok) {
-            // Try to read response body for more detailed error info
-            let text;
-            try {
-                text = await res.text();
-            } catch (e) {
-                text = '<unable to read response body>';
-            }
-            console.error('getSales failed:', res.status, text);
-            throw new Error('Failed to fetch sales data');
-        }
-        return await res.json();
-    }catch (err) {
-        console.error(err);
-        return [];
+  if (!from || !to) {
+    console.warn('getSales missing startDate/endDate', { startDate, endDate });
+    return [];
+  }
+
+  try {
+    const res = await fetch(`${BASE_API}/manager/getSales`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      credentials: 'same-origin',
+      body: JSON.stringify({ startDate: from, endDate: to }),
+    });
+
+    if (!res.ok) {
+      let text;
+      try {
+        text = await res.text();
+      } catch (e) {
+        text = '<unable to read response body>';
+      }
+      console.error('getSales failed:', res.status, text);
+      throw new Error('Failed to fetch sales data');
     }
-
-
+    return await res.json();
+  } catch (err) {
+    console.error(err);
+    return [];
+  }
 }
 
 export async function getInventory() {
@@ -64,17 +83,20 @@ export async function getStaff() {
 
 // Fetch summarized sales data (POST)
 export async function getSalesSummary(startDate, endDate, page = 1, limit = 25) {
-  try {
-    if (!startDate || !endDate) {
-      console.warn('getSalesSummary missing startDate/endDate', { startDate, endDate });
-      return [];
-    }
+  const from = toISODate(startDate);
+  const to = toISODate(endDate);
 
+  if (!from || !to) {
+    console.warn('getSalesSummary missing startDate/endDate', { startDate, endDate });
+    return [];
+  }
+
+  try {
     const res = await fetch(`${BASE_API}/manager/getSalesSummary`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'same-origin',
-      body: JSON.stringify({ startDate, endDate, page, limit }),
+      body: JSON.stringify({ startDate: from, endDate: to, page, limit }),
     });
 
     if (!res.ok) {
@@ -94,18 +116,21 @@ export async function getSalesSummary(startDate, endDate, page = 1, limit = 25) 
 // Fetch product usage data (GET)
 export async function getProductUsage(from, to) {
   // Allow calling with an object: getProductUsage({ from, to })
-  if (from && typeof from === 'object') {
+  if (from && typeof from === 'object' && !(from instanceof Date)) {
     const obj = from;
     from = obj.from ?? obj.startDate ?? obj.fromDate;
     to = obj.to ?? obj.endDate ?? obj.toDate;
   }
 
-  if (!from || !to) {
+  const fromStr = toISODate(from);
+  const toStr = toISODate(to);
+
+  if (!fromStr || !toStr) {
     console.warn('getProductUsage missing from/to', { from, to });
     return [];
   }
 
-  const params = new URLSearchParams({ from, to });
+  const params = new URLSearchParams({ from: fromStr, to: toStr });
 
   try {
     const res = await fetch(`${BASE_API}/manager/getProductUsage?${params.toString()}`, {
@@ -124,5 +149,27 @@ export async function getProductUsage(from, to) {
   } catch (err) {
     console.error(err);
     return [];
+  }
+}
+
+// Fetch current-month analytics summary (GET)
+export async function getMonthlySummary() {
+  try {
+    const res = await fetch(`${BASE_API}/manager/getMonthlySummary`, {
+      method: 'GET',
+      credentials: 'same-origin',
+    });
+
+    if (!res.ok) {
+      let text;
+      try { text = await res.text(); } catch (e) { text = '<unable to read response body>'; }
+      console.error('getMonthlySummary failed:', res.status, text);
+      throw new Error('Failed to fetch monthly summary');
+    }
+
+    return await res.json();
+  } catch (err) {
+    console.error(err);
+    return null;
   }
 }

@@ -1,7 +1,9 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { getSalesSummary, getProductUsage } from "../services/managerService";
+import { getSalesSummary, getProductUsage, getMonthlySummary } from "../services/managerService";
 import "../styles/Manager_AnalyzeSales.css";
+
+const fmtCurrency = (n) => `$${Number(n || 0).toFixed(2)}`;
 
 export default function Manager_Reports() {
   const [from, setFrom] = useState("");
@@ -11,6 +13,40 @@ export default function Manager_Reports() {
 
   const [sales, setSales] = useState([]);
   const [usage, setUsage] = useState([]);
+
+  // Monthly summary (current calendar month)
+  const [monthlySummary, setMonthlySummary] = useState(null);
+  const [monthlyLoading, setMonthlyLoading] = useState(false);
+  const [monthlyErr, setMonthlyErr] = useState(null);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadMonthly() {
+      try {
+        setMonthlyLoading(true);
+        setMonthlyErr(null);
+        const data = await getMonthlySummary();
+        if (!cancelled) {
+          setMonthlySummary(data);
+        }
+      } catch (e) {
+        console.error(e);
+        if (!cancelled) {
+          setMonthlyErr("Failed to load monthly summary.");
+        }
+      } finally {
+        if (!cancelled) {
+          setMonthlyLoading(false);
+        }
+      }
+    }
+
+    loadMonthly();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   async function run() {
     setLoading(true);
@@ -87,6 +123,84 @@ export default function Manager_Reports() {
     <div className="manager-analyze-sales">
       <h1>Reports</h1>
 
+      {/* Monthly Summary (current calendar month) */}
+      <section className="analytics-section" style={{ marginBottom: 24 }}>
+        <h2>Current Month Overview</h2>
+
+        {monthlyLoading && <div className="loading-message">Loading monthly summary…</div>}
+        {monthlyErr && <div className="error-message">{monthlyErr}</div>}
+
+        {monthlySummary && !monthlyLoading && (
+          <>
+            <div className="summary-bar" style={{ marginBottom: 16 }}>
+              <div className="summary-card">
+                <div className="summary-card-label">Total Orders (Month)</div>
+                <div className="summary-card-value">
+                  {monthlySummary.totalOrders ?? 0}
+                </div>
+              </div>
+
+              <div className="summary-card">
+                <div className="summary-card-label">Total Revenue (Month)</div>
+                <div className="summary-card-value">
+                  {fmtCurrency(monthlySummary.totalRevenue)}
+                </div>
+              </div>
+
+              <div className="summary-card">
+                <div className="summary-card-label">Avg Ticket</div>
+                <div className="summary-card-value">
+                  {fmtCurrency(monthlySummary.avgTicket)}
+                </div>
+              </div>
+            </div>
+
+            {Array.isArray(monthlySummary.topItems) && monthlySummary.topItems.length > 0 && (
+              <div className="top-items-wrapper">
+                <h3 style={{ marginBottom: 8 }}>Top 5 Items This Month</h3>
+                <table className="analytics-table">
+                  <thead>
+                    <tr>
+                      <th>Item</th>
+                      <th>Times Ordered</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {monthlySummary.topItems.map((item, idx) => (
+                      <tr key={idx}>
+                        <td>{item.name}</td>
+                        <td>{item.times_ordered}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </>
+        )}
+
+        <button
+          type="button"
+          className="export-button"
+          style={{ marginTop: 12 }}
+          onClick={async () => {
+            try {
+              setMonthlyLoading(true);
+              setMonthlyErr(null);
+              const data = await getMonthlySummary();
+              setMonthlySummary(data);
+            } catch (e) {
+              console.error(e);
+              setMonthlyErr("Failed to refresh monthly summary.");
+            } finally {
+              setMonthlyLoading(false);
+            }
+          }}
+        >
+          Refresh Monthly Summary
+        </button>
+      </section>
+
       {/* Date Range Form */}
       <form
         className="analyze-sales-form"
@@ -160,7 +274,7 @@ export default function Manager_Reports() {
                 <tr key={s.id}>
                   <td>{s.name}</td>
                   <td>{s.qty_sold}</td>
-                  <td>${Number(s.revenue).toFixed(2)}</td>
+                <td>{fmtCurrency(s.revenue)}</td>
                 </tr>
               ))}
             </tbody>
