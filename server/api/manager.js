@@ -1,4 +1,3 @@
-
 import { pool } from '../db/pool.js';
 
 // Helper to extract pathname from the request URL
@@ -194,44 +193,55 @@ export async function getSalesSummary(req, res) {
  *  - If your schema doesn’t have recipe mapping tables yet, this endpoint will 500 with a helpful hint.
  */
 export async function getProductUsage(req, res) {
-    if (req.method !== 'GET') {
-        res.writeHead(405, { 'Content-Type': 'application/json' });
-        return res.end(JSON.stringify({ error: 'Method Not Allowed' }));
+  if (req.method !== 'GET') {
+    res.writeHead(405, { 'Content-Type': 'application/json' });
+    return res.end(JSON.stringify({ error: 'Method Not Allowed' }));
+  }
+
+  try {
+    const { from, to } = parseQueryParams(req);
+
+    if (!from || !to) {
+      res.writeHead(400, { 'Content-Type': 'application/json' });
+      return res.end(
+        JSON.stringify({
+          error: 'from and to are required query params (YYYY-MM-DD)',
+        }),
+      );
     }
 
-    try {
-        const { from, to } = parseQueryParams(req);
+    // ✅ Ingredient usage based on your actual schema:
+    // "Order" (date), orderitem ("orderId","menuItemId"),
+    // recipe ("menuItemId","inventoryId",quantity,unit),
+    // inventory (id,name,...)
+    const sql = `
+      SELECT inv.id,
+             inv.name,
+             r.unit,
+             SUM(r.quantity) AS total_used
+      FROM "Order" o
+      JOIN orderitem oi ON oi."orderId" = o.id
+      JOIN recipe r     ON r."menuItemId" = oi."menuItemId"
+      JOIN inventory inv ON inv.id = r."inventoryId"
+      WHERE o.date >= $1::date
+        AND o.date < ($2::date + INTERVAL '1 day')
+      GROUP BY inv.id, inv.name, r.unit
+      ORDER BY total_used DESC;
+    `;
 
-        if (!from || !to) {
-            res.writeHead(400, { 'Content-Type': 'application/json' });
-            return res.end(JSON.stringify({ error: 'from and to are required query params (YYYY-MM-DD)' }));
-        }
+    const { rows } = await pool.query(sql, [from, to]);
 
-        // ===== Adjust table/column names here to match your DB =====
-        const sql = `
-            SELECT mi.id,
-                   mi.name,
-                   'orders'::text AS unit,
-                   COUNT(oi.id)  AS total_used
-            FROM "Order" o
-            JOIN orderitem oi ON oi."orderId" = o.id
-            JOIN menuitem mi  ON mi.id = oi."menuItemId"
-            WHERE o.date >= $1::date
-              AND o.date < ($2::date + INTERVAL '1 day')
-            GROUP BY mi.id, mi.name
-            ORDER BY total_used DESC;
-        `;
-
-        const { rows } = await pool.query(sql, [from, to]);
-
-        res.writeHead(200, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify(rows));
-    } catch (err) {
-        console.error('Error in getProductUsage:', err && err.stack ? err.stack : err);
-        res.writeHead(500, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({
-            error: 'Database query failed',
-            hint: 'Verify table names/columns in getProductUsage SQL match your schema. If you do not maintain recipes, return a stub or implement inventory movement first.'
-        }));
-    }
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify(rows));
+  } catch (err) {
+    console.error('Error in getProductUsage:', err && err.stack ? err.stack : err);
+    res.writeHead(500, { 'Content-Type': 'application/json' });
+    res.end(
+      JSON.stringify({
+        error: 'Database query failed',
+        hint:
+          'Verify that "Order", orderitem, recipe, and inventory tables exist and match this SQL.',
+      }),
+    );
+  }
 }

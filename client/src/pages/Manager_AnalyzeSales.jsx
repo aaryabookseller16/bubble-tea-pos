@@ -92,9 +92,8 @@ export default function ManagerAnalyzeSales() {
 
     try {
       const [u, s] = await Promise.all([
-        // managerService expects an object with from/to here
-        getProductUsage({ from: safeFrom, to: safeTo }),
-        getSalesSummary({ startDate: safeFrom, endDate: safeTo, page: p, limit }),
+        getProductUsage(safeFrom, safeTo),
+        getSalesSummary(safeFrom, safeTo, p, limit),
       ]);
 
       setUsage(Array.isArray(u) ? u : []);
@@ -357,7 +356,7 @@ export default function ManagerAnalyzeSales() {
         </section>
       </div>
 
-      <Link to="/manager" className="back-button">
+      <Link to="/managerMenu" className="back-button">
         ⬅ Back to Manager Menu
       </Link>
     </div>

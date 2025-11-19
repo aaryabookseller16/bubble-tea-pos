@@ -69,7 +69,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  align-items: center;
+  align-items: flex-end;
   margin-bottom: 14px;
 }
 
@@ -139,6 +139,7 @@
 }
 
 /* Export buttons */
+
 .export-button {
   padding: 6px 12px;
   margin: 4px 0 10px;
@@ -174,6 +175,7 @@
   background: #0f0f10;
   border-radius: 6px;
   overflow: hidden;
+  margin-top: 8px;
 }
 
 .analytics-table th,
@@ -195,11 +197,15 @@
 }
 
 /* ===========================
-   PRODUCT USAGE CHART
+   PRODUCT USAGE CHART (VERTICAL)
    =========================== */
 
 .usage-chart-container {
   margin-top: 24px;
+  padding: 16px 14px 12px;
+  background: #0b0b0b;
+  border-radius: 10px;
+  border: 1px solid #262626;
 }
 
 .usage-chart-container h3 {
@@ -209,28 +215,60 @@
   color: #f5f5f5;
 }
 
-.usage-bar-wrapper {
-  margin-bottom: 12px;
+/* Vertical bar chart layout */
+.usage-chart-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  height: 220px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #1f2933;
+  overflow-x: auto;
 }
 
-.usage-bar-label {
-  font-size: 13px;
-  margin-bottom: 4px;
-  color: #e5e7eb;
-  font-weight: 500;
+.usage-bar-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 52px;
 }
 
 .usage-bar {
-  height: 18px;
-  background: linear-gradient(90deg, #22c55e, #4ade80);
-  border-radius: 6px;
-  transition: width 0.4s ease;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  width: 26px;
+  border-radius: 6px 6px 0 0;
+  background: linear-gradient(180deg, #22c55e, #15803d);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+  transition: height 0.3s ease;
+}
+
+.usage-bar-label {
+  margin-top: 6px;
+  text-align: center;
+  font-size: 11px;
+  color: #e5e7eb;
+}
+
+.usage-bar-name {
+  display: block;
+  max-width: 80px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.usage-bar-value {
+  display: block;
+  font-size: 10px;
+  color: #9ca3af;
 }
 
 .no-data {
   margin-top: 10px;
   font-style: italic;
+  .usage-bar-value {
+  display: block;
+  font-size: 10px;
   color: #9ca3af;
 }
 
@@ -302,4 +340,9 @@
   .manager-analyze-sales {
     padding: 18px 16px 24px;
   }
+
+  .usage-chart-bars {
+    height: 200px;
+  }
+}
 }

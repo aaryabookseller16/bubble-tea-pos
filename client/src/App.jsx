@@ -13,6 +13,9 @@ import CashierCheckout from './pages/CashierCheckout';
 import ManagerMenu from './pages/ManagerMenu';
 import ManagerAnalyzeSales from './pages/Manager_AnalyzeSales';
 import Manager_ManageInventory from './pages/Manager_ManageInventory';
+import ManagerReports from './pages/Manager_Reports';
+import ManagerSales from './pages/Manager_Sales';
+import ManagerUsage from './pages/Manager_Usage';
 
 import './App.css';
 
@@ -22,7 +25,7 @@ export default function App() {
       <Routes>
         {/* Public / entry routes */}
         <Route path="/" element={<Homepage />} />
-        {/* Fallback: send any unknown path to the homepage (keeps existing behavior) */}
+        {/* Fallback */}
         <Route path="/*" element={<Homepage />} />
 
         {/* Customer flows */}
@@ -35,9 +38,15 @@ export default function App() {
 
         {/* Manager flows */}
         <Route path="/managerMenu" element={<ManagerMenu />} />
-        {/* Two routes pointing to the same analytics view (kept intentionally) */}
-        <Route path="/analyzeSales" element={<ManagerAnalyzeSales />} />
         <Route path="/manager/analytics" element={<ManagerAnalyzeSales />} />
+        <Route path="/analyzeSales" element={<ManagerAnalyzeSales />} />
+
+        {/* Manager analytics sub‑pages */}
+        <Route path="/manager/reports" element={<ManagerReports />} />
+        <Route path="/manager/sales" element={<ManagerSales />} />
+        <Route path="/manager/usage" element={<ManagerUsage />} />
+
+        {/* Inventory */}
         <Route path="/manageInventory" element={<Manager_ManageInventory />} />
       </Routes>
     </Router>

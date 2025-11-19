@@ -63,47 +63,66 @@ export async function getStaff() {
 
 
 // Fetch summarized sales data (POST)
-export async function getSalesSummary({ startDate, endDate, page = 1, limit = 25 }) {
-    try {
-        const base = BASE_API;
-        const res = await fetch(`${base}/manager/getSalesSummary`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            credentials: 'same-origin',
-            body: JSON.stringify({ startDate, endDate, page, limit }),
-        });
-        if (!res.ok) {
-            let text;
-            try { text = await res.text(); } catch (e) { text = '<unable to read response body>'; }
-            console.error('getSalesSummary failed:', res.status, text);
-            throw new Error('Failed to fetch sales summary');
-        }
-        return await res.json();
-    } catch (err) {
-        console.error(err);
-        return [];
+export async function getSalesSummary(startDate, endDate, page = 1, limit = 25) {
+  try {
+    if (!startDate || !endDate) {
+      console.warn('getSalesSummary missing startDate/endDate', { startDate, endDate });
+      return [];
     }
+
+    const res = await fetch(`${BASE_API}/manager/getSalesSummary`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify({ startDate, endDate, page, limit }),
+    });
+
+    if (!res.ok) {
+      let text;
+      try { text = await res.text(); } catch (e) { text = '<unable to read response body>'; }
+      console.error('getSalesSummary failed:', res.status, text);
+      throw new Error('Failed to fetch sales summary');
+    }
+
+    return await res.json();
+  } catch (err) {
+    console.error(err);
+    return [];
+  }
 }
 
 // Fetch product usage data (GET)
-export async function getProductUsage({ from, to }) {
-    try {
-      const base = BASE_API;
-      if (!from || !to) {
-        console.error('getProductUsage missing from/to');
-        throw new Error('from/to required');
-      }
-      const url = `${base}/manager/getProductUsage?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`;
-      const res = await fetch(url, { method: 'GET', credentials: 'same-origin' });
-      if (!res.ok) {
-        let text;
-        try { text = await res.text(); } catch (e) { text = '<unable to read response body>'; }
-        console.error('getProductUsage failed:', res.status, text);
-        throw new Error('Failed to fetch product usage');
-      }
-      return await res.json();
-    } catch (err) {
-      console.error(err);
-      return [];
+export async function getProductUsage(from, to) {
+  // Allow calling with an object: getProductUsage({ from, to })
+  if (from && typeof from === 'object') {
+    const obj = from;
+    from = obj.from ?? obj.startDate ?? obj.fromDate;
+    to = obj.to ?? obj.endDate ?? obj.toDate;
+  }
+
+  if (!from || !to) {
+    console.warn('getProductUsage missing from/to', { from, to });
+    return [];
+  }
+
+  const params = new URLSearchParams({ from, to });
+
+  try {
+    const res = await fetch(`${BASE_API}/manager/getProductUsage?${params.toString()}`, {
+      method: 'GET',
+      credentials: 'same-origin',
+    });
+
+    if (!res.ok) {
+      let text;
+      try { text = await res.text(); } catch (e) { text = '<unable to read response body>'; }
+      console.error('getProductUsage failed:', res.status, text);
+      throw new Error('Failed to fetch product usage');
     }
+
+    return await res.json();
+  } catch (err) {
+    console.error(err);
+    return [];
+  }
 }

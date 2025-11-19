@@ -1,5 +1,3 @@
-
-
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { getProductUsage } from "../services/managerService";
@@ -64,6 +62,11 @@ export default function Manager_Usage() {
     0
   );
 
+  const maxUsed = usage.reduce(
+    (max, u) => Math.max(max, Number(u.total_used || 0)),
+    0
+  );
+
   function handleExport() {
     if (!usage || usage.length === 0) return;
 
@@ -76,7 +79,7 @@ export default function Manager_Usage() {
 
   return (
     <div className="manager-analyze-sales">
-      <h1>Product Usage Analytics</h1>
+      <h1>Ingredient Usage Analytics</h1>
 
       {/* Date Range Form */}
       <form className="analyze-sales-form" onSubmit={handleSubmit}>
@@ -119,13 +122,13 @@ export default function Manager_Usage() {
         </div>
         <div className="summary-card">
           <div className="summary-card-label">Total Used (sum)</div>
-          <div className="summary-card-value">{totalUsedSum}</div>
+          <div className="summary-card-value">{totalUsedSum.toFixed(2)}</div>
         </div>
       </div>
 
       {/* Product Usage Table + Chart */}
       <section className="analytics-section">
-        <h2>Product Usage</h2>
+        <h2>Ingredient Usage</h2>
 
         <button
           type="button"
@@ -157,7 +160,7 @@ export default function Manager_Usage() {
               usage.map((u) => (
                 <tr key={u.id}>
                   <td>{u.name}</td>
-                  <td>{u.total_used}</td>
+                  <td>{Number(u.total_used || 0).toFixed(2)}</td>
                   <td>{u.unit}</td>
                 </tr>
               ))
@@ -167,19 +170,23 @@ export default function Manager_Usage() {
 
         {/* Simple Horizontal Bar Chart for Product Usage */}
         <div className="usage-chart-container">
-          <h3>Usage Chart</h3>
+          <h3>Ingredient Usage Chart</h3>
           {usage.length > 0 ? (
-            usage.map((u) => (
-              <div key={u.id} className="usage-bar-wrapper">
-                <div className="usage-bar-label">
-                  {u.name} — {u.total_used} {u.unit}
+            usage.map((u) => {
+              const used = Number(u.total_used || 0);
+              const widthPct = maxUsed > 0 ? (used / maxUsed) * 100 : 0;
+              return (
+                <div key={u.id} className="usage-bar-wrapper">
+                  <div className="usage-bar-label">
+                    {u.name} — {used.toFixed(2)} {u.unit}
+                  </div>
+                  <div
+                    className="usage-bar"
+                    style={{ width: `${widthPct}%` }}
+                  ></div>
                 </div>
-                <div
-                  className="usage-bar"
-                  style={{ width: `${Math.max(10, u.total_used * 10)}px` }}
-                ></div>
-              </div>
-            ))
+              );
+            })
           ) : (
             <div className="no-data">
               {loading ? "Loading chart..." : "No usage data to display."}
@@ -189,7 +196,7 @@ export default function Manager_Usage() {
       </section>
 
       {/* Back link */}
-      <Link to="/manager" className="back-button">
+      <Link to="/managerMenu" className="back-button">
         ⬅ Back to Manager Menu
       </Link>
     </div>
