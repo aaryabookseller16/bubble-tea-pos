@@ -174,7 +174,7 @@ export default function ItemCustomization({item, orderId, orderItemId, onExit, o
                         className="topping-button" 
                         onClick={() => handleToggle(topping)}
                     >   
-                        <img src={`../../public/topping${topping.id}.webp`} className="topping-image"/>
+                        <img src={`../../topping${topping.id}.webp`} className="topping-image"/>
                         <br />
                         <p>
                         {`${topping.name} (+$${topping.price})`}
