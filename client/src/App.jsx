@@ -8,10 +8,12 @@ import Manager_AnalyzeSales from './pages/Manager_AnalyzeSales';
 import Manager_ManageInventory from './pages/Manager_ManageInventory';
 import Homepage from './pages/Homepage'
 import './App.css'
+import GoogleTranslate from "./services/GoogleTranslate";
 
 export default function App() {
   return (
     <Router>
+      <GoogleTranslate />
       <Routes>
         <Route path="/" element={<Homepage/>} />
          <Route path="/*" element={<Homepage/>} />
@@ -28,6 +30,7 @@ export default function App() {
         */}
       </Routes>
     </Router>
+    
   );
 }
 
