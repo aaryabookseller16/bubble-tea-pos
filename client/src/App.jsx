@@ -18,7 +18,7 @@ import ManagerSales from './pages/Manager_Sales';
 import ManagerUsage from './pages/Manager_Usage';
 
 import './App.css';
-import Homepage from './pages/Homepage';
+//import Homepage from './pages/Homepage';
 import MenuBoard from './pages/MenuBoard';
 import './App.css'
 import GoogleTranslate from "./services/GoogleTranslate";

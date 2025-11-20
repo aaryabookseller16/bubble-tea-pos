@@ -20,9 +20,7 @@ export function handleManager(req, res) {
     if (pathname.endsWith('/getMonthlySummary')) return getMonthlySummary(req, res);
     if (pathname.endsWith('/getXReport')) return getXReport(req, res);
     if (pathname.endsWith('/runZReport')) return runZReport(req, res);
-    if (url.endsWith('/getSales')) return getSales(req, res);
-    if (url.endsWith('/getInventory')) return getInventory(req, res);
-    if (url.endsWith('/editInventoryItem')) return editInventoryItem(req, res);
+    if (pathname.endsWith('/editInventoryItem')) return editInventoryItem(req, res);
 
     res.writeHead(404, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ error: 'URL not Found' }));
@@ -429,37 +427,46 @@ export async function editInventoryItem(req, res) {
         });
         req.on('end', async () => {
             try {
-                const { modificationIndex, itemId, newQuantity } = JSON.parse(body);
-                console.log('editInventoryItem request:', { modificationIndex, itemId, newQuantity });
+              const parsed = JSON.parse(body || '{}');
+              const modificationIndex = parsed.modificationIndex;
+              const itemId = parsed.itemId;
+              const newQuantity = parsed.newQuantity;
+              const newItem = parsed.newItem; // client may send either itemId (object) or newItem
+              console.log('editInventoryItem request:', { modificationIndex, itemId: itemId ?? newItem, newQuantity });
 
                 let query, params;
 
                 if (modificationIndex === 0) {
-                    // Add stock
-                    query = 'UPDATE Inventory SET quantity = quantity + $1 WHERE id = $2 RETURNING *';
-                    params = [newQuantity, itemId];
+                  // Add stock
+                  query = 'UPDATE inventory SET quantity = quantity + $1 WHERE id = $2 RETURNING *';
+                  params = [newQuantity, itemId];
                 } else if (modificationIndex === 1) {
-                    // Remove stock
-                    query = 'UPDATE Inventory SET quantity = GREATEST(0, quantity - $1) WHERE id = $2 RETURNING *';
-                    params = [newQuantity, itemId];
+                  // Remove stock
+                  query = 'UPDATE inventory SET quantity = GREATEST(0, quantity - $1) WHERE id = $2 RETURNING *';
+                  params = [newQuantity, itemId];
                 } else if (modificationIndex === 2) {
-                    // Set stock to exact quantity
-                    query = 'UPDATE Inventory SET quantity = $1 WHERE id = $2 RETURNING *';
-                    params = [newQuantity, itemId];
+                  // Set stock to exact quantity
+                  query = 'UPDATE inventory SET quantity = $1 WHERE id = $2 RETURNING *';
+                  params = [newQuantity, itemId];
                 } else if (modificationIndex === 3) {
-                    // Add new inventory item
-                    // itemId here is actually the newItemData object
-                    const itemData = itemId;
-                    const columns = Object.keys(itemData);
-                    const values = Object.values(itemData);
-                    const placeholders = columns.map((_, i) => `$${i + 1}`).join(', ');
-                    const columnNames = columns.map(col => `"${col}"`).join(', ');
-                    
-                    query = `INSERT INTO Inventory (${columnNames}) VALUES (${placeholders}) RETURNING *`;
-                    params = values;
+                  // Add new inventory item
+                  // Client may send the new item as `newItem` or (older) via `itemId` holding the object
+                  const itemData = newItem ?? itemId;
+                  if (!itemData || typeof itemData !== 'object') {
+                    res.writeHead(400, { 'Content-Type': 'application/json' });
+                    res.end(JSON.stringify({ error: 'Missing new item data' }));
+                    return;
+                  }
+                  const columns = Object.keys(itemData);
+                  const values = Object.values(itemData);
+                  const placeholders = columns.map((_, i) => `$${i + 1}`).join(', ');
+                  const columnNames = columns.map(col => `"${col}"`).join(', ');
+
+                  query = `INSERT INTO inventory (${columnNames}) VALUES (${placeholders}) RETURNING *`;
+                  params = values;
                     } else if (modificationIndex === 4) {
-                        // Delete inventory item
-                        query = 'DELETE FROM Inventory WHERE id = $1 RETURNING *';
+                    // Delete inventory item
+                    query = 'DELETE FROM inventory WHERE id = $1 RETURNING *';
                         params = [itemId];
                 } else {
                     res.writeHead(400, { 'Content-Type': 'application/json' });
@@ -468,18 +475,19 @@ export async function editInventoryItem(req, res) {
                 }
 
                 const { rows } = await pool.query(query, params);
-                
-                    if (modificationIndex === 4 && rows.length === 0) {
-                        // For delete, if no rows returned, item didn't exist
-                        res.writeHead(404, { 'Content-Type': 'application/json' });
-                        res.end(JSON.stringify({ error: 'Item not found' }));
-                    } else if (rows.length === 0 && modificationIndex !== 4) {
-                    res.writeHead(404, { 'Content-Type': 'application/json' });
-                    res.end(JSON.stringify({ error: 'Item not found' }));
+
+                if (modificationIndex === 4 && rows.length === 0) {
+                  // For delete, if no rows returned, item didn't exist
+                  res.writeHead(404, { 'Content-Type': 'application/json' });
+                  res.end(JSON.stringify({ error: 'Item not found' }));
+                } else if (rows.length === 0 && modificationIndex !== 4) {
+                  res.writeHead(404, { 'Content-Type': 'application/json' });
+                  res.end(JSON.stringify({ error: 'Item not found' }));
                 } else {
-                    res.writeHead(200, { 'Content-Type': 'application/json' });
-                        res.end(JSON.stringify(rows[0] || { success: true }));
+                  res.writeHead(200, { 'Content-Type': 'application/json' });
+                  res.end(JSON.stringify(rows[0] || { success: true }));
                 }
+                
             } catch (err) {
                 console.error('Error in editInventoryItem:', err && err.stack ? err.stack : err);
                 res.writeHead(500, { 'Content-Type': 'application/json' });
