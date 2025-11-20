@@ -92,8 +92,9 @@ export async function getStaff() {
 
 // Fetch summarized sales data (POST)
 export async function getSalesSummary(startDate, endDate, page = 1, limit = 25) {
-  const from = toISODate(startDate);
-  const to = toISODate(endDate);
+
+  const from = `${startDate}T00:00:00.000Z`;
+  const to = `${endDate}T23:59:59.999Z`;
 
   if (!from || !to) {
     console.warn('getSalesSummary missing startDate/endDate', { startDate, endDate });
@@ -101,7 +102,7 @@ export async function getSalesSummary(startDate, endDate, page = 1, limit = 25) 
   }
 
   try {
-    const res = await fetch(`${BASE_API}/manager/getSalesSummary`, {
+    const res = await fetch(`${API_URL}/api/manager/getSalesSummary`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'same-origin',
@@ -131,8 +132,8 @@ export async function getProductUsage(from, to) {
     to = obj.to ?? obj.endDate ?? obj.toDate;
   }
 
-  const fromStr = toISODate(from);
-  const toStr = toISODate(to);
+  const fromStr = `${from}T00:00:00.000Z`;
+  const toStr = `${to}T23:59:59.999Z`;
 
   if (!fromStr || !toStr) {
     console.warn('getProductUsage missing from/to', { from, to });
@@ -142,7 +143,7 @@ export async function getProductUsage(from, to) {
   const params = new URLSearchParams({ from: fromStr, to: toStr });
 
   try {
-    const res = await fetch(`${BASE_API}/manager/getProductUsage?${params.toString()}`, {
+    const res = await fetch(`${API_URL}/api/manager/getProductUsage?${params.toString()}`, {
       method: 'GET',
       credentials: 'same-origin',
     });
@@ -164,7 +165,7 @@ export async function getProductUsage(from, to) {
 // Fetch current-month analytics summary (GET)
 export async function getMonthlySummary() {
   try {
-    const res = await fetch(`${BASE_API}/manager/getMonthlySummary`, {
+    const res = await fetch(`${API_URL}/api/manager/getMonthlySummary`, {
       method: 'GET',
       credentials: 'same-origin',
     });
@@ -186,7 +187,7 @@ export async function getMonthlySummary() {
 // Fetch X-Report (beginning of current day to now)
 export async function getXReport() {
   try {
-    const res = await fetch(`${BASE_API}/manager/getXReport`, {
+    const res = await fetch(`${API_URL}/api/manager/getXReport`, {
       method: 'GET',
       credentials: 'same-origin',
     });
@@ -208,7 +209,7 @@ export async function getXReport() {
 // Run Z-Report (current day closing report)
 export async function runZReport() {
   try {
-    const res = await fetch(`${BASE_API}/manager/runZReport`, {
+    const res = await fetch(`${API_URL}/api/manager/runZReport`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'same-origin',
