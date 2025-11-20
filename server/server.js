@@ -1,3 +1,9 @@
+/**
+ * This file starts the server with a default port of 3000.
+ * 
+ * Author: Henry Hoover
+ */
+
 import http from 'http';
 import { routeRequest } from './api/router.js';
 

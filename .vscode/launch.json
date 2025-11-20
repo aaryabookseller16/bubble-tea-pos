@@ -6,8 +6,8 @@
       "type": "lldb",
       "request": "launch",
       "args": [],
-      "cwd": "/Users/suhasguddeti/Documents/Code/CSCE331/Project3Team21",
-      "program": "/Users/suhasguddeti/Documents/Code/CSCE331/Project3Team21/build/Debug/outDebug"
+      "cwd": "/Users/aldoavila/Documents/CSCE331/Project3Team21",
+      "program": "/Users/aldoavila/Documents/CSCE331/Project3Team21/build/Debug/outDebug"
     }
   ]
 }

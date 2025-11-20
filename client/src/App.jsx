@@ -18,17 +18,20 @@ import ManagerSales from './pages/Manager_Sales';
 import ManagerUsage from './pages/Manager_Usage';
 
 import './App.css';
+import Homepage from './pages/Homepage';
+import MenuBoard from './pages/MenuBoard';
+import './App.css'
+import GoogleTranslate from "./services/GoogleTranslate";
 
 export default function App() {
   return (
     <Router>
+      <GoogleTranslate />
       <Routes>
-        {/* Public / entry routes */}
-        <Route path="/" element={<Homepage />} />
-        {/* Fallback */}
-        <Route path="/*" element={<Homepage />} />
-
-        {/* Customer flows */}
+        <Route path="/" element={<Homepage/>} />
+        <Route path="/*" element={<Homepage/>} />
+        <Route path="/cashierMenu" element={<CashierMenu />} />
+        <Route path="/cashierCheckout" element={<CashierCheckout />} />
         <Route path="/customerMenu" element={<CustomerMenu />} />
         <Route path="/customerCheckout" element={<CustomerCheckout />} />
 
@@ -48,7 +51,13 @@ export default function App() {
 
         {/* Inventory */}
         <Route path="/manageInventory" element={<Manager_ManageInventory />} />
+        <Route path="/menuBoard" element={<MenuBoard />} />
+        {/* 
+        <Route path="/manageMenu" element={<Manager_ManageMenu />} />
+        <Route path="/manageStaff" element={<Manager_ManageStaff />} />
+        */}
       </Routes>
     </Router>
+    
   );
 }

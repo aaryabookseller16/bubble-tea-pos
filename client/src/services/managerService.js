@@ -1,74 +1,83 @@
-// Resolve API base: prefer VITE_API_BASE_URL (e.g., http://localhost:3000/api), then VITE_API_URL (e.g., http://localhost:3000); default to relative '/api'
-const RAW_API = import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_API_URL || '';
-const BASE_API = RAW_API ? (RAW_API.endsWith('/api') ? RAW_API : `${RAW_API}/api`) : '/api';
-if (BASE_API === '/api' && !window.__API_BASE_WARNED__) {
-  console.warn('[managerService] VITE_API_URL / VITE_API_BASE_URL not set; defaulting to relative /api. Requests will go to the Vite dev server unless a dev proxy is configured.');
-  window.__API_BASE_WARNED__ = true;
+const API_URL = import.meta.env.VITE_API_URL;
+
+function buildUrl(path) {
+    if (API_URL && String(API_URL).trim() !== "") {
+        return `${API_URL.replace(/\/$/, "")}${path}`;
+    }
+    return path;
 }
 
-// Normalize various date-like inputs to YYYY-MM-DD
-function toISODate(value) {
-  if (!value) return '';
-  if (value instanceof Date) {
-    return value.toISOString().slice(0, 10);
-  }
-  if (typeof value === 'string') {
-    // If it's already ISO-like, just trim to date part
-    return value.slice(0, 10);
-  }
-  // Fallback: stringify and trim
-  return String(value).slice(0, 10);
+async function parseJsonSafe(res) {
+    const contentType = res.headers.get("content-type") || "";
+    if (!contentType.includes("application/json")) {
+        const text = await res.text().catch(() => "<unable to read response body>");
+        throw new Error(`Expected JSON response but got content-type="${contentType}". Response body:\n${text}`);
+    }
+    return res.json();
 }
 
 export async function getSales(startDate, endDate) {
-  const from = toISODate(startDate);
-  const to = toISODate(endDate);
-
-  if (!from || !to) {
-    console.warn('getSales missing startDate/endDate', { startDate, endDate });
-    return [];
-  }
-
-  try {
-    const res = await fetch(`${BASE_API}/manager/getSales`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      credentials: 'same-origin',
-      body: JSON.stringify({ startDate: from, endDate: to }),
-    });
-
-    if (!res.ok) {
-      let text;
-      try {
-        text = await res.text();
-      } catch (e) {
-        text = '<unable to read response body>';
-      }
-      console.error('getSales failed:', res.status, text);
-      throw new Error('Failed to fetch sales data');
+    try {
+        const res = await fetch(buildUrl("/api/manager/getSales"), {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ startDate, endDate }),
+        });
+        if (!res.ok) {
+            const text = await res.text().catch(() => "<unable to read response body>");
+            console.error("getSales failed:", res.status, text);
+            throw new Error("Failed to fetch sales data");
+        }
+        return await parseJsonSafe(res);
+    } catch (err) {
+        console.error(err);
+        return [];
     }
-    return await res.json();
-  } catch (err) {
-    console.error(err);
-    return [];
-  }
 }
 
 export async function getInventory() {
     try {
-        const res = await fetch(`${BASE_API}/manager/getInventory`, { method: 'GET', credentials: 'same-origin' });
+        const res = await fetch(buildUrl("/api/manager/getInventory"));
         if (!res.ok) {
-            let text;
-            try { text = await res.text(); } catch (e) { text = '<unable to read response body>'; }
-            console.error('getInventory failed:', res.status, text);
-            throw new Error('Failed to fetch inventory data');
+            const text = await res.text().catch(() => "<unable to read response body>");
+            console.error("getInventory failed:", res.status, text);
+            throw new Error("Failed to fetch inventory data");
         }
-        return await res.json();
+        return await parseJsonSafe(res);
     } catch (err) {
         console.error(err);
         return [];
+    }
+}
+
+export async function editInventoryItem(modificationIndex, itemIdOrData, newQuantity) {
+    try {
+        const payload = { modificationIndex };
+        if (modificationIndex === 3) {
+            payload.newItem = itemIdOrData;
+        } else if (modificationIndex === 4) {
+            payload.itemId = itemIdOrData;
+        } else {
+            payload.itemId = itemIdOrData;
+            payload.newQuantity = newQuantity;
+        }
+
+        const res = await fetch(buildUrl("/api/manager/editInventoryItem"), {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+        });
+
+        if (!res.ok) {
+            const text = await res.text().catch(() => "<unable to read response body>");
+            console.error("editInventoryItem failed:", res.status, text);
+            throw new Error("Failed to edit inventory item");
+        }
+
+        return await parseJsonSafe(res);
+    } catch (err) {
+        console.error(err);
+        return null;
     }
 }
 
