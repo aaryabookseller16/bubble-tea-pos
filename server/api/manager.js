@@ -1,8 +1,25 @@
 import { pool } from '../db/pool.js';
 
-export function handleManager(req, res) {
-    const { url } = req;
+// Helper to extract pathname from the request URL
+function getPathname(req) {
+    try {
+        const parsed = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+        return parsed.pathname;
+    } catch {
+        return req.url;
+    }
+}
 
+export function handleManager(req, res) {
+    const pathname = getPathname(req);
+
+    if (pathname.endsWith('/getSales')) return getSales(req, res);
+    if (pathname.endsWith('/getInventory')) return getInventory(req, res);
+    if (pathname.endsWith('/getSalesSummary')) return getSalesSummary(req, res);
+    if (pathname.endsWith('/getProductUsage')) return getProductUsage(req, res);
+    if (pathname.endsWith('/getMonthlySummary')) return getMonthlySummary(req, res);
+    if (pathname.endsWith('/getXReport')) return getXReport(req, res);
+    if (pathname.endsWith('/runZReport')) return runZReport(req, res);
     if (url.endsWith('/getSales')) return getSales(req, res);
     if (url.endsWith('/getInventory')) return getInventory(req, res);
     if (url.endsWith('/editInventoryItem')) return editInventoryItem(req, res);
@@ -63,6 +80,347 @@ export async function getInventory(req, res) {
     }
 }
 
+/**
+ * Utility: safely parse query params from the incoming request URL
+ * without introducing any framework (keeps this file "manual router" style).
+ * Example: /api/manager/getProductUsage?from=2025-11-01&amp;to=2025-11-30
+ */
+function parseQueryParams(req) {
+    try {
+        // Use the request host as base so URL can be resolved on localhost
+        const parsed = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+        return Object.fromEntries(parsed.searchParams.entries());
+    } catch (e) {
+        return {};
+    }
+}
+
+/**
+ * POST /api/manager/getSalesSummary
+ * Body: { "startDate": "YYYY-MM-DD", "endDate": "YYYY-MM-DD" }
+ *
+ * Purpose:
+ *  - Returns a summarized sales report grouped by menu item within a date range.
+ *  - This is distinct from getSales (which returns raw order rows).
+ *
+ * Notes on schema assumptions (adjust SQL to your actual schema):
+ *  - orders(id, created_at)
+ *  - order_items(id, order_id, menu_item_id, qty, unit_price)
+ *  - menu_items(id, name)
+ *
+ * If your schema differs (e.g., capitalized "Order", "OrderItem", etc.),
+ * update the table/column names in the SQL below accordingly.
+ */
+export async function getSalesSummary(req, res) {
+    if (req.method !== 'POST') {
+        res.writeHead(405, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ error: 'Method Not Allowed' }));
+    }
+
+    let body = '';
+    req.on('data', chunk => { body += chunk.toString(); });
+    req.on('end', async () => {
+        try {
+            const { startDate, endDate, page = 1, limit = 25 } = JSON.parse(body || '{}');
+
+            if (!startDate || !endDate) {
+                res.writeHead(400, { 'Content-Type': 'application/json' });
+                return res.end(JSON.stringify({ error: 'startDate and endDate are required' }));
+            }
+
+            // Defensive pagination handling
+            const p = Math.max(1, parseInt(page, 10) || 1);
+            const l = Math.min(100, Math.max(1, parseInt(limit, 10) || 25));
+            const offset = (p - 1) * l;
+
+            // ===== Adjust table/column names here to match your DB =====
+            const detailSql = `
+                SELECT mi.id,
+                       mi.name,
+                       COUNT(oi.id)                        AS qty_sold,
+                       COUNT(oi.id) * COALESCE(mi.price,0) AS revenue
+                FROM "Order" o
+                JOIN orderitem oi ON oi."orderId" = o.id
+                JOIN menuitem mi  ON mi.id = oi."menuItemId"
+                WHERE o.date >= $1::date
+                  AND o.date < ($2::date + INTERVAL '1 day')
+                GROUP BY mi.id, mi.name, mi.price
+                ORDER BY revenue DESC
+                LIMIT $3 OFFSET $4;
+            `;
+
+            const countSql = `
+                SELECT COUNT(*)::int AS total_rows
+                FROM (
+                    SELECT mi.id
+                    FROM "Order" o
+                    JOIN orderitem oi ON oi."orderId" = o.id
+                    JOIN menuitem mi  ON mi.id = oi."menuItemId"
+                    WHERE o.date >= $1::date
+                      AND o.date < ($2::date + INTERVAL '1 day')
+                    GROUP BY mi.id
+                ) t;
+            `;
+
+            const [detail, count] = await Promise.all([
+                pool.query(detailSql, [startDate, endDate, l, offset]),
+                pool.query(countSql, [startDate, endDate])
+            ]);
+
+            res.writeHead(200, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({
+                data: detail.rows,
+                page: p,
+                limit: l,
+                total: count.rows[0]?.total_rows ?? 0
+            }));
+        } catch (err) {
+            // Helpful error for schema mismatches / missing tables
+            console.error('Error in getSalesSummary:', err && err.stack ? err.stack : err);
+            res.writeHead(500, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({
+                error: 'Database query failed',
+                hint: 'Verify table names/columns in getSalesSummary SQL match your schema.'
+            }));
+        }
+    });
+}
+
+/**
+ * GET /api/manager/getProductUsage?from=YYYY-MM-DD&amp;to=YYYY-MM-DD
+ *
+ * Purpose:
+ *  - Returns total ingredient usage over a date range, useful for an inventory/product usage chart.
+ *
+ * Notes on schema assumptions (adjust SQL to your actual schema):
+ *  - orders(id, created_at)
+ *  - order_items(id, order_id, menu_item_id, qty)
+ *  - menu_item_ingredients(menu_item_id, ingredient_id, units_per_item)
+ *  - ingredients(id, name, unit)
+ *
+ * Fallback behavior:
+ *  - If your schema doesn’t have recipe mapping tables yet, this endpoint will 500 with a helpful hint.
+ */
+export async function getProductUsage(req, res) {
+  if (req.method !== 'GET') {
+    res.writeHead(405, { 'Content-Type': 'application/json' });
+    return res.end(JSON.stringify({ error: 'Method Not Allowed' }));
+  }
+
+  try {
+    const { from, to } = parseQueryParams(req);
+
+    if (!from || !to) {
+      res.writeHead(400, { 'Content-Type': 'application/json' });
+      return res.end(
+        JSON.stringify({
+          error: 'from and to are required query params (YYYY-MM-DD)',
+        }),
+      );
+    }
+
+    // ✅ Ingredient usage based on your actual schema:
+    // "Order" (date), orderitem ("orderId","menuItemId"),
+    // recipe ("menuItemId","inventoryId",quantity,unit),
+    // inventory (id,name,...)
+    const sql = `
+      SELECT inv.id,
+             inv.name,
+             r.unit,
+             SUM(r.quantity) AS total_used
+      FROM "Order" o
+      JOIN orderitem oi ON oi."orderId" = o.id
+      JOIN recipe r     ON r."menuItemId" = oi."menuItemId"
+      JOIN inventory inv ON inv.id = r."inventoryId"
+      WHERE o.date >= $1::date
+        AND o.date < ($2::date + INTERVAL '1 day')
+      GROUP BY inv.id, inv.name, r.unit
+      ORDER BY total_used DESC;
+    `;
+
+    const { rows } = await pool.query(sql, [from, to]);
+
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify(rows));
+  } catch (err) {
+    console.error('Error in getProductUsage:', err && err.stack ? err.stack : err);
+    res.writeHead(500, { 'Content-Type': 'application/json' });
+    res.end(
+      JSON.stringify({
+        error: 'Database query failed',
+        hint:
+          'Verify that "Order", orderitem, recipe, and inventory tables exist and match this SQL.',
+      }),
+    );
+  }
+}
+
+/**
+ * GET /api/manager/getMonthlySummary
+ *
+ * Purpose:
+ *  - Returns a high-level summary for the current calendar month:
+ *      * totalOrders    – count of orders this month
+ *      * totalRevenue   – sum of Order.price
+ *      * avgTicket      – average Order.price
+ *      * topItems       – top 5 menu items by times ordered this month
+ *
+ * Notes on schema:
+ *  - Uses your existing tables:
+ *      "Order"(id, date, price, ...)
+ *      orderitem(id, "orderId", "menuItemId", ...)
+ *      menuitem(id, name, ...)
+ */
+export async function getMonthlySummary(req, res) {
+  if (req.method !== 'GET') {
+    res.writeHead(405, { 'Content-Type': 'application/json' });
+    return res.end(JSON.stringify({ error: 'Method Not Allowed' }));
+  }
+
+  try {
+    const sql = `
+      WITH monthly_orders AS (
+        SELECT *
+        FROM "Order"
+        WHERE date >= date_trunc('month', CURRENT_DATE)
+          AND date < (CURRENT_DATE + INTERVAL '1 day')
+      ),
+      order_items AS (
+        SELECT oi.*, mi.name AS menu_name
+        FROM orderitem oi
+        JOIN menuitem mi ON mi.id = oi."menuItemId"
+        JOIN monthly_orders o ON o.id = oi."orderId"
+      )
+      SELECT
+        (SELECT COUNT(*) FROM monthly_orders) AS total_orders,
+        (SELECT COALESCE(SUM(price), 0) FROM monthly_orders) AS total_revenue,
+        (SELECT COALESCE(AVG(price), 0) FROM monthly_orders) AS avg_ticket,
+        (
+          SELECT json_agg(row_to_json(t))
+          FROM (
+            SELECT menu_name AS name,
+                   COUNT(*)   AS times_ordered
+            FROM order_items
+            GROUP BY menu_name
+            ORDER BY times_ordered DESC
+            LIMIT 5
+          ) t
+        ) AS top_items;
+    `;
+
+    const { rows } = await pool.query(sql);
+    const row = rows[0] || {};
+
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(
+      JSON.stringify({
+        totalOrders: Number(row.total_orders || 0),
+        totalRevenue: Number(row.total_revenue || 0),
+        avgTicket: Number(row.avg_ticket || 0),
+        topItems: row.top_items || [],
+      }),
+    );
+  } catch (err) {
+    console.error('Error in getMonthlySummary:', err && err.stack ? err.stack : err);
+    res.writeHead(500, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ error: 'Database query failed' }));
+  }
+}
+
+/**
+ * GET /api/manager/getXReport
+ *
+ * X-Report: summary from beginning of the current day up to now.
+ * Returns:
+ *  - orderCount
+ *  - totalSales
+ */
+export async function getXReport(req, res) {
+  if (req.method !== 'GET') {
+    res.writeHead(405, { 'Content-Type': 'application/json' });
+    return res.end(JSON.stringify({ error: 'Method Not Allowed' }));
+  }
+
+  try {
+    const sql = `
+      SELECT
+        COUNT(*)::int                    AS order_count,
+        COALESCE(SUM(price), 0)::numeric AS total_sales
+      FROM "Order"
+      WHERE date >= date_trunc('day', CURRENT_TIMESTAMP)
+        AND date <= CURRENT_TIMESTAMP;
+    `;
+
+    const { rows } = await pool.query(sql);
+    const row = rows[0] || {};
+
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(
+      JSON.stringify({
+        orderCount: row.order_count ?? 0,
+        totalSales: row.total_sales ?? 0,
+      }),
+    );
+  } catch (err) {
+    console.error('Error in getXReport:', err && err.stack ? err.stack : err);
+    res.writeHead(500, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ error: 'Database query failed' }));
+  }
+}
+
+/**
+ * POST /api/manager/runZReport
+ *
+ * Z-Report: summary for the current business day.
+ * For this implementation we treat it as the same window as X-Report
+ * (beginning of day to now). If you later want it to "reset" based
+ * on a lastZReport table, the date window can be adjusted.
+ *
+ * Returns:
+ *  - orderCount
+ *  - totalSales
+ *  - range: { from, to }
+ */
+export async function runZReport(req, res) {
+  if (req.method !== 'POST') {
+    res.writeHead(405, { 'Content-Type': 'application/json' });
+    return res.end(JSON.stringify({ error: 'Method Not Allowed' }));
+  }
+
+  try {
+    const sql = `
+      SELECT
+        COUNT(*)::int                    AS order_count,
+        COALESCE(SUM(price), 0)::numeric AS total_sales
+      FROM "Order"
+      WHERE date >= date_trunc('day', CURRENT_TIMESTAMP)
+        AND date <= CURRENT_TIMESTAMP;
+    `;
+
+    const { rows } = await pool.query(sql);
+    const row = rows[0] || {};
+
+    const to = new Date();
+    const from = new Date(to);
+    from.setHours(0, 0, 0, 0);
+
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(
+      JSON.stringify({
+        orderCount: row.order_count ?? 0,
+        totalSales: row.total_sales ?? 0,
+        range: {
+          from: from.toISOString(),
+          to: to.toISOString(),
+        },
+      }),
+    );
+  } catch (err) {
+    console.error('Error in runZReport:', err && err.stack ? err.stack : err);
+    res.writeHead(500, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ error: 'Database query failed' }));
+  }
+}
 export async function editInventoryItem(req, res) {
     if (req.method === 'POST') {
         let body = '';

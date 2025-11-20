@@ -1,11 +1,23 @@
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-import CashierMenu from './pages/CashierMenu';
-import CashierCheckout from './pages/CashierCheckout';
+
+// Customer views
+import Homepage from './pages/Homepage';
 import CustomerMenu from './pages/CustomerMenu';
 import CustomerCheckout from './pages/CustomerCheckout';
+
+// Cashier views
+import CashierMenu from './pages/CashierMenu';
+import CashierCheckout from './pages/CashierCheckout';
+
+// Manager views
 import ManagerMenu from './pages/ManagerMenu';
-import Manager_AnalyzeSales from './pages/Manager_AnalyzeSales';
+import ManagerAnalyzeSales from './pages/Manager_AnalyzeSales';
 import Manager_ManageInventory from './pages/Manager_ManageInventory';
+import ManagerReports from './pages/Manager_Reports';
+import ManagerSales from './pages/Manager_Sales';
+import ManagerUsage from './pages/Manager_Usage';
+
+import './App.css';
 import Homepage from './pages/Homepage';
 import MenuBoard from './pages/MenuBoard';
 import './App.css'
@@ -22,8 +34,22 @@ export default function App() {
         <Route path="/cashierCheckout" element={<CashierCheckout />} />
         <Route path="/customerMenu" element={<CustomerMenu />} />
         <Route path="/customerCheckout" element={<CustomerCheckout />} />
+
+        {/* Cashier flows */}
+        <Route path="/cashierMenu" element={<CashierMenu />} />
+        <Route path="/cashierCheckout" element={<CashierCheckout />} />
+
+        {/* Manager flows */}
         <Route path="/managerMenu" element={<ManagerMenu />} />
-        <Route path="/analyzeSales" element={<Manager_AnalyzeSales />} />
+        <Route path="/manager/analytics" element={<ManagerAnalyzeSales />} />
+        <Route path="/analyzeSales" element={<ManagerAnalyzeSales />} />
+
+        {/* Manager analytics sub‑pages */}
+        <Route path="/manager/reports" element={<ManagerReports />} />
+        <Route path="/manager/sales" element={<ManagerSales />} />
+        <Route path="/manager/usage" element={<ManagerUsage />} />
+
+        {/* Inventory */}
         <Route path="/manageInventory" element={<Manager_ManageInventory />} />
         <Route path="/menuBoard" element={<MenuBoard />} />
         {/* 
@@ -35,4 +61,3 @@ export default function App() {
     
   );
 }
-

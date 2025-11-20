@@ -82,8 +82,149 @@ export async function editInventoryItem(modificationIndex, itemIdOrData, newQuan
 }
 
 export async function getMenu() {
+  return [];
 }
 
 export async function getStaff() {
+  return [];
 }
 
+
+// Fetch summarized sales data (POST)
+export async function getSalesSummary(startDate, endDate, page = 1, limit = 25) {
+  const from = toISODate(startDate);
+  const to = toISODate(endDate);
+
+  if (!from || !to) {
+    console.warn('getSalesSummary missing startDate/endDate', { startDate, endDate });
+    return [];
+  }
+
+  try {
+    const res = await fetch(`${BASE_API}/manager/getSalesSummary`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify({ startDate: from, endDate: to, page, limit }),
+    });
+
+    if (!res.ok) {
+      let text;
+      try { text = await res.text(); } catch (e) { text = '<unable to read response body>'; }
+      console.error('getSalesSummary failed:', res.status, text);
+      throw new Error('Failed to fetch sales summary');
+    }
+
+    return await res.json();
+  } catch (err) {
+    console.error(err);
+    return [];
+  }
+}
+
+// Fetch product usage data (GET)
+export async function getProductUsage(from, to) {
+  // Allow calling with an object: getProductUsage({ from, to })
+  if (from && typeof from === 'object' && !(from instanceof Date)) {
+    const obj = from;
+    from = obj.from ?? obj.startDate ?? obj.fromDate;
+    to = obj.to ?? obj.endDate ?? obj.toDate;
+  }
+
+  const fromStr = toISODate(from);
+  const toStr = toISODate(to);
+
+  if (!fromStr || !toStr) {
+    console.warn('getProductUsage missing from/to', { from, to });
+    return [];
+  }
+
+  const params = new URLSearchParams({ from: fromStr, to: toStr });
+
+  try {
+    const res = await fetch(`${BASE_API}/manager/getProductUsage?${params.toString()}`, {
+      method: 'GET',
+      credentials: 'same-origin',
+    });
+
+    if (!res.ok) {
+      let text;
+      try { text = await res.text(); } catch (e) { text = '<unable to read response body>'; }
+      console.error('getProductUsage failed:', res.status, text);
+      throw new Error('Failed to fetch product usage');
+    }
+
+    return await res.json();
+  } catch (err) {
+    console.error(err);
+    return [];
+  }
+}
+
+// Fetch current-month analytics summary (GET)
+export async function getMonthlySummary() {
+  try {
+    const res = await fetch(`${BASE_API}/manager/getMonthlySummary`, {
+      method: 'GET',
+      credentials: 'same-origin',
+    });
+
+    if (!res.ok) {
+      let text;
+      try { text = await res.text(); } catch (e) { text = '<unable to read response body>'; }
+      console.error('getMonthlySummary failed:', res.status, text);
+      throw new Error('Failed to fetch monthly summary');
+    }
+
+    return await res.json();
+  } catch (err) {
+    console.error(err);
+    return null;
+  }
+}
+
+// Fetch X-Report (beginning of current day to now)
+export async function getXReport() {
+  try {
+    const res = await fetch(`${BASE_API}/manager/getXReport`, {
+      method: 'GET',
+      credentials: 'same-origin',
+    });
+
+    if (!res.ok) {
+      let text;
+      try { text = await res.text(); } catch (e) { text = '<unable to read response body>'; }
+      console.error('getXReport failed:', res.status, text);
+      throw new Error('Failed to fetch X-Report');
+    }
+
+    return await res.json();
+  } catch (err) {
+    console.error(err);
+    return null;
+  }
+}
+
+// Run Z-Report (current day closing report)
+export async function runZReport() {
+  try {
+    const res = await fetch(`${BASE_API}/manager/runZReport`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify({}), // no payload needed for now
+    });
+
+    if (!res.ok) {
+      let text;
+      try { text = await res.text(); } catch (e) { text = '<unable to read response body>'; }
+      console.error('runZReport failed:', res.status, text);
+      throw new Error('Failed to run Z-Report');
+    }
+
+    return await res.json();
+  } catch (err) {
+    console.error(err);
+    return null;
+  }
+}

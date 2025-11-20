@@ -1,0 +1,312 @@
+/* ===========================
+   Manager Analytics Page
+   =========================== */
+
+/* Root container for this page */
+.manager-analyze-sales {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 24px 32px;
+  color: #f5f5f5;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+}
+
+/* Main title */
+.manager-analyze-sales h1 {
+  text-align: center;
+  font-size: 28px;
+  font-weight: 600;
+  margin-bottom: 24px;
+  letter-spacing: 0.02em;
+}
+
+/* Section titles */
+.analytics-section h2 {
+  margin-bottom: 10px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+/* ===========================
+   SUMMARY BAR
+   =========================== */
+
+.summary-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.summary-card {
+  background: #151515;
+  border: 1px solid #2b2b2b;
+  border-radius: 8px;
+  padding: 10px 12px;
+  min-width: 160px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+.summary-card-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  color: #a1a1aa;
+  margin-bottom: 3px;
+  letter-spacing: 0.05em;
+}
+
+.summary-card-value {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+/* ===========================
+   FILTER FORM (DATES + RUN)
+   =========================== */
+
+.analyze-sales-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.analyze-sales-form label {
+  font-size: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.analyze-sales-form input[type="date"] {
+  background: #101010;
+  border: 1px solid #2f2f2f;
+  border-radius: 4px;
+  padding: 6px 8px;
+  color: #f5f5f5;
+  font-size: 13px;
+}
+
+.analyze-sales-form input[type="date"]:focus {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.6);
+}
+
+.submit-button {
+  padding: 7px 14px;
+  background: #2563eb;
+  border: none;
+  border-radius: 4px;
+  color: #fff;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  transition: background 0.15s ease, transform 0.05s ease;
+}
+
+.submit-button:hover:not(:disabled) {
+  background: #1d4ed8;
+  transform: translateY(-0.5px);
+}
+
+.submit-button:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+
+/* ===========================
+   MAIN LAYOUT:
+   USAGE (LEFT) + SALES (RIGHT)
+   =========================== */
+
+.analytics-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.35fr);
+  gap: 24px;
+  align-items: flex-start;
+  margin-top: 8px;
+}
+
+.analytics-section {
+  background: #0b0b0b;
+  border-radius: 10px;
+  padding: 14px 16px 18px;
+  border: 1px solid #262626;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+}
+
+/* Export buttons */
+.export-button {
+  padding: 6px 12px;
+  margin: 4px 0 10px;
+  background: #121212;
+  border: 1px solid #3f3f46;
+  border-radius: 4px;
+  color: #e5e7eb;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  transition: background 0.15s ease, border-color 0.15s ease,
+    transform 0.05s ease;
+}
+
+.export-button:hover:not(:disabled) {
+  background: #18181b;
+  border-color: #4b5563;
+  transform: translateY(-0.5px);
+}
+
+.export-button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* ===========================
+   TABLES
+   =========================== */
+
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #0f0f10;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.analytics-table th,
+.analytics-table td {
+  border: 1px solid #262626;
+  padding: 6px 8px;
+  font-size: 13px;
+}
+
+.analytics-table th {
+  background: #18181b;
+  text-align: left;
+  font-weight: 500;
+  color: #e5e7eb;
+}
+
+.analytics-table td {
+  vertical-align: top;
+}
+
+/* ===========================
+   PRODUCT USAGE CHART
+   =========================== */
+
+.usage-chart-container {
+  margin-top: 24px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+
+.usage-chart-container h3 {
+  margin-bottom: 12px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #f5f5f5;
+}
+
+.usage-bar-wrapper {
+  display: inline-block;
+  width: 160px;
+  margin-right: 12px;
+  margin-bottom: 12px;
+  vertical-align: bottom;
+  text-align: center;
+}
+
+.usage-bar-label {
+  font-size: 13px;
+  margin-bottom: 4px;
+  color: #e5e7eb;
+  font-weight: 500;
+}
+
+.usage-bar {
+  height: 18px;
+  background: linear-gradient(90deg, #22c55e, #4ade80);
+  border-radius: 6px;
+  transition: width 0.4s ease;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+.no-data {
+  margin-top: 10px;
+  font-style: italic;
+  color: #9ca3af;
+}
+
+/* ===========================
+   PAGINATION + BACK LINK + ERRORS
+   =========================== */
+
+.pagination {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.pagination button {
+  padding: 6px 12px;
+  background: #111827;
+  border: 1px solid #374151;
+  border-radius: 4px;
+  color: #e5e7eb;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  transition: background 0.15s ease, border-color 0.15s ease,
+    transform 0.05s ease;
+}
+
+.pagination button:hover:not(:disabled) {
+  background: #1f2937;
+  border-color: #4b5563;
+  transform: translateY(-0.5px);
+}
+
+.pagination button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.error-message {
+  color: #f97373;
+  margin-bottom: 12px;
+  font-size: 13px;
+}
+
+/* Back link to manager menu */
+.back-button {
+  display: inline-block;
+  margin-top: 18px;
+  color: #60a5fa;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.back-button:hover {
+  text-decoration: underline;
+}
+
+/* ===========================
+   RESPONSIVE
+   =========================== */
+
+@media (max-width: 900px) {
+  .analytics-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .manager-analyze-sales {
+    padding: 18px 16px 24px;
+  }
+}
