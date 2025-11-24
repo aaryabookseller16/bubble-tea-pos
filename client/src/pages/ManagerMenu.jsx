@@ -17,6 +17,11 @@ export default function ManagerMenu() {
           <p>Access CSV/PDF reports and exports.</p>
         </Link>
 
+        <Link to="/manager/inventoryMovement" className="manager-menu-card">
+          <h2>Inventory Movement</h2>
+          <p>View inventory usage and movement over time.</p>
+        </Link>
+
         <Link to="/manageInventory" className="manager-menu-card">
           <h2>Inventory</h2>
           <p>Review and manage inventory levels.</p>

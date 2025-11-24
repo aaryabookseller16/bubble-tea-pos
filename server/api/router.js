@@ -38,7 +38,8 @@ export function routeRequest(req, res) {
 
   // Manager endpoints (analytics, inventory, menu editing, staff CRUD, audit, etc.)
   // Everything under /api/manager/* is handled by handleManager.
-  if (pathname === '/api/manager' || pathname.startsWith('/api/manager/')) {
+  console.log('Routing manager request to:', pathname);
+  if (pathname === '/api/manager' || pathname.startsWith('/api/manager')) {
     return handleManager(req, res);
   }
 

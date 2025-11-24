@@ -1,0 +1,216 @@
+.manager-movement-page {
+  padding: 24px;
+  max-width: 1100px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.manager-movement-page h1 {
+  margin-bottom: 6px;
+  font-size: 2rem;
+}
+
+.manager-movement-page .subtitle {
+  opacity: 0.8;
+  margin-bottom: 18px;
+  line-height: 1.4;
+}
+
+.empty-state {
+  padding: 18px;
+  border: 1px dashed #d7d7d7;
+  border-radius: 8px;
+  background: #fcfcfc;
+  text-align: center;
+  opacity: 0.9;
+}
+
+.empty-state .hint {
+  margin-top: 6px;
+  font-size: 0.95rem;
+  opacity: 0.75;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+  margin-bottom: 4px;
+  padding: 12px;
+  border: 1px solid #e6e6e6;
+  border-radius: 8px;
+  background: #fafafa;
+}
+
+.controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.95rem;
+  min-width: 160px;
+  flex: 1 1 160px;
+}
+
+.controls input {
+  padding: 7px 8px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  background: white;
+}
+
+.controls input:focus {
+  outline: none;
+  border-color: #999;
+}
+
+.primary,
+.secondary,
+.link-btn {
+  padding: 9px 14px;
+  border: none;
+  cursor: pointer;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  transition: transform 0.02s ease-in-out, opacity 0.12s ease-in-out;
+  white-space: nowrap;
+}
+
+.primary {
+  background: #222;
+  color: white;
+}
+
+.secondary {
+  background: #eee;
+  color: #222;
+}
+
+.link-btn {
+  text-decoration: none;
+  background: #f6f6f6;
+  color: #222;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.primary:hover,
+.secondary:hover,
+.link-btn:hover {
+  opacity: 0.92;
+}
+
+.primary:active,
+.secondary:active,
+.link-btn:active {
+  transform: translateY(1px);
+}
+
+.primary:disabled,
+.secondary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid #e6e6e6;
+  border-radius: 8px;
+  background: white;
+}
+
+.movement-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 820px;
+  background: white;
+}
+
+.movement-table thead th {
+  position: sticky;
+  top: 0;
+  background: #f2f2f2;
+  font-weight: 700;
+  border-bottom: 1px solid #ddd;
+  padding: 10px 8px;
+  text-align: left;
+  z-index: 1;
+}
+
+.movement-table td {
+  border-bottom: 1px solid #eee;
+  padding: 10px 8px;
+  text-align: left;
+  vertical-align: top;
+  font-size: 0.96rem;
+}
+
+.movement-table tbody tr:hover {
+  background: #fafafa;
+}
+
+.item-name {
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+.item-id {
+  font-size: 0.85rem;
+  opacity: 0.7;
+}
+
+.neg {
+  color: #b00020;
+  font-weight: 700;
+}
+
+.pos {
+  color: #0a7a31;
+  font-weight: 700;
+}
+
+.error {
+  background: #ffe6e6;
+  color: #900;
+  padding: 8px 10px;
+  border-radius: 6px;
+  margin-bottom: 10px;
+  border: 1px solid #ffb3b3;
+}
+
+.debug {
+  margin-top: 16px;
+  font-size: 0.9rem;
+  opacity: 0.9;
+}
+
+.debug pre {
+  background: #111;
+  color: #f7f7f7;
+  padding: 12px;
+  border-radius: 8px;
+  overflow-x: auto;
+}
+
+@media (max-width: 700px) {
+  .manager-movement-page {
+    padding: 16px;
+  }
+
+  .controls {
+    padding: 10px;
+  }
+
+  .controls label {
+    min-width: 100%;
+  }
+
+  .movement-table {
+    min-width: 680px;
+  }
+}

@@ -130,6 +130,12 @@ export function handleManager(req, res) {
         return getInventoryLow(req, res);
     }
 
+    // REST-style inventory movement aliases
+    if ((pathname === '/api/manager/inventoryMovement' || pathname === '/api/manager/inventoryMovementReport')
+        && req.method === 'GET') {
+        return getInventoryMovement(req, res);
+    }
+
     // REST-style audit alias (so /api/manager/menuAudit works)
     if (pathname === '/api/manager/menuAudit' && req.method === 'GET') {
         return getMenuAudit(req, res);
@@ -142,6 +148,8 @@ export function handleManager(req, res) {
     if (pathname.endsWith('/getSales')) return getSales(req, res);
     if (pathname.endsWith('/getInventory')) return getInventory(req, res);
     if (pathname.endsWith('/getInventoryLow')) return getInventoryLow(req, res);
+    if (pathname.endsWith('/getInventoryMovement')) return getInventoryMovement(req, res);
+    if (pathname.endsWith('/getInventoryMovementReport')) return getInventoryMovement(req, res);
     if (pathname.endsWith('/getSalesSummary')) return getSalesSummary(req, res);
     if (pathname.endsWith('/getProductUsage')) return getProductUsage(req, res);
     if (pathname.endsWith('/getMonthlySummary')) return getMonthlySummary(req, res);
@@ -298,6 +306,19 @@ function parseQueryParams(req) {
     }
 }
 
+// Normalize incoming date strings. Accepts YYYY-MM-DD or full ISO timestamps.
+function normalizeDateString(s) {
+  if (!s) return null;
+  const str = String(s).trim();
+  // already YYYY-MM-DD
+  if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
+  const d = new Date(str);
+  if (!isNaN(d.getTime())) return d.toISOString().slice(0, 10);
+  // fallback: take first 10 chars if they look like a date prefix
+  if (/^\d{4}-\d{2}-\d{2}/.test(str)) return str.slice(0, 10);
+  return null;
+}
+
 /**
  * POST /api/manager/getSalesSummary
  * Body: { "startDate": "YYYY-MM-DD", "endDate": "YYYY-MM-DD" }
@@ -315,20 +336,22 @@ function parseQueryParams(req) {
  * update the table/column names in the SQL below accordingly.
  */
 export async function getSalesSummary(req, res) {
-    if (req.method !== 'POST') {
+    if (req.method !== 'POST' && req.method !== 'GET') {
         res.writeHead(405, { 'Content-Type': 'application/json' });
         return res.end(JSON.stringify({ error: 'Method Not Allowed' }));
     }
 
-    let body = '';
-    req.on('data', chunk => { body += chunk.toString(); });
-    req.on('end', async () => {
+    // Support both POST body ({startDate,endDate}) and GET query (?from=...&to=...)
+    const handle = async (payload) => {
         try {
-            const { startDate, endDate, page = 1, limit = 25 } = JSON.parse(body || '{}');
+            let { startDate, endDate, from, to, page = 1, limit = 25 } = payload || {};
+            // allow GET style
+            startDate = startDate || from;
+            endDate = endDate || to;
 
             if (!startDate || !endDate) {
                 res.writeHead(400, { 'Content-Type': 'application/json' });
-                return res.end(JSON.stringify({ error: 'startDate and endDate are required' }));
+                return res.end(JSON.stringify({ error: 'startDate/endDate (or from/to) are required' }));
             }
 
             // Defensive pagination handling
@@ -336,7 +359,6 @@ export async function getSalesSummary(req, res) {
             const l = Math.min(100, Math.max(1, parseInt(limit, 10) || 25));
             const offset = (p - 1) * l;
 
-            // ===== Adjust table/column names here to match your DB =====
             const detailSql = `
                 SELECT mi.id,
                        mi.name,
@@ -378,7 +400,6 @@ export async function getSalesSummary(req, res) {
                 total: count.rows[0]?.total_rows ?? 0
             }));
         } catch (err) {
-            // Helpful error for schema mismatches / missing tables
             console.error('Error in getSalesSummary:', err && err.stack ? err.stack : err);
             res.writeHead(500, { 'Content-Type': 'application/json' });
             res.end(JSON.stringify({
@@ -386,6 +407,19 @@ export async function getSalesSummary(req, res) {
                 hint: 'Verify table names/columns in getSalesSummary SQL match your schema.'
             }));
         }
+    };
+
+    if (req.method === 'GET') {
+        const qp = parseQueryParams(req);
+        return handle(qp);
+    }
+
+    let body = '';
+    req.on('data', chunk => { body += chunk.toString(); });
+    req.on('end', async () => {
+        let payload = {};
+        try { payload = JSON.parse(body || '{}'); } catch {}
+        return handle(payload);
     });
 }
 
@@ -455,6 +489,97 @@ export async function getProductUsage(req, res) {
           'Verify that "Order", orderitem, recipe, and inventory tables exist and match this SQL.',
       }),
     );
+  }
+}
+
+/**
+ * GET /api/manager/getInventoryMovement?from=YYYY-MM-DD&to=YYYY-MM-DD
+ *
+ * Purpose:
+ *  - Inventory movement (shrinkage/usage) report over a timeframe.
+ *  - Because we don't store historical inventory snapshots or restock logs,
+ *    this report calculates *outflow* from sales only, using recipe quantities.
+ *
+ * Returns array of:
+ *  {
+ *    inventoryId,
+ *    inventoryName,
+ *    unit,
+ *    totalUsed,          // total quantity used in timeframe
+ *    movement,           // negative outflow
+ *    currentQuantity,    // current on-hand quantity
+ *    from,
+ *    to
+ *  }
+ */
+export async function getInventoryMovement(req, res) {
+  if (req.method !== 'GET') {
+    res.writeHead(405, { 'Content-Type': 'application/json' });
+    return res.end(JSON.stringify({ error: 'Method Not Allowed' }));
+  }
+
+  try {
+    const { from, to, limit } = parseQueryParams(req);
+
+    // Accept ISO timestamps OR plain YYYY-MM-DD
+    const normalizeDate = (s) => {
+      if (!s) return null;
+      const str = String(s);
+      // if "2025-11-17T00:00:00.000Z" -> "2025-11-17"
+      if (str.includes("T")) return str.split("T")[0];
+      return str;
+    };
+
+    const fromDate = normalizeDate(from);
+    const toDate = normalizeDate(to);
+
+    if (!fromDate || !toDate) {
+      res.writeHead(400, { 'Content-Type': 'application/json' });
+      return res.end(JSON.stringify({
+        error: 'from and to are required query params (YYYY-MM-DD)'
+      }));
+    }
+
+    const l = Math.min(2000, Math.max(1, parseInt(limit, 10) || 500));
+
+    const sql = `
+      SELECT
+        inv.id AS "inventoryId",
+        inv.name AS "inventoryName",
+        COALESCE(r.unit, inv.unit) AS unit,
+        COALESCE(SUM(r.quantity), 0)::float AS "totalUsed",
+        inv.quantity::float AS "currentQuantity"
+      FROM inventory inv
+      LEFT JOIN recipe r ON r."inventoryId" = inv.id
+      LEFT JOIN orderitem oi ON oi."menuItemId" = r."menuItemId"
+      LEFT JOIN "Order" o ON o.id = oi."orderId"
+        AND o.date >= $1::date
+        AND o.date < ($2::date + INTERVAL '1 day')
+      GROUP BY inv.id, inv.name, unit, inv.quantity
+      ORDER BY "totalUsed" DESC, inv.id ASC
+      LIMIT $3;
+    `;
+
+    const { rows } = await pool.query(sql, [fromDate, toDate, l]);
+
+    const data = rows.map(row => ({
+      ...row,
+      totalUsed: Number(row.totalUsed || 0),
+      movement: -Number(row.totalUsed || 0),
+      currentQuantity: Number(row.currentQuantity || 0),
+      from: fromDate,
+      to: toDate,
+    }));
+
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify(data));
+  } catch (err) {
+    console.error('Error in getInventoryMovement:', err && err.stack ? err.stack : err);
+    res.writeHead(500, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({
+      error: 'Database query failed',
+      details: err.message
+    }));
   }
 }
 
@@ -749,7 +874,10 @@ async function getNextId(table) {
 }
 
 async function createMenuItem(req, res) {
-  if (req.method !== 'POST') { /* unchanged */ }
+  if (req.method !== 'POST') {
+    res.writeHead(405, { 'Content-Type': 'application/json' });
+    return res.end(JSON.stringify({ error: 'Method Not Allowed' }));
+  }
   let body = ''; req.on('data', c => body += c.toString());
   req.on('end', async () => {
     try {
@@ -904,7 +1032,10 @@ async function getStaff(req, res) {
 }
 
 async function createStaff(req, res) {
-  if (req.method !== 'POST') { /* 405 same as above */ }
+  if (req.method !== 'POST') {
+    res.writeHead(405, {'Content-Type':'application/json'});
+    return res.end(JSON.stringify({ error:'Method Not Allowed' }));
+  }
   let body=''; req.on('data',c=>body+=c); req.on('end', async () => {
     try {
       const { name, email, is_manager = false } = JSON.parse(body || '{}');
@@ -931,7 +1062,10 @@ async function createStaff(req, res) {
 }
 
 async function updateStaff(req, res) {
-  if (req.method !== 'POST') { /* 405 */ }
+  if (req.method !== 'POST' && req.method !== 'PUT') {
+    res.writeHead(405, {'Content-Type':'application/json'});
+    return res.end(JSON.stringify({ error:'Method Not Allowed' }));
+  }
   let body=''; req.on('data',c=>body+=c); req.on('end', async () => {
     try {
       const { id, name, email, is_manager } = JSON.parse(body || '{}');
@@ -961,7 +1095,10 @@ async function updateStaff(req, res) {
 }
 
 async function deleteStaff(req, res) {
-  if (req.method !== 'POST') { /* 405 */ }
+  if (req.method !== 'POST' && req.method !== 'DELETE') {
+    res.writeHead(405, {'Content-Type':'application/json'});
+    return res.end(JSON.stringify({ error:'Method Not Allowed' }));
+  }
   let body=''; req.on('data',c=>body+=c); req.on('end', async () => {
     try {
       const { id } = JSON.parse(body || '{}');

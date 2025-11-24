@@ -20,18 +20,11 @@ import ManagerManageMenu from './pages/Manager_ManageMenu';
 import ManagerManageStaff from './pages/Manager_ManageStaff';
 import ManagerRoute from './components/ManagerRoute.jsx';
 import ManagerMenuAudit from './pages/Manager_MenuAudit';
+import ManagerInventoryMovement from './pages/Manager_InventoryMovement';
 
 import './App.css';
 import MenuBoard from './pages/MenuBoard';
 import GoogleTranslate from "./services/GoogleTranslate";
-
-// Temporary placeholders until full pages are implemented
-const ManagerLowInventory = () => (
-  <div style={{ padding: "2rem" }}>
-    <h1>Low Inventory</h1>
-    <p>This page will show items below the low‑stock threshold.</p>
-  </div>
-);
 
 export default function App() {
   return (
@@ -39,7 +32,6 @@ export default function App() {
       <GoogleTranslate />
       <Routes>
         <Route path="/" element={<Homepage/>} />
-        <Route path="/*" element={<Homepage/>} />
         <Route path="/customerMenu" element={<CustomerMenu />} />
         <Route path="/customerCheckout" element={<CustomerCheckout />} />
 
@@ -133,7 +125,7 @@ export default function App() {
           path="/manager/lowInventory"
           element={
             <ManagerRoute>
-              <ManagerLowInventory />
+              <Manager_ManageInventory />
             </ManagerRoute>
           }
         />
@@ -146,6 +138,15 @@ export default function App() {
           }
         />
         
+        <Route
+          path="/manager/inventoryMovement"
+          element={
+            <ManagerRoute>
+              <ManagerInventoryMovement />
+            </ManagerRoute>
+          }
+        />
+        <Route path="*" element={<Homepage />} />
       </Routes>
     </Router>
     
