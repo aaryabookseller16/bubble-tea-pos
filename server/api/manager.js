@@ -673,16 +673,22 @@ async function createStaff(req, res) {
   req.on('end', async () => {
     try {
       const { name, is_manager = false } = JSON.parse(body || '{}');
-      if (!name) {
+      if (!name || !String(name).trim()) {
         res.writeHead(400, { 'Content-Type': 'application/json' });
         return res.end(JSON.stringify({ error: 'Name required' }));
       }
-      await pool.query('INSERT INTO employee (name, "isManager") VALUES ($1,$2)', [name, !!is_manager]);
+      // Explicit id (table employee.id is NOT NULL with no default)
+      const newId = await getNextId('employee');
+      await pool.query(
+        'INSERT INTO employee (id, name, "isManager") VALUES ($1,$2,$3)',
+        [newId, name.trim(), !!is_manager]
+      );
+      // Return updated list
       return getStaff(req, res);
     } catch (e) {
       console.error('createStaff', e);
       res.writeHead(500, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ error: 'Insert failed' }));
+      res.end(JSON.stringify({ error: 'Insert failed', details: e.message }));
     }
   });
 }
@@ -697,16 +703,25 @@ async function updateStaff(req, res) {
   req.on('end', async () => {
     try {
       const { id, name, is_manager } = JSON.parse(body || '{}');
-      if (!id || !name) {
+      if (id == null || !name || !String(name).trim()) {
         res.writeHead(400, { 'Content-Type': 'application/json' });
         return res.end(JSON.stringify({ error: 'id and name required' }));
       }
-      await pool.query('UPDATE employee SET name=$1, "isManager"=$2 WHERE id=$3', [name, !!is_manager, id]);
+      // Verify employee exists
+      const exist = await pool.query('SELECT id FROM employee WHERE id=$1', [id]);
+      if (exist.rowCount === 0) {
+        res.writeHead(404, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ error: 'Employee not found' }));
+      }
+      await pool.query(
+        'UPDATE employee SET name=$1, "isManager"=$2 WHERE id=$3',
+        [name.trim(), !!is_manager, id]
+      );
       return getStaff(req, res);
     } catch (e) {
       console.error('updateStaff', e);
       res.writeHead(500, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ error: 'Update failed' }));
+      res.end(JSON.stringify({ error: 'Update failed', details: e.message }));
     }
   });
 }
@@ -721,16 +736,21 @@ async function deleteStaff(req, res) {
   req.on('end', async () => {
     try {
       const { id } = JSON.parse(body || '{}');
-      if (!id) {
+      if (id == null) {
         res.writeHead(400, { 'Content-Type': 'application/json' });
         return res.end(JSON.stringify({ error: 'id required' }));
+      }
+      const exist = await pool.query('SELECT id FROM employee WHERE id=$1', [id]);
+      if (exist.rowCount === 0) {
+        res.writeHead(404, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ error: 'Employee not found' }));
       }
       await pool.query('DELETE FROM employee WHERE id=$1', [id]);
       return getStaff(req, res);
     } catch (e) {
       console.error('deleteStaff', e);
       res.writeHead(500, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ error: 'Delete failed' }));
+      res.end(JSON.stringify({ error: 'Delete failed', details: e.message }));
     }
   });
 }

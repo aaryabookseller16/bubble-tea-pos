@@ -16,18 +16,23 @@ export default function ManagerManageStaff() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    let mounted = true;
-    async function load() {
-      setLoading(true);
-      const data = await fetchStaff();
-      if (mounted) {
-        setStaff(Array.isArray(data) ? data : []);
-        setLoading(false);
-      }
+  let mounted = true;
+  async function load() {
+    setLoading(true);
+    const data = await fetchStaff();
+    if (mounted) {
+      const normalized = Array.isArray(data) ? data.map(e => ({
+        id: e.id,
+        name: e.name,
+        is_manager: e.is_manager !== undefined ? e.is_manager : !!e.isManager
+      })) : [];
+      setStaff(normalized);
+      setLoading(false);
     }
-    load();
-    return () => { mounted = false; };
-  }, []);
+  }
+  load();
+  return () => { mounted = false; };
+}, []);
 
   function openNew() {
     setIsNew(true);
@@ -35,9 +40,13 @@ export default function ManagerManageStaff() {
   }
 
   function openEdit(item) {
-    setIsNew(false);
-    setEditing({ ...item });
-  }
+  setIsNew(false);
+  setEditing({
+    id: item.id,
+    name: item.name,
+    is_manager: item.is_manager !== undefined ? item.is_manager : !!item.isManager
+  });
+}
 
   function closeModal() {
     setEditing(null);
@@ -93,8 +102,8 @@ export default function ManagerManageStaff() {
     }
   }
 
-  return (
-    <div style={{ padding: '1rem' }}>
+return (
+    <div style={{ padding: '1rem', color: '#000' }}> {/* text black */}
       <h1>Manage Staff</h1>
       <div style={{ marginBottom: '1rem' }}>
         <Link to="/managerMenu" style={btnStyle}>Back</Link>
@@ -107,24 +116,23 @@ export default function ManagerManageStaff() {
       {!loading && staff.length === 0 && <p>No staff yet.</p>}
 
       {!loading && staff.length > 0 && (
-        <table style={tableStyle}>
-          <thead>
-            <tr>
-              <th style={thtd}>ID</th>
-              <th style={thtd}>Name</th>
-              <th style={thtd}>Manager?</th>
-            </tr>
-          </thead>
-            <tbody>
-              {staff.map(s => (
-                <tr key={s.id} style={{ cursor: 'pointer' }} onClick={() => openEdit(s)}>
-                  <td style={thtd}>{s.id}</td>
-                  <td style={thtd}>{s.name}</td>
-                  <td style={thtd}>{s.is_manager ? 'Yes' : 'No'}</td>
-                </tr>
-              ))}
-            </tbody>
-        </table>
+        <div style={employeeGrid}>
+          {staff.map(s => (
+            <div
+              key={s.id}
+              style={employeeBtn}
+              onClick={() => openEdit(s)}
+            >
+              <div style={{ fontWeight: '600', fontSize: '0.95rem' }}>ID: { s.id }</div>
+              <div style={{ marginTop: '0.25rem' }}>
+                <span style={{ fontWeight: '600' }}>{s.name}</span>
+              </div>
+              <div style={{ marginTop: '0.25rem', fontSize: '0.85rem', opacity: 0.8 }}>
+                Manager: {s.is_manager ? 'Yes' : 'No'}
+              </div>
+            </div>
+          ))}
+        </div>
       )}
 
       {editing && (
@@ -144,9 +152,12 @@ export default function ManagerManageStaff() {
               <label style={labelStyle}>Manager</label>
               <input
                 type="checkbox"
-                checked={!!editing.is_manager}
+                checked={!!(editing.is_manager !== undefined ? editing.is_manager : editing.isManager)}
                 onChange={e => updateField('is_manager', e.target.checked)}
               />
+              <span style={{ fontSize: '0.85rem', fontWeight: '600' }}>
+                { (editing.is_manager !== undefined ? editing.is_manager : editing.isManager) ? 'Yes' : 'No' }
+              </span>
             </div>
 
             <div style={{ marginTop: '1rem', display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
@@ -178,8 +189,26 @@ export default function ManagerManageStaff() {
         </div>
       )}
     </div>
-  );
-}
+  );}
+
+
+const employeeGrid = {
+  display: 'grid',
+  gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))',
+  gap: '0.75rem'
+};
+
+const employeeBtn = {
+  background: '#f9f9f9',
+  border: '1px solid #ccc',
+  borderRadius: '6px',
+  padding: '0.75rem',
+  cursor: 'pointer',
+  boxShadow: '0 1px 3px rgba(0,0,0,0.15)',
+  transition: 'background .15s, box-shadow .15s',
+  color: '#000',
+  userSelect: 'none'
+};
 
 const btnStyle = {
   padding: '0.5rem 0.75rem',
