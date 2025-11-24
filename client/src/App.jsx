@@ -16,6 +16,7 @@ import Manager_ManageInventory from './pages/Manager_ManageInventory';
 import ManagerReports from './pages/Manager_Reports';
 import ManagerSales from './pages/Manager_Sales';
 import ManagerUsage from './pages/Manager_Usage';
+import ManagerManageMenu from './pages/Manager_ManageMenu';
 
 import './App.css';
 //import Homepage from './pages/Homepage';
@@ -52,10 +53,10 @@ export default function App() {
         {/* Inventory */}
         <Route path="/manageInventory" element={<Manager_ManageInventory />} />
         <Route path="/menuBoard" element={<MenuBoard />} />
-        {/* 
-        <Route path="/manageMenu" element={<Manager_ManageMenu />} />
-        <Route path="/manageStaff" element={<Manager_ManageStaff />} />
-        */}
+
+        {/* Menu and Staff Management */}
+        <Route path="/manageMenu" element={<ManagerManageMenu />} />
+        
       </Routes>
     </Router>
     

@@ -21,6 +21,11 @@ export default function ManagerMenu() {
           <h2>Inventory</h2>
           <p>Review and manage inventory levels.</p>
         </Link>
+
+        <Link to="/manageMenu" className="manager-menu-card">
+          <h2>Menu Items</h2>
+          <p>Add, edit, or remove menu items and their ingredients.</p>
+        </Link>
       </div>
     </div>
   );

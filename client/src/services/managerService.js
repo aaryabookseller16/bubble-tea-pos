@@ -229,3 +229,95 @@ export async function runZReport() {
     return null;
   }
 }
+
+export async function fetchMenuItems() {
+  try {
+      const res = await fetch(buildUrl('/api/menu/items'));
+      if (!res.ok) throw new Error('Failed to fetch menu');
+      return await res.json();
+    } catch (err) {
+      console.error(err);
+      return [];
+    }
+}
+
+export async function fetchManagerMenuItems() {
+  try {
+    const url = buildUrl('/api/manager/getMenuItems');
+    const res = await fetch(url);
+    if (!res.ok) {
+      const text = await res.text().catch(()=>'');
+      console.error('fetchManagerMenuItems HTTP error', res.status, text);
+      return [];
+    }
+    const data = await parseJsonSafe(res);
+    return data.map(item => ({
+      ...item,
+      ingredients: Array.isArray(item.ingredients)
+        ? item.ingredients.map(r => ({
+            inventoryId: Number(r.inventoryId),
+            quantity: Number(r.quantity),
+            unit: r.unit,
+            inventoryName: r.inventoryName
+          }))
+        : []
+    }));
+  } catch (e) {
+    console.error('fetchManagerMenuItems failed:', e);
+    return [];
+  }
+}
+
+export async function createMenuItem(data) {
+  try {
+    const res = await fetch(buildUrl('/api/manager/createMenuItem'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    if (!res.ok) {
+      console.error('createMenuItem failed:', res.status);
+      return null;
+    }
+    return await parseJsonSafe(res);
+  } catch (e) {
+    console.error(e);
+    return null;
+  }
+}
+
+export async function updateMenuItem(data) {
+  try {
+    const res = await fetch(buildUrl('/api/manager/updateMenuItem'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    if (!res.ok) {
+      console.error('updateMenuItem failed:', res.status);
+      return null;
+    }
+    return await parseJsonSafe(res);
+  } catch (e) {
+    console.error(e);
+    return null;
+  }
+}
+
+export async function deleteMenuItem(id) {
+  try {
+    const res = await fetch(buildUrl('/api/manager/deleteMenuItem'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id })
+    });
+    if (!res.ok) {
+      console.error('deleteMenuItem failed:', res.status);
+      return null;
+    }
+    return await parseJsonSafe(res);
+  } catch (e) {
+    console.error(e);
+    return null;
+  }
+}
