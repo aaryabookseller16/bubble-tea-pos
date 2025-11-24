@@ -44,10 +44,18 @@ export async function getSales(startDate, endDate) {
 export async function getInventory() {
     try {
         // Prefer new low-stock inventory endpoint
-        let res = await fetch(buildUrl("/api/manager/inventory"), {
+        let res = await fetch(buildUrl("/api/manager/getInventoryLow"), {
             method: "GET",
             headers: authHeaders(),
         });
+
+        // Fallback to newer alias if present
+        if (res.status === 404) {
+            res = await fetch(buildUrl("/api/manager/inventory"), {
+                method: "GET",
+                headers: authHeaders(),
+            });
+        }
 
         // Fallback to legacy endpoint if needed
         if (res.status === 404) {
@@ -77,9 +85,35 @@ export async function getInventory() {
     }
 }
 
-// Explicit low-stock inventory fetcher
-export async function getInventoryLow() {
-    return getInventory();
+export async function getInventoryLow(threshold) {
+    try {
+        const qs = threshold !== undefined && threshold !== null
+            ? `?threshold=${encodeURIComponent(threshold)}`
+            : "";
+
+        const res = await fetch(buildUrl(`/api/manager/getInventoryLow${qs}`), {
+            method: "GET",
+            headers: authHeaders(),
+        });
+
+        if (!res.ok) {
+            const text = await res.text().catch(() => "<unable to read response body>");
+            console.error("getInventoryLow failed:", res.status, text);
+            throw new Error("Failed to fetch low-stock inventory data");
+        }
+
+        const data = await parseJsonSafe(res);
+        return Array.isArray(data)
+            ? data.map(i => ({
+                  ...i,
+                  quantity: Number(i.quantity),
+                  isLow: i.isLow ?? (Number(i.quantity) <= 10),
+              }))
+            : [];
+    } catch (err) {
+        console.error(err);
+        return [];
+    }
 }
 
 export async function editInventoryItem(modificationIndex, itemIdOrData, newQuantity) {

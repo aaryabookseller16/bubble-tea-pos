@@ -66,6 +66,7 @@ export function handleManager(req, res) {
 
     if (pathname.endsWith('/getSales')) return getSales(req, res);
     if (pathname.endsWith('/getInventory')) return getInventory(req, res);
+    if (pathname.endsWith('/getInventoryLow')) return getInventoryLow(req, res);
     if (pathname.endsWith('/getSalesSummary')) return getSalesSummary(req, res);
     if (pathname.endsWith('/getProductUsage')) return getProductUsage(req, res);
     if (pathname.endsWith('/getMonthlySummary')) return getMonthlySummary(req, res);
@@ -143,15 +144,22 @@ export async function getInventoryLow(req, res) {
     if (req.method === 'GET') {
         try {
             console.log('getInventoryLow request received');
+
+            // allow override: /api/manager/getInventoryLow?threshold=15
+            const { threshold } = parseQueryParams(req);
+            const effectiveThreshold = Number.isFinite(Number(threshold))
+                ? Number(threshold)
+                : LOW_STOCK_THRESHOLD;
+
             const { rows } = await pool.query(
                 'SELECT id, name, quantity, unit FROM inventory ORDER BY quantity ASC, id ASC'
             );
 
             const data = rows.map(r => ({
                 ...r,
-                // coerce numeric for comparisons/rendering
                 quantity: Number(r.quantity),
-                isLow: Number(r.quantity) <= LOW_STOCK_THRESHOLD,
+                isLow: Number(r.quantity) <= effectiveThreshold,
+                threshold: effectiveThreshold,
             }));
 
             res.writeHead(200, { 'Content-Type': 'application/json' });

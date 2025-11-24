@@ -24,6 +24,21 @@ import './App.css';
 import MenuBoard from './pages/MenuBoard';
 import GoogleTranslate from "./services/GoogleTranslate";
 
+// Temporary placeholders until full pages are implemented
+const ManagerLowInventory = () => (
+  <div style={{ padding: "2rem" }}>
+    <h1>Low Inventory</h1>
+    <p>This page will show items below the low‑stock threshold.</p>
+  </div>
+);
+
+const ManagerAuditLog = () => (
+  <div style={{ padding: "2rem" }}>
+    <h1>Menu Audit Log</h1>
+    <p>This page will show historical menu edits (before/after changes).</p>
+  </div>
+);
+
 export default function App() {
   return (
     <Router>
@@ -115,6 +130,24 @@ export default function App() {
           element={
             <ManagerRoute>
               <ManagerManageStaff />
+            </ManagerRoute>
+          }
+        />
+
+        {/* Low Inventory and Audit Log */}
+        <Route
+          path="/manager/lowInventory"
+          element={
+            <ManagerRoute>
+              <ManagerLowInventory />
+            </ManagerRoute>
+          }
+        />
+        <Route
+          path="/manager/auditLog"
+          element={
+            <ManagerRoute>
+              <ManagerAuditLog />
             </ManagerRoute>
           }
         />
