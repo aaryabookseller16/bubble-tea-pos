@@ -156,6 +156,12 @@ export async function getStaff() {
   return await fetchStaff();
 }
 
+// Preferred names for employee CRUD (used by Manage Staff page)
+export async function getEmployees() { return await fetchStaff(); }
+export async function createEmployee(emp) { return await createStaff(emp); }
+export async function updateEmployee(emp) { return await updateStaff(emp); }
+export async function deleteEmployee(id) { return await deleteStaff(id); }
+
 
 // Fetch summarized sales data (POST)
 export async function getSalesSummary(startDate, endDate, page = 1, limit = 25) {
@@ -394,9 +400,11 @@ export async function fetchStaff() {
     const data = await parseJsonSafe(res);
     return Array.isArray(data)
       ? data.map(e => ({
-          id: e.id,
+          id: Number(e.id),
           name: e.name,
-          is_manager: e.is_manager !== undefined ? e.is_manager : !!e.isManager
+          email: e.email,
+          is_manager: e.is_manager !== undefined ? !!e.is_manager : !!e.isManager,
+          role: (e.is_manager !== undefined ? !!e.is_manager : !!e.isManager) ? "manager" : "cashier",
         }))
       : [];
   } catch (e) {
@@ -410,7 +418,11 @@ export async function createStaff(data) {
     const res = await fetch(buildUrl('/api/manager/createStaff'), {
       method: 'POST',
       headers: authHeaders({ 'Content-Type': 'application/json' }),
-      body: JSON.stringify(data)
+      body: JSON.stringify({
+        name: data?.name,
+        email: data?.email,
+        is_manager: !!(data?.is_manager ?? data?.isManager ?? data?.role === "manager")
+      })
     });
     if (!res.ok) return null;
     return await parseJsonSafe(res);
@@ -425,7 +437,12 @@ export async function updateStaff(data) {
     const res = await fetch(buildUrl('/api/manager/updateStaff'), {
       method: 'POST',
       headers: authHeaders({ 'Content-Type': 'application/json' }),
-      body: JSON.stringify(data)
+      body: JSON.stringify({
+        id: data?.id,
+        name: data?.name,
+        email: data?.email,
+        is_manager: !!(data?.is_manager ?? data?.isManager ?? data?.role === "manager")
+      })
     });
     if (!res.ok) return null;
     return await parseJsonSafe(res);

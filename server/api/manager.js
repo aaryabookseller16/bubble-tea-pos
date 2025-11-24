@@ -749,7 +749,7 @@ async function getStaff(req, res) {
   }
   try {
     const { rows } = await pool.query(
-      'SELECT id, name, "isManager" AS is_manager FROM employee ORDER BY id ASC'
+      'SELECT id, name, email, "isManager" AS is_manager FROM employee ORDER BY id ASC'
     );
     res.writeHead(200, {'Content-Type':'application/json'});
     res.end(JSON.stringify(rows));
@@ -764,15 +764,19 @@ async function createStaff(req, res) {
   if (req.method !== 'POST') { /* 405 same as above */ }
   let body=''; req.on('data',c=>body+=c); req.on('end', async () => {
     try {
-      const { name, is_manager = false } = JSON.parse(body || '{}');
+      const { name, email, is_manager = false } = JSON.parse(body || '{}');
       if (!name || !name.trim()) {
         res.writeHead(400, {'Content-Type':'application/json'});
         return res.end(JSON.stringify({ error:'Name required' }));
       }
+      if (!email || !email.trim()) {
+        res.writeHead(400, {'Content-Type':'application/json'});
+        return res.end(JSON.stringify({ error:'Email required' }));
+      }
       const newId = (await pool.query('SELECT COALESCE(MAX(id),0)+1 AS next FROM employee')).rows[0].next;
       await pool.query(
-        'INSERT INTO employee (id, name, "isManager") VALUES ($1,$2,$3)',
-        [newId, name.trim(), !!is_manager]
+        'INSERT INTO employee (id, name, email, "isManager") VALUES ($1,$2,$3,$4)',
+        [newId, name.trim(), email.trim().toLowerCase(), !!is_manager]
       );
       return getStaff(req, res);
     } catch(e){
@@ -787,14 +791,22 @@ async function updateStaff(req, res) {
   if (req.method !== 'POST') { /* 405 */ }
   let body=''; req.on('data',c=>body+=c); req.on('end', async () => {
     try {
-      const { id, name, is_manager } = JSON.parse(body || '{}');
+      const { id, name, email, is_manager } = JSON.parse(body || '{}');
       if (id == null || !name || !name.trim()) {
         res.writeHead(400, {'Content-Type':'application/json'});
         return res.end(JSON.stringify({ error:'id and name required' }));
       }
+      if (email != null && !String(email).trim()) {
+        res.writeHead(400, {'Content-Type':'application/json'});
+        return res.end(JSON.stringify({ error:'Email cannot be empty' }));
+      }
+      // If email is undefined, keep existing email
+      const current = await pool.query('SELECT email FROM employee WHERE id=$1', [id]);
+      const nextEmail = (email == null ? current.rows[0]?.email : String(email).trim().toLowerCase());
+
       await pool.query(
-        'UPDATE employee SET name=$1, "isManager"=$2 WHERE id=$3',
-        [name.trim(), !!is_manager, id]
+        'UPDATE employee SET name=$1, email=$2, "isManager"=$3 WHERE id=$4',
+        [name.trim(), nextEmail, !!is_manager, id]
       );
       return getStaff(req, res);
     } catch(e){
@@ -814,6 +826,16 @@ async function deleteStaff(req, res) {
         res.writeHead(400, {'Content-Type':'application/json'});
         return res.end(JSON.stringify({ error:'id required' }));
       }
+      // Prevent deleting the last remaining manager
+      const mgrCountRes = await pool.query('SELECT COUNT(*)::int AS c FROM employee WHERE "isManager" = true');
+      const targetRes = await pool.query('SELECT "isManager" AS is_manager FROM employee WHERE id=$1', [id]);
+      const targetIsManager = targetRes.rows[0]?.is_manager === true;
+      const mgrCount = mgrCountRes.rows[0]?.c ?? 0;
+      if (targetIsManager && mgrCount <= 1) {
+        res.writeHead(400, {'Content-Type':'application/json'});
+        return res.end(JSON.stringify({ error:'Cannot delete the last manager' }));
+      }
+
       await pool.query('DELETE FROM employee WHERE id=$1', [id]);
       return getStaff(req, res);
     } catch(e){

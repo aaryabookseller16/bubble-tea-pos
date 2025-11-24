@@ -35,6 +35,7 @@ export function routeRequest(req, res) {
   }
   if (pathname.startsWith('/api/menu')) return handleMenu(req, res);
   if (pathname.startsWith('/api/order')) return handleOrder(req, res);
+  // Manager endpoints (analytics, inventory, menu editing, staff CRUD, etc.)
   if (pathname.startsWith('/api/manager')) return handleManager(req, res);
 
   res.writeHead(404, { 'Content-Type': 'application/json' });
