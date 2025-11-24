@@ -27,7 +27,7 @@ Tasks Completed:
     - Inventory queried (Jack)
     - Can view order history in timeframe (Jack)
     - Checkout screen (Aldo)
-    - Ability to edit order in-plcae (Henry)
+    - Ability to edit order in-place (Henry)
 
 Before The Next Meeting:
     - Continue work on assigned Sprint 2 tasks

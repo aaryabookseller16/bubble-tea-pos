@@ -1,0 +1,38 @@
+SCRUM Meeting 5 for 21 Savage
+Prepared by: Henry Hoover
+Meeting Date: 11/19/25
+
+Meeting Attendees
+-----------------------
+Henry Hoover
+Aarya Bookseller
+Jack Lao
+Aldo Avila
+Suhas Guddeti
+
+Meeting Agenda Items
+    - Continued Sprint 2 Progress
+    - Beyond feature definition and API implementation
+
+Status Update Since Last Meeting
+------------------------------------
+Accomplishments:
+    - Inventory is now editable 
+    - Visual and functional improvement to the menu screens
+
+Tasks Completed:
+    - Managers can restock and add from the inventory (Jack)
+    - Very basic menu board (Henry)
+    - Customer Menu uses photos appropriately (Henry)
+
+Before The Next Meeting:
+    - Finish remaining Sprint 2 tasks
+    - Begin partial implementation of translate API
+
+Task Assignments:
+    - Manager analytics (Aarya, Aldo, Suhas)
+    - Translation API (Jack)
+    - Additional styling and polish (Henry, Suhas)
+
+Minutes
+The team discussed ongoing Sprint 2 progress, noting accomplishments such as editable inventory and improved menu screen visuals. Completed tasks included inventory restocking functionality, an initial menu board, and updated customer menu photos. The group discussed next steps, which involve finishing remaining Sprint 2 items and beginning partial implementation of the translation API. Task assignments were confirmed for manager analytics, translation integration, and additional styling and polish. Beyond features were tentatively confirmed to be a customer feedback form and rewards program.

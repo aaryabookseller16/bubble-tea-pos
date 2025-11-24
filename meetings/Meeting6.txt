@@ -1,0 +1,41 @@
+SCRUM Meeting 6 for 21 Savage
+Prepared by: Henry Hoover
+Meeting Date: 11/24/25
+
+Meeting Attendees
+-----------------------
+Henry Hoover
+Aarya Bookseller
+Jack Lao
+Aldo Avila
+Suhas Guddeti
+
+Meeting Agenda Items
+    - Sprint 2 Progress
+    - Sprint 3 planning: beyond features and accessibility
+    - Sprint 2 deliverables: presentation slides and demo video
+
+Status Update Since Last Meeting
+------------------------------------
+Accomplishments:
+    - Manager analytics and features complete
+    - Translation API available
+
+Tasks Completed:
+    - Integrate Google Translate API (Jack)
+    - Managers can edit the menu and employees (Aldo)
+    - Managers can view relevant reports and charts (Aarya)
+
+Before The Next Meeting:
+    - Begin work on beyond features: feedback form and customer rewards
+    - Integrate weather API call
+    - Work on menu board
+
+Task Assignments:
+    - Create menu board (Aldo)
+    - Integrate weather API call (Jack)
+    - Feedback Form (Henry)
+    - Customer Rewards (Aarya, Suhas)
+
+Minutes
+The team reviewed Sprint 2 progress, confirming that manager analytics, menu-editing features, and the translation API integration are complete. Tasks finished since the last meeting include Google Translate integration, manager menu/employee editing, and report/chart viewing. The group then discussed Sprint 3 planning, focusing first on “beyond features” such as the feedback form, customer rewards, a weather API integration, and the menu board. Upcoming work was assigned accordingly, ensuring each feature has clear ownership before the next meeting.
