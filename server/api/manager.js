@@ -3,6 +3,72 @@ import { pool } from '../db/pool.js';
 // Simple low‑stock threshold (no DB thresholds exist yet)
 const LOW_STOCK_THRESHOLD = 10;
 
+// ===== Menu audit log helpers =====
+// We keep a simple audit trail in Postgres so managers can review edits.
+// Table is created lazily if it doesn't exist.
+async function ensureMenuAuditTable() {
+  // Match the existing DB table name/columns: menu_audit
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS menu_audit (
+      id SERIAL PRIMARY KEY,
+      action VARCHAR(20) NOT NULL,              -- 'create' | 'update' | 'delete'
+      menu_item_id INTEGER,
+      changed_by INTEGER,
+      before_data JSONB,
+      after_data JSONB,
+      changed_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+  `);
+}
+
+async function logMenuChange({ action, menuItemId, beforeData, afterData, user }) {
+  try {
+    await ensureMenuAuditTable();
+    await pool.query(
+      `INSERT INTO menu_audit (action, menu_item_id, changed_by, before_data, after_data)
+       VALUES ($1,$2,$3,$4,$5)`,
+      [
+        action,
+        menuItemId ?? null,
+        user?.id ?? null,
+        beforeData ?? null,
+        afterData ?? null,
+      ]
+    );
+  } catch (e) {
+    // Audit failure should not block core flows.
+    console.error('logMenuChange failed:', e && e.stack ? e.stack : e);
+  }
+}
+
+// Fetch a single menu item with ingredients in the same shape as getMenuItems.
+async function fetchMenuItemById(id) {
+  const sql = `
+    SELECT mi.id,
+           mi.name,
+           mi.price,
+           COALESCE(
+             json_agg(
+               json_build_object(
+                 'inventoryId', r."inventoryId",
+                 'quantity', r.quantity::float,
+                 'unit', r.unit,
+                 'inventoryName', inv.name
+               )
+               ORDER BY inv.name
+             ) FILTER (WHERE r."inventoryId" IS NOT NULL),
+             '[]'::json
+           ) AS ingredients
+    FROM menuitem mi
+    LEFT JOIN recipe r ON r."menuItemId" = mi.id
+    LEFT JOIN inventory inv ON inv.id = r."inventoryId"
+    WHERE mi.id = $1
+    GROUP BY mi.id;
+  `;
+  const { rows } = await pool.query(sql, [id]);
+  return rows[0] || null;
+}
+
 // Helper to extract pathname from the request URL
 function getPathname(req) {
     try {
@@ -62,6 +128,15 @@ export function handleManager(req, res) {
     // REST-style inventory alias (so /api/manager/inventory works)
     if (pathname === '/api/manager/inventory' && req.method === 'GET') {
         return getInventoryLow(req, res);
+    }
+
+    // REST-style audit alias (so /api/manager/menuAudit works)
+    if (pathname === '/api/manager/menuAudit' && req.method === 'GET') {
+        return getMenuAudit(req, res);
+    }
+
+    if (pathname.endsWith('/getMenuAudit') && req.method === 'GET') {
+        return getMenuAudit(req, res);
     }
 
     if (pathname.endsWith('/getSales')) return getSales(req, res);
@@ -173,6 +248,39 @@ export async function getInventoryLow(req, res) {
         res.writeHead(405, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ error: 'Method Not Allowed' }));
     }
+}
+
+// GET /api/manager/getMenuAudit?limit=100  (reads from menu_audit)
+// Returns most recent menu edits with before/after snapshots.
+export async function getMenuAudit(req, res) {
+  if (req.method !== 'GET') {
+    res.writeHead(405, { 'Content-Type': 'application/json' });
+    return res.end(JSON.stringify({ error: 'Method Not Allowed' }));
+  }
+
+  try {
+    await ensureMenuAuditTable();
+    const { limit } = parseQueryParams(req);
+    const l = Math.min(500, Math.max(1, parseInt(limit, 10) || 100));
+    const { rows } = await pool.query(
+      `SELECT id, action, menu_item_id AS "menuItemId",
+              changed_by AS "changedById",
+              before_data AS "before",
+              after_data AS "after",
+              changed_at AS "changedAt"
+       FROM menu_audit
+       ORDER BY changed_at DESC
+       LIMIT $1;`,
+      [l]
+    );
+
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify(rows));
+  } catch (err) {
+    console.error('Error in getMenuAudit:', err && err.stack ? err.stack : err);
+    res.writeHead(500, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ error: 'Database query failed' }));
+  }
 }
 
 /**
@@ -664,6 +772,17 @@ async function createMenuItem(req, res) {
       }
 
       await pool.query('COMMIT');
+
+      // Audit: create
+      const afterData = await fetchMenuItemById(menuId);
+      await logMenuChange({
+        action: 'create',
+        menuItemId: menuId,
+        beforeData: null,
+        afterData,
+        user: req.user,
+      });
+
       req.url = req.url.replace('/createMenuItem', '/getMenuItems');
       return getMenuItems(req, res);
     } catch (err) {
@@ -686,6 +805,8 @@ async function updateMenuItem(req, res) {
       const { id, name, price, ingredients = [] } = JSON.parse(body || '{}');
       if (!id || !name || price == null) { /* unchanged error */ }
 
+      const beforeData = await fetchMenuItemById(id);
+
       await pool.query('BEGIN');
       await pool.query('UPDATE menuitem SET name=$1, price=$2 WHERE id=$3', [name, price, id]);
       await pool.query('DELETE FROM recipe WHERE "menuItemId" = $1', [id]);
@@ -702,6 +823,17 @@ async function updateMenuItem(req, res) {
       }
 
       await pool.query('COMMIT');
+
+      // Audit: update
+      const afterData = await fetchMenuItemById(id);
+      await logMenuChange({
+        action: 'update',
+        menuItemId: id,
+        beforeData,
+        afterData,
+        user: req.user,
+      });
+
       req.url = req.url.replace('/updateMenuItem', '/getMenuItems');
       return getMenuItems(req, res);
     } catch (err) {
@@ -727,10 +859,21 @@ async function deleteMenuItem(req, res) {
         res.writeHead(400, { 'Content-Type': 'application/json' });
         return res.end(JSON.stringify({ error: 'id required' }));
       }
+      const beforeData = await fetchMenuItemById(id);
       await pool.query('BEGIN');
       await pool.query('DELETE FROM recipe WHERE "menuItemId" = $1', [id]);
       await pool.query('DELETE FROM menuitem WHERE id = $1', [id]);
       await pool.query('COMMIT');
+
+      // Audit: delete
+      await logMenuChange({
+        action: 'delete',
+        menuItemId: id,
+        beforeData,
+        afterData: null,
+        user: req.user,
+      });
+
       req.url = req.url.replace('/deleteMenuItem', '/getMenuItems');
       return getMenuItems(req, res);
     } catch (err) {

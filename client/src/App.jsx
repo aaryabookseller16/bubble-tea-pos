@@ -19,6 +19,7 @@ import ManagerUsage from './pages/Manager_Usage';
 import ManagerManageMenu from './pages/Manager_ManageMenu';
 import ManagerManageStaff from './pages/Manager_ManageStaff';
 import ManagerRoute from './components/ManagerRoute.jsx';
+import ManagerMenuAudit from './pages/Manager_MenuAudit';
 
 import './App.css';
 import MenuBoard from './pages/MenuBoard';
@@ -29,13 +30,6 @@ const ManagerLowInventory = () => (
   <div style={{ padding: "2rem" }}>
     <h1>Low Inventory</h1>
     <p>This page will show items below the low‑stock threshold.</p>
-  </div>
-);
-
-const ManagerAuditLog = () => (
-  <div style={{ padding: "2rem" }}>
-    <h1>Menu Audit Log</h1>
-    <p>This page will show historical menu edits (before/after changes).</p>
   </div>
 );
 
@@ -144,10 +138,10 @@ export default function App() {
           }
         />
         <Route
-          path="/manager/auditLog"
+          path="/manager/audit"
           element={
             <ManagerRoute>
-              <ManagerAuditLog />
+              <ManagerMenuAudit />
             </ManagerRoute>
           }
         />

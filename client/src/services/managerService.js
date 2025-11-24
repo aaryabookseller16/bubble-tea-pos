@@ -393,6 +393,45 @@ export async function deleteMenuItem(id) {
   }
 }
 
+// Fetch menu audit trail (GET)
+export async function getMenuAudit(limit = 100) {
+  try {
+    const qs = limit !== undefined && limit !== null
+      ? `?limit=${encodeURIComponent(limit)}`
+      : "";
+
+    let res = await fetch(buildUrl(`/api/manager/getMenuAudit${qs}`), {
+      method: "GET",
+      headers: authHeaders(),
+    });
+
+    // Fallback alias if route name differs
+    if (res.status === 404) {
+      res = await fetch(buildUrl(`/api/manager/menuAudit${qs}`), {
+        method: "GET",
+        headers: authHeaders(),
+      });
+    }
+
+    if (!res.ok) {
+      const text = await res.text().catch(() => "<unable to read response body>");
+      console.error("getMenuAudit failed:", res.status, text);
+      throw new Error("Failed to fetch menu audit trail");
+    }
+
+    const data = await parseJsonSafe(res);
+    return Array.isArray(data) ? data : [];
+  } catch (err) {
+    console.error(err);
+    return [];
+  }
+}
+
+// Backwards compatible alias
+export async function fetchMenuAudit(limit = 100) {
+  return await getMenuAudit(limit);
+}
+
 export async function fetchStaff() {
   try {
     const res = await fetch(buildUrl('/api/manager/getStaff'), { method: "GET", headers: authHeaders() });

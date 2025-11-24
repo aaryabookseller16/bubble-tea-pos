@@ -32,9 +32,9 @@ export default function ManagerMenu() {
           <p>Add, edit, or remove menu items and their ingredients.</p>
         </Link>
 
-        <Link to="/manager/auditLog" className="manager-menu-card">
-          <h2>Menu Audit Log</h2>
-          <p>Review historical menu edits and accountability records.</p>
+        <Link to="/manager/audit" className="manager-menu-card">
+          <h2>Menu Audit Report</h2>
+          <p>View historical menu edits with before/after details.</p>
         </Link>
 
         <Link to="/manageStaff" className="manager-menu-card">
