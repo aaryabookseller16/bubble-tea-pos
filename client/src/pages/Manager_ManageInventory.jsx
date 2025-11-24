@@ -64,8 +64,16 @@ export default function ManagerManageInventory() {
         }
       }
 
+      // Prepare payload - remove id if empty, coerce numeric strings
+      const payload = { ...newItemValues };
+      if (payload.id === undefined || String(payload.id).trim() === "") {
+        delete payload.id;
+      } else if (/^\d+$/.test(String(payload.id).trim())) {
+        payload.id = Number(payload.id);
+      }
+
       // Call backend to insert new item (modificationIndex 3)
-      const result = await editInventoryItem(3, newItemValues);
+      const result = await editInventoryItem(3, payload);
       if (result) {
         const data = await getInventory();
         setInventory(Array.isArray(data) ? data : []);
@@ -358,35 +366,35 @@ export default function ManagerManageInventory() {
                   }}
                 >
                   {inventory.length > 0 &&
-                    Object.keys(inventory[0])
-                      .filter((k) => k !== "id")
-                      .map((k) => (
-                        <td
-                          key={`add-${k}`}
+                    Object.keys(inventory[0]).map((k) => (
+                      <td
+                        key={`add-${k}`}
+                        style={{
+                          padding: "1rem",
+                        }}
+                      >
+                        <input
+                          type={k === "id" ? "text" : "text"}
+                          placeholder={
+                            k === "id" ? `Enter ${k}` : `Enter ${k}`
+                          }
+                          value={newItemValues[k] || ""}
+                          onChange={(e) =>
+                            setNewItemValues({
+                              ...newItemValues,
+                              [k]: e.target.value,
+                            })
+                          }
                           style={{
-                            padding: "1rem",
+                            width: k === "id" ? "60%" : "100%",
+                            padding: "0.5rem",
+                            borderRadius: "4px",
+                            border: "1px solid #ccc",
+                            boxSizing: "border-box",
                           }}
-                        >
-                          <input
-                            type="text"
-                            placeholder={`Enter ${k}`}
-                            value={newItemValues[k] || ""}
-                            onChange={(e) =>
-                              setNewItemValues({
-                                ...newItemValues,
-                                [k]: e.target.value,
-                              })
-                            }
-                            style={{
-                              width: "100%",
-                              padding: "0.5rem",
-                              borderRadius: "4px",
-                              border: "1px solid #ccc",
-                              boxSizing: "border-box",
-                            }}
-                          />
-                        </td>
-                      ))}
+                        />
+                      </td>
+                    ))}
                   <td
                     style={{
                       padding: "1rem",
