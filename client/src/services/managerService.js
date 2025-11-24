@@ -7,6 +7,12 @@ function buildUrl(path) {
     return path;
 }
 
+function authHeaders(extra = {}) {
+    const token = localStorage.getItem("token");
+    const base = token ? { Authorization: `Bearer ${token}` } : {};
+    return { ...base, ...extra };
+}
+
 async function parseJsonSafe(res) {
     const contentType = res.headers.get("content-type") || "";
     if (!contentType.includes("application/json")) {
@@ -20,7 +26,7 @@ export async function getSales(startDate, endDate) {
     try {
         const res = await fetch(buildUrl("/api/manager/getSales"), {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: authHeaders({ "Content-Type": "application/json" }),
             body: JSON.stringify({ startDate, endDate }),
         });
         if (!res.ok) {
@@ -37,7 +43,10 @@ export async function getSales(startDate, endDate) {
 
 export async function getInventory() {
     try {
-        const res = await fetch(buildUrl("/api/manager/getInventory"));
+        const res = await fetch(buildUrl("/api/manager/getInventory"), {
+            method: "GET",
+            headers: authHeaders()
+        });
         if (!res.ok) {
             const text = await res.text().catch(() => "<unable to read response body>");
             console.error("getInventory failed:", res.status, text);
@@ -64,7 +73,7 @@ export async function editInventoryItem(modificationIndex, itemIdOrData, newQuan
 
         const res = await fetch(buildUrl("/api/manager/editInventoryItem"), {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: authHeaders({ "Content-Type": "application/json" }),
             body: JSON.stringify(payload),
         });
 
@@ -102,10 +111,9 @@ export async function getSalesSummary(startDate, endDate, page = 1, limit = 25) 
   }
 
   try {
-    const res = await fetch(`${API_URL}/api/manager/getSalesSummary`, {
+    const res = await fetch(buildUrl("/api/manager/getSalesSummary"), {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      credentials: 'same-origin',
+      headers: authHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({ startDate: from, endDate: to, page, limit }),
     });
 
@@ -143,9 +151,9 @@ export async function getProductUsage(from, to) {
   const params = new URLSearchParams({ from: fromStr, to: toStr });
 
   try {
-    const res = await fetch(`${API_URL}/api/manager/getProductUsage?${params.toString()}`, {
+    const res = await fetch(buildUrl(`/api/manager/getProductUsage?${params.toString()}`), {
       method: 'GET',
-      credentials: 'same-origin',
+      headers: authHeaders(),
     });
 
     if (!res.ok) {
@@ -165,9 +173,9 @@ export async function getProductUsage(from, to) {
 // Fetch current-month analytics summary (GET)
 export async function getMonthlySummary() {
   try {
-    const res = await fetch(`${API_URL}/api/manager/getMonthlySummary`, {
+    const res = await fetch(buildUrl("/api/manager/getMonthlySummary"), {
       method: 'GET',
-      credentials: 'same-origin',
+      headers: authHeaders(),
     });
 
     if (!res.ok) {
@@ -187,9 +195,9 @@ export async function getMonthlySummary() {
 // Fetch X-Report (beginning of current day to now)
 export async function getXReport() {
   try {
-    const res = await fetch(`${API_URL}/api/manager/getXReport`, {
+    const res = await fetch(buildUrl("/api/manager/getXReport"), {
       method: 'GET',
-      credentials: 'same-origin',
+      headers: authHeaders(),
     });
 
     if (!res.ok) {
@@ -209,10 +217,9 @@ export async function getXReport() {
 // Run Z-Report (current day closing report)
 export async function runZReport() {
   try {
-    const res = await fetch(`${API_URL}/api/manager/runZReport`, {
+    const res = await fetch(buildUrl("/api/manager/runZReport"), {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      credentials: 'same-origin',
+      headers: authHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({}), // no payload needed for now
     });
 
@@ -244,7 +251,7 @@ export async function fetchMenuItems() {
 export async function fetchManagerMenuItems() {
   try {
     const url = buildUrl('/api/manager/getMenuItems');
-    const res = await fetch(url);
+    const res = await fetch(url, { method: "GET", headers: authHeaders() });
     if (!res.ok) {
       const text = await res.text().catch(()=>'');
       console.error('fetchManagerMenuItems HTTP error', res.status, text);
@@ -272,7 +279,7 @@ export async function createMenuItem(data) {
   try {
     const res = await fetch(buildUrl('/api/manager/createMenuItem'), {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: authHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify(data)
     });
     if (!res.ok) {
@@ -290,7 +297,7 @@ export async function updateMenuItem(data) {
   try {
     const res = await fetch(buildUrl('/api/manager/updateMenuItem'), {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: authHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify(data)
     });
     if (!res.ok) {
@@ -308,7 +315,7 @@ export async function deleteMenuItem(id) {
   try {
     const res = await fetch(buildUrl('/api/manager/deleteMenuItem'), {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: authHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({ id })
     });
     if (!res.ok) {
@@ -324,7 +331,7 @@ export async function deleteMenuItem(id) {
 
 export async function fetchStaff() {
   try {
-    const res = await fetch(buildUrl('/api/manager/getStaff'));
+    const res = await fetch(buildUrl('/api/manager/getStaff'), { method: "GET", headers: authHeaders() });
     if (!res.ok) return [];
     const data = await parseJsonSafe(res);
     return Array.isArray(data)
@@ -344,7 +351,7 @@ export async function createStaff(data) {
   try {
     const res = await fetch(buildUrl('/api/manager/createStaff'), {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: authHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify(data)
     });
     if (!res.ok) return null;
@@ -359,7 +366,7 @@ export async function updateStaff(data) {
   try {
     const res = await fetch(buildUrl('/api/manager/updateStaff'), {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: authHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify(data)
     });
     if (!res.ok) return null;
@@ -374,7 +381,7 @@ export async function deleteStaff(id) {
   try {
     const res = await fetch(buildUrl('/api/manager/deleteStaff'), {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: authHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({ id })
     });
     if (!res.ok) return null;

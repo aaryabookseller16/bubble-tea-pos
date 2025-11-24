@@ -10,8 +10,35 @@ function getPathname(req) {
     }
 }
 
+// Manager-only gate for all endpoints in this file.
+// Assumes server.js attaches req.user from a JWT.
+function requireManagerAccess(req, res) {
+    // Allow CORS preflight to pass through
+    if (req.method === 'OPTIONS') return true;
+
+    if (!req.user) {
+        res.writeHead(401, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: 'Authentication required' }));
+        return false;
+    }
+
+    const role = req.user.role;
+    const isManager = role === 'manager' || role === 'Manager' || req.user.isManager === true || req.user.is_manager === true;
+
+    if (!isManager) {
+        res.writeHead(403, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: 'Manager access required' }));
+        return false;
+    }
+
+    return true;
+}
+
 export function handleManager(req, res) {
     const pathname = getPathname(req);
+
+    // Block all manager endpoints unless user is a manager
+    if (!requireManagerAccess(req, res)) return;
 
     if (pathname.endsWith('/getSales')) return getSales(req, res);
     if (pathname.endsWith('/getInventory')) return getInventory(req, res);
