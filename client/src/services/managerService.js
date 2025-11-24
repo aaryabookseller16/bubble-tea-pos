@@ -326,7 +326,14 @@ export async function fetchStaff() {
   try {
     const res = await fetch(buildUrl('/api/manager/getStaff'));
     if (!res.ok) return [];
-    return await parseJsonSafe(res);
+    const data = await parseJsonSafe(res);
+    return Array.isArray(data)
+      ? data.map(e => ({
+          id: e.id,
+          name: e.name,
+          is_manager: e.is_manager !== undefined ? e.is_manager : !!e.isManager
+        }))
+      : [];
   } catch (e) {
     console.error(e);
     return [];

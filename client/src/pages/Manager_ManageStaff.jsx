@@ -17,20 +17,14 @@ export default function ManagerManageStaff() {
 
   useEffect(() => {
   let mounted = true;
-  async function load() {
+  (async () => {
     setLoading(true);
     const data = await fetchStaff();
     if (mounted) {
-      const normalized = Array.isArray(data) ? data.map(e => ({
-        id: e.id,
-        name: e.name,
-        is_manager: e.is_manager !== undefined ? e.is_manager : !!e.isManager
-      })) : [];
-      setStaff(normalized);
+      setStaff(data);
       setLoading(false);
     }
-  }
-  load();
+  })();
   return () => { mounted = false; };
 }, []);
 

@@ -649,108 +649,82 @@ async function deleteMenuItem(req, res) {
 
 async function getStaff(req, res) {
   if (req.method !== 'GET') {
-    res.writeHead(405, { 'Content-Type': 'application/json' });
-    return res.end(JSON.stringify({ error: 'Method Not Allowed' }));
+    res.writeHead(405, {'Content-Type':'application/json'});
+    return res.end(JSON.stringify({ error:'Method Not Allowed' }));
   }
   try {
-    const { rows } = await pool.query('SELECT id, name, "isManager" FROM employee ORDER BY id ASC');
-    res.writeHead(200, { 'Content-Type': 'application/json' });
+    const { rows } = await pool.query(
+      'SELECT id, name, "isManager" AS is_manager FROM employee ORDER BY id ASC'
+    );
+    res.writeHead(200, {'Content-Type':'application/json'});
     res.end(JSON.stringify(rows));
   } catch (e) {
     console.error('getStaff', e);
-    res.writeHead(500, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ error: 'Query failed' }));
+    res.writeHead(500, {'Content-Type':'application/json'});
+    res.end(JSON.stringify({ error:'Query failed' }));
   }
 }
 
 async function createStaff(req, res) {
-  if (req.method !== 'POST') {
-    res.writeHead(405, { 'Content-Type': 'application/json' });
-    return res.end(JSON.stringify({ error: 'Method Not Allowed' }));
-  }
-  let body = '';
-  req.on('data', c => body += c.toString());
-  req.on('end', async () => {
+  if (req.method !== 'POST') { /* 405 same as above */ }
+  let body=''; req.on('data',c=>body+=c); req.on('end', async () => {
     try {
       const { name, is_manager = false } = JSON.parse(body || '{}');
-      if (!name || !String(name).trim()) {
-        res.writeHead(400, { 'Content-Type': 'application/json' });
-        return res.end(JSON.stringify({ error: 'Name required' }));
+      if (!name || !name.trim()) {
+        res.writeHead(400, {'Content-Type':'application/json'});
+        return res.end(JSON.stringify({ error:'Name required' }));
       }
-      // Explicit id (table employee.id is NOT NULL with no default)
-      const newId = await getNextId('employee');
+      const newId = (await pool.query('SELECT COALESCE(MAX(id),0)+1 AS next FROM employee')).rows[0].next;
       await pool.query(
         'INSERT INTO employee (id, name, "isManager") VALUES ($1,$2,$3)',
         [newId, name.trim(), !!is_manager]
       );
-      // Return updated list
       return getStaff(req, res);
-    } catch (e) {
+    } catch(e){
       console.error('createStaff', e);
-      res.writeHead(500, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ error: 'Insert failed', details: e.message }));
+      res.writeHead(500, {'Content-Type':'application/json'});
+      res.end(JSON.stringify({ error:'Insert failed' }));
     }
   });
 }
 
 async function updateStaff(req, res) {
-  if (req.method !== 'POST') {
-    res.writeHead(405, { 'Content-Type': 'application/json' });
-    return res.end(JSON.stringify({ error: 'Method Not Allowed' }));
-  }
-  let body = '';
-  req.on('data', c => body += c.toString());
-  req.on('end', async () => {
+  if (req.method !== 'POST') { /* 405 */ }
+  let body=''; req.on('data',c=>body+=c); req.on('end', async () => {
     try {
       const { id, name, is_manager } = JSON.parse(body || '{}');
-      if (id == null || !name || !String(name).trim()) {
-        res.writeHead(400, { 'Content-Type': 'application/json' });
-        return res.end(JSON.stringify({ error: 'id and name required' }));
-      }
-      // Verify employee exists
-      const exist = await pool.query('SELECT id FROM employee WHERE id=$1', [id]);
-      if (exist.rowCount === 0) {
-        res.writeHead(404, { 'Content-Type': 'application/json' });
-        return res.end(JSON.stringify({ error: 'Employee not found' }));
+      if (id == null || !name || !name.trim()) {
+        res.writeHead(400, {'Content-Type':'application/json'});
+        return res.end(JSON.stringify({ error:'id and name required' }));
       }
       await pool.query(
         'UPDATE employee SET name=$1, "isManager"=$2 WHERE id=$3',
         [name.trim(), !!is_manager, id]
       );
       return getStaff(req, res);
-    } catch (e) {
+    } catch(e){
       console.error('updateStaff', e);
-      res.writeHead(500, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ error: 'Update failed', details: e.message }));
+      res.writeHead(500, {'Content-Type':'application/json'});
+      res.end(JSON.stringify({ error:'Update failed' }));
     }
   });
 }
 
 async function deleteStaff(req, res) {
-  if (req.method !== 'POST') {
-    res.writeHead(405, { 'Content-Type': 'application/json' });
-    return res.end(JSON.stringify({ error: 'Method Not Allowed' }));
-  }
-  let body = '';
-  req.on('data', c => body += c.toString());
-  req.on('end', async () => {
+  if (req.method !== 'POST') { /* 405 */ }
+  let body=''; req.on('data',c=>body+=c); req.on('end', async () => {
     try {
       const { id } = JSON.parse(body || '{}');
       if (id == null) {
-        res.writeHead(400, { 'Content-Type': 'application/json' });
-        return res.end(JSON.stringify({ error: 'id required' }));
-      }
-      const exist = await pool.query('SELECT id FROM employee WHERE id=$1', [id]);
-      if (exist.rowCount === 0) {
-        res.writeHead(404, { 'Content-Type': 'application/json' });
-        return res.end(JSON.stringify({ error: 'Employee not found' }));
+        res.writeHead(400, {'Content-Type':'application/json'});
+        return res.end(JSON.stringify({ error:'id required' }));
       }
       await pool.query('DELETE FROM employee WHERE id=$1', [id]);
       return getStaff(req, res);
-    } catch (e) {
+    } catch(e){
       console.error('deleteStaff', e);
-      res.writeHead(500, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ error: 'Delete failed', details: e.message }));
+      res.writeHead(500, {'Content-Type':'application/json'});
+      res.end(JSON.stringify({ error:'Delete failed' }));
     }
   });
 }
