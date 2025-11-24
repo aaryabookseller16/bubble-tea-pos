@@ -21,6 +21,14 @@ export function handleManager(req, res) {
     if (pathname.endsWith('/getXReport')) return getXReport(req, res);
     if (pathname.endsWith('/runZReport')) return runZReport(req, res);
     if (pathname.endsWith('/editInventoryItem')) return editInventoryItem(req, res);
+    if (pathname.endsWith('/getMenuItems')) return getMenuItems(req, res);
+    if (pathname.endsWith('/createMenuItem')) return createMenuItem(req, res);
+    if (pathname.endsWith('/updateMenuItem')) return updateMenuItem(req, res);
+    if (pathname.endsWith('/deleteMenuItem')) return deleteMenuItem(req, res);
+    if (pathname.endsWith('/getStaff')) return getStaff(req, res);
+    if (pathname.endsWith('/createStaff')) return createStaff(req, res);
+    if (pathname.endsWith('/updateStaff')) return updateStaff(req, res);
+    if (pathname.endsWith('/deleteStaff')) return deleteStaff(req, res);
 
     res.writeHead(404, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ error: 'URL not Found' }));
@@ -498,4 +506,225 @@ export async function editInventoryItem(req, res) {
         res.writeHead(405, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ error: 'Method Not Allowed' }));
     }
+}
+
+async function getMenuItems(req, res) {
+  if (req.method !== 'GET') {
+    res.writeHead(405, { 'Content-Type': 'application/json' });
+    return res.end(JSON.stringify({ error: 'Method Not Allowed' }));
+  }
+  try {
+    const sql = `
+      SELECT mi.id,
+             mi.name,
+             mi.price,
+             COALESCE(
+               json_agg(
+                 json_build_object(
+                   'inventoryId', r."inventoryId",
+                   'quantity', r.quantity::float,
+                   'unit', r.unit,
+                   'inventoryName', inv.name
+                 )
+                 ORDER BY inv.name
+               ) FILTER (WHERE r."inventoryId" IS NOT NULL),
+               '[]'::json
+             ) AS ingredients
+      FROM menuitem mi
+      LEFT JOIN recipe r ON r."menuItemId" = mi.id
+      LEFT JOIN inventory inv ON inv.id = r."inventoryId"
+      GROUP BY mi.id
+      ORDER BY mi.name;
+    `;
+    const { rows } = await pool.query(sql);
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify(rows));
+  } catch (err) {
+    console.error('Error getMenuItems:', err);
+    res.writeHead(500, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ error: 'Database query failed', details: err.message }));
+  }
+}
+
+async function getNextId(table) {
+  const { rows } = await pool.query(`SELECT COALESCE(MAX(id),0)+1 AS next FROM ${table}`);
+  return rows[0].next;
+}
+
+async function createMenuItem(req, res) {
+  if (req.method !== 'POST') { /* unchanged */ }
+  let body = ''; req.on('data', c => body += c.toString());
+  req.on('end', async () => {
+    try {
+      const { name, price, ingredients = [] } = JSON.parse(body || '{}');
+      if (!name || price == null) { /* unchanged error */ }
+
+      await pool.query('BEGIN');
+      const menuId = await getNextId('menuitem');
+      await pool.query('INSERT INTO menuitem (id,name,price) VALUES ($1,$2,$3)', [menuId, name, price]);
+
+      let nextRecipeId = await getNextId('recipe');
+      for (const ing of ingredients) {
+        const qty = Number(ing.quantity);
+        if (qty > 0 && ing.inventoryId != null) {
+          await pool.query(
+            'INSERT INTO recipe (id,"menuItemId","inventoryId",quantity,unit) VALUES ($1,$2,$3,$4,$5)',
+            [nextRecipeId++, menuId, ing.inventoryId, qty, ing.unit || null]
+          );
+        }
+      }
+
+      await pool.query('COMMIT');
+      req.url = req.url.replace('/createMenuItem', '/getMenuItems');
+      return getMenuItems(req, res);
+    } catch (err) {
+      console.error('Error createMenuItem:', err);
+      try { await pool.query('ROLLBACK'); } catch {}
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: 'Create failed', details: err.message }));
+    }
+  });
+}
+
+async function updateMenuItem(req, res) {
+  if (req.method !== 'POST') { /* unchanged */ }
+  let body = ''; req.on('data', c => body += c.toString());
+  req.on('end', async () => {
+    try {
+      const { id, name, price, ingredients = [] } = JSON.parse(body || '{}');
+      if (!id || !name || price == null) { /* unchanged error */ }
+
+      await pool.query('BEGIN');
+      await pool.query('UPDATE menuitem SET name=$1, price=$2 WHERE id=$3', [name, price, id]);
+      await pool.query('DELETE FROM recipe WHERE "menuItemId" = $1', [id]);
+
+      let nextRecipeId = await getNextId('recipe');
+      for (const ing of ingredients) {
+        const qty = Number(ing.quantity);
+        if (qty > 0 && ing.inventoryId != null) {
+          await pool.query(
+            'INSERT INTO recipe (id,"menuItemId","inventoryId",quantity,unit) VALUES ($1,$2,$3,$4,$5)',
+            [nextRecipeId++, id, ing.inventoryId, qty, ing.unit || null]
+          );
+        }
+      }
+
+      await pool.query('COMMIT');
+      req.url = req.url.replace('/updateMenuItem', '/getMenuItems');
+      return getMenuItems(req, res);
+    } catch (err) {
+      console.error('Error updateMenuItem:', err);
+      try { await pool.query('ROLLBACK'); } catch {}
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: 'Update failed', details: err.message }));
+    }
+  });
+}
+
+async function deleteMenuItem(req, res) {
+  if (req.method !== 'POST') { /* unchanged */ }
+  let body = '';
+  req.on('data', c => body += c.toString());
+  req.on('end', async () => {
+    try {
+      const { id } = JSON.parse(body || '{}');
+      if (!id) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ error: 'id required' }));
+      }
+      await pool.query('BEGIN');
+      await pool.query('DELETE FROM recipe WHERE "menuItemId" = $1', [id]);
+      await pool.query('DELETE FROM menuitem WHERE id = $1', [id]);
+      await pool.query('COMMIT');
+      req.url = req.url.replace('/deleteMenuItem', '/getMenuItems');
+      return getMenuItems(req, res);
+    } catch (err) {
+      console.error('Error deleteMenuItem:', err);
+      try { await pool.query('ROLLBACK'); } catch {}
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: 'Delete failed', details: err.message }));
+    }
+  });
+}
+
+async function getStaff(req, res) {
+  if (req.method !== 'GET') {
+    res.writeHead(405, {'Content-Type':'application/json'});
+    return res.end(JSON.stringify({ error:'Method Not Allowed' }));
+  }
+  try {
+    const { rows } = await pool.query(
+      'SELECT id, name, "isManager" AS is_manager FROM employee ORDER BY id ASC'
+    );
+    res.writeHead(200, {'Content-Type':'application/json'});
+    res.end(JSON.stringify(rows));
+  } catch (e) {
+    console.error('getStaff', e);
+    res.writeHead(500, {'Content-Type':'application/json'});
+    res.end(JSON.stringify({ error:'Query failed' }));
+  }
+}
+
+async function createStaff(req, res) {
+  if (req.method !== 'POST') { /* 405 same as above */ }
+  let body=''; req.on('data',c=>body+=c); req.on('end', async () => {
+    try {
+      const { name, is_manager = false } = JSON.parse(body || '{}');
+      if (!name || !name.trim()) {
+        res.writeHead(400, {'Content-Type':'application/json'});
+        return res.end(JSON.stringify({ error:'Name required' }));
+      }
+      const newId = (await pool.query('SELECT COALESCE(MAX(id),0)+1 AS next FROM employee')).rows[0].next;
+      await pool.query(
+        'INSERT INTO employee (id, name, "isManager") VALUES ($1,$2,$3)',
+        [newId, name.trim(), !!is_manager]
+      );
+      return getStaff(req, res);
+    } catch(e){
+      console.error('createStaff', e);
+      res.writeHead(500, {'Content-Type':'application/json'});
+      res.end(JSON.stringify({ error:'Insert failed' }));
+    }
+  });
+}
+
+async function updateStaff(req, res) {
+  if (req.method !== 'POST') { /* 405 */ }
+  let body=''; req.on('data',c=>body+=c); req.on('end', async () => {
+    try {
+      const { id, name, is_manager } = JSON.parse(body || '{}');
+      if (id == null || !name || !name.trim()) {
+        res.writeHead(400, {'Content-Type':'application/json'});
+        return res.end(JSON.stringify({ error:'id and name required' }));
+      }
+      await pool.query(
+        'UPDATE employee SET name=$1, "isManager"=$2 WHERE id=$3',
+        [name.trim(), !!is_manager, id]
+      );
+      return getStaff(req, res);
+    } catch(e){
+      console.error('updateStaff', e);
+      res.writeHead(500, {'Content-Type':'application/json'});
+      res.end(JSON.stringify({ error:'Update failed' }));
+    }
+  });
+}
+
+async function deleteStaff(req, res) {
+  if (req.method !== 'POST') { /* 405 */ }
+  let body=''; req.on('data',c=>body+=c); req.on('end', async () => {
+    try {
+      const { id } = JSON.parse(body || '{}');
+      if (id == null) {
+        res.writeHead(400, {'Content-Type':'application/json'});
+        return res.end(JSON.stringify({ error:'id required' }));
+      }
+      await pool.query('DELETE FROM employee WHERE id=$1', [id]);
+      return getStaff(req, res);
+    } catch(e){
+      console.error('deleteStaff', e);
+      res.writeHead(500, {'Content-Type':'application/json'});
+      res.end(JSON.stringify({ error:'Delete failed' }));
+    }
+  });
 }
