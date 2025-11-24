@@ -1,5 +1,8 @@
 import { pool } from '../db/pool.js';
 
+// Simple low‑stock threshold (no DB thresholds exist yet)
+const LOW_STOCK_THRESHOLD = 10;
+
 // Helper to extract pathname from the request URL
 function getPathname(req) {
     try {
@@ -39,6 +42,27 @@ export function handleManager(req, res) {
 
     // Block all manager endpoints unless user is a manager
     if (!requireManagerAccess(req, res)) return;
+
+    // REST-style menu aliases (so /api/manager/menu works)
+    if (pathname === '/api/manager/menu' && req.method === 'GET') {
+        return getMenuItems(req, res);
+    }
+    if (pathname === '/api/manager/menu' && req.method === 'POST') {
+        // Reuse existing create handler
+        return createMenuItem(req, res);
+    }
+    // Optional REST-style id routes; body should still include { id, ... }
+    if (pathname.startsWith('/api/manager/menu/') && req.method === 'PUT') {
+        return updateMenuItem(req, res);
+    }
+    if (pathname.startsWith('/api/manager/menu/') && req.method === 'DELETE') {
+        return deleteMenuItem(req, res);
+    }
+
+    // REST-style inventory alias (so /api/manager/inventory works)
+    if (pathname === '/api/manager/inventory' && req.method === 'GET') {
+        return getInventoryLow(req, res);
+    }
 
     if (pathname.endsWith('/getSales')) return getSales(req, res);
     if (pathname.endsWith('/getInventory')) return getInventory(req, res);
@@ -104,6 +128,36 @@ export async function getInventory(req, res) {
             res.end(JSON.stringify(rows));
         } catch (err) {
             console.error('Error in getInventory:', err && err.stack ? err.stack : err);
+            res.writeHead(500, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ error: 'Database query failed', details: err.message }));
+        }
+    } else {
+        res.writeHead(405, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: 'Method Not Allowed' }));
+    }
+}
+
+// GET /api/manager/inventory
+// Returns inventory sorted by lowest quantity first, with an isLow flag.
+export async function getInventoryLow(req, res) {
+    if (req.method === 'GET') {
+        try {
+            console.log('getInventoryLow request received');
+            const { rows } = await pool.query(
+                'SELECT id, name, quantity, unit FROM inventory ORDER BY quantity ASC, id ASC'
+            );
+
+            const data = rows.map(r => ({
+                ...r,
+                // coerce numeric for comparisons/rendering
+                quantity: Number(r.quantity),
+                isLow: Number(r.quantity) <= LOW_STOCK_THRESHOLD,
+            }));
+
+            res.writeHead(200, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify(data));
+        } catch (err) {
+            console.error('Error in getInventoryLow:', err && err.stack ? err.stack : err);
             res.writeHead(500, { 'Content-Type': 'application/json' });
             res.end(JSON.stringify({ error: 'Database query failed', details: err.message }));
         }
@@ -614,7 +668,10 @@ async function createMenuItem(req, res) {
 }
 
 async function updateMenuItem(req, res) {
-  if (req.method !== 'POST') { /* unchanged */ }
+  if (req.method !== 'POST' && req.method !== 'PUT') {
+    res.writeHead(405, { 'Content-Type': 'application/json' });
+    return res.end(JSON.stringify({ error: 'Method Not Allowed' }));
+  }
   let body = ''; req.on('data', c => body += c.toString());
   req.on('end', async () => {
     try {
@@ -649,7 +706,10 @@ async function updateMenuItem(req, res) {
 }
 
 async function deleteMenuItem(req, res) {
-  if (req.method !== 'POST') { /* unchanged */ }
+  if (req.method !== 'POST' && req.method !== 'DELETE') {
+    res.writeHead(405, { 'Content-Type': 'application/json' });
+    return res.end(JSON.stringify({ error: 'Method Not Allowed' }));
+  }
   let body = '';
   req.on('data', c => body += c.toString());
   req.on('end', async () => {

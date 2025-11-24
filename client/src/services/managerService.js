@@ -43,20 +43,43 @@ export async function getSales(startDate, endDate) {
 
 export async function getInventory() {
     try {
-        const res = await fetch(buildUrl("/api/manager/getInventory"), {
+        // Prefer new low-stock inventory endpoint
+        let res = await fetch(buildUrl("/api/manager/inventory"), {
             method: "GET",
-            headers: authHeaders()
+            headers: authHeaders(),
         });
+
+        // Fallback to legacy endpoint if needed
+        if (res.status === 404) {
+            res = await fetch(buildUrl("/api/manager/getInventory"), {
+                method: "GET",
+                headers: authHeaders(),
+            });
+        }
+
         if (!res.ok) {
             const text = await res.text().catch(() => "<unable to read response body>");
             console.error("getInventory failed:", res.status, text);
             throw new Error("Failed to fetch inventory data");
         }
-        return await parseJsonSafe(res);
+
+        const data = await parseJsonSafe(res);
+        return Array.isArray(data)
+            ? data.map(i => ({
+                  ...i,
+                  quantity: Number(i.quantity),
+                  isLow: i.isLow ?? (Number(i.quantity) <= 10),
+              }))
+            : [];
     } catch (err) {
         console.error(err);
         return [];
     }
+}
+
+// Explicit low-stock inventory fetcher
+export async function getInventoryLow() {
+    return getInventory();
 }
 
 export async function editInventoryItem(modificationIndex, itemIdOrData, newQuantity) {
@@ -90,12 +113,13 @@ export async function editInventoryItem(modificationIndex, itemIdOrData, newQuan
     }
 }
 
+// Backwards compatible aliases
 export async function getMenu() {
-  return [];
+  return await fetchManagerMenuItems();
 }
 
 export async function getStaff() {
-  return [];
+  return await fetchStaff();
 }
 
 
