@@ -25,6 +25,10 @@ export function handleManager(req, res) {
     if (pathname.endsWith('/createMenuItem')) return createMenuItem(req, res);
     if (pathname.endsWith('/updateMenuItem')) return updateMenuItem(req, res);
     if (pathname.endsWith('/deleteMenuItem')) return deleteMenuItem(req, res);
+    if (pathname.endsWith('/getStaff')) return getStaff(req, res);
+    if (pathname.endsWith('/createStaff')) return createStaff(req, res);
+    if (pathname.endsWith('/updateStaff')) return updateStaff(req, res);
+    if (pathname.endsWith('/deleteStaff')) return deleteStaff(req, res);
 
     res.writeHead(404, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ error: 'URL not Found' }));
@@ -639,6 +643,94 @@ async function deleteMenuItem(req, res) {
       try { await pool.query('ROLLBACK'); } catch {}
       res.writeHead(500, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ error: 'Delete failed', details: err.message }));
+    }
+  });
+}
+
+async function getStaff(req, res) {
+  if (req.method !== 'GET') {
+    res.writeHead(405, { 'Content-Type': 'application/json' });
+    return res.end(JSON.stringify({ error: 'Method Not Allowed' }));
+  }
+  try {
+    const { rows } = await pool.query('SELECT id, name, "isManager" FROM employee ORDER BY id ASC');
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify(rows));
+  } catch (e) {
+    console.error('getStaff', e);
+    res.writeHead(500, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ error: 'Query failed' }));
+  }
+}
+
+async function createStaff(req, res) {
+  if (req.method !== 'POST') {
+    res.writeHead(405, { 'Content-Type': 'application/json' });
+    return res.end(JSON.stringify({ error: 'Method Not Allowed' }));
+  }
+  let body = '';
+  req.on('data', c => body += c.toString());
+  req.on('end', async () => {
+    try {
+      const { name, is_manager = false } = JSON.parse(body || '{}');
+      if (!name) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ error: 'Name required' }));
+      }
+      await pool.query('INSERT INTO employee (name, "isManager") VALUES ($1,$2)', [name, !!is_manager]);
+      return getStaff(req, res);
+    } catch (e) {
+      console.error('createStaff', e);
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: 'Insert failed' }));
+    }
+  });
+}
+
+async function updateStaff(req, res) {
+  if (req.method !== 'POST') {
+    res.writeHead(405, { 'Content-Type': 'application/json' });
+    return res.end(JSON.stringify({ error: 'Method Not Allowed' }));
+  }
+  let body = '';
+  req.on('data', c => body += c.toString());
+  req.on('end', async () => {
+    try {
+      const { id, name, is_manager } = JSON.parse(body || '{}');
+      if (!id || !name) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ error: 'id and name required' }));
+      }
+      await pool.query('UPDATE employee SET name=$1, "isManager"=$2 WHERE id=$3', [name, !!is_manager, id]);
+      return getStaff(req, res);
+    } catch (e) {
+      console.error('updateStaff', e);
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: 'Update failed' }));
+    }
+  });
+}
+
+async function deleteStaff(req, res) {
+  if (req.method !== 'POST') {
+    res.writeHead(405, { 'Content-Type': 'application/json' });
+    return res.end(JSON.stringify({ error: 'Method Not Allowed' }));
+  }
+  let body = '';
+  req.on('data', c => body += c.toString());
+  req.on('end', async () => {
+    try {
+      const { id } = JSON.parse(body || '{}');
+      if (!id) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ error: 'id required' }));
+      }
+      await pool.query('DELETE FROM employee WHERE id=$1', [id]);
+      return getStaff(req, res);
+    } catch (e) {
+      console.error('deleteStaff', e);
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: 'Delete failed' }));
     }
   });
 }

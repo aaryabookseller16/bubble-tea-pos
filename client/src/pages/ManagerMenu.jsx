@@ -26,6 +26,11 @@ export default function ManagerMenu() {
           <h2>Menu Items</h2>
           <p>Add, edit, or remove menu items and their ingredients.</p>
         </Link>
+
+        <Link to="/manageStaff" className="manager-menu-card">
+          <h2>Staff</h2>
+          <p>Manage staff names and roles.</p>
+        </Link>
       </div>
     </div>
   );

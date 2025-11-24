@@ -17,6 +17,7 @@ import ManagerReports from './pages/Manager_Reports';
 import ManagerSales from './pages/Manager_Sales';
 import ManagerUsage from './pages/Manager_Usage';
 import ManagerManageMenu from './pages/Manager_ManageMenu';
+import ManagerManageStaff from './pages/Manager_ManageStaff';
 
 import './App.css';
 //import Homepage from './pages/Homepage';
@@ -56,6 +57,7 @@ export default function App() {
 
         {/* Menu and Staff Management */}
         <Route path="/manageMenu" element={<ManagerManageMenu />} />
+        <Route path="/manageStaff" element={<ManagerManageStaff />} />
         
       </Routes>
     </Router>

@@ -321,3 +321,59 @@ export async function deleteMenuItem(id) {
     return null;
   }
 }
+
+export async function fetchStaff() {
+  try {
+    const res = await fetch(buildUrl('/api/manager/getStaff'));
+    if (!res.ok) return [];
+    return await parseJsonSafe(res);
+  } catch (e) {
+    console.error(e);
+    return [];
+  }
+}
+
+export async function createStaff(data) {
+  try {
+    const res = await fetch(buildUrl('/api/manager/createStaff'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    if (!res.ok) return null;
+    return await parseJsonSafe(res);
+  } catch (e) {
+    console.error(e);
+    return null;
+  }
+}
+
+export async function updateStaff(data) {
+  try {
+    const res = await fetch(buildUrl('/api/manager/updateStaff'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    if (!res.ok) return null;
+    return await parseJsonSafe(res);
+  } catch (e) {
+    console.error(e);
+    return null;
+  }
+}
+
+export async function deleteStaff(id) {
+  try {
+    const res = await fetch(buildUrl('/api/manager/deleteStaff'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id })
+    });
+    if (!res.ok) return null;
+    return await parseJsonSafe(res);
+  } catch (e) {
+    console.error(e);
+    return null;
+  }
+}
