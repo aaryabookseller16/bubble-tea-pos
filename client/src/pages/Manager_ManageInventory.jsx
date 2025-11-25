@@ -66,8 +66,16 @@ export default function ManagerManageInventory() {
         }
       }
 
+      // Prepare payload - remove id if empty, coerce numeric strings
+      const payload = { ...newItemValues };
+      if (payload.id === undefined || String(payload.id).trim() === "") {
+        delete payload.id;
+      } else if (/^\d+$/.test(String(payload.id).trim())) {
+        payload.id = Number(payload.id);
+      }
+
       // Call backend to insert new item (modificationIndex 3)
-      const result = await editInventoryItem(3, newItemValues);
+      const result = await editInventoryItem(3, payload);
       if (result) {
         const data = await getInventory();
         setInventory(Array.isArray(data) ? data : []);
@@ -156,320 +164,303 @@ export default function ManagerManageInventory() {
         <div>Loading inventory...</div>
       ) : inventory && inventory.length > 0 ? (
         <div className="inventory-results">
-          {(() => {
-            // Hide internal/computed fields like isLow from raw table columns
-            const displayKeys = Object.keys(inventory[0] || {}).filter(
-              (k) => k !== "isLow"
-            );
-
-            return (
-              <table
-                style={{
-                  width: "100%",
-                  borderCollapse: "collapse",
-                  tableLayout: "auto",
-                  color: "#111",
-                }}
-              >
-                <thead>
-                  <tr style={{ backgroundColor: "#f5f5f5" }}>
-                    {displayKeys.map((key) => (
-                      <th
-                        key={key}
-                        style={{
-                          padding: "1rem",
-                          textAlign: "left",
-                          borderBottom: "2px solid #ddd",
-                          color: "#111",
-                        }}
-                      >
-                        {key}
-                      </th>
-                    ))}
-                    <th
+          <table
+            style={{
+              width: "100%",
+              borderCollapse: "collapse",
+              tableLayout: "auto",
+            }}
+          >
+            <thead>
+              <tr style={{ backgroundColor: "#f5f5f5" }}>
+                {Object.keys(inventory[0]).map((key) => (
+                  <th
+                    key={key}
+                    style={{
+                      padding: "1rem",
+                      textAlign: "left",
+                      borderBottom: "2px solid #ddd",
+                    }}
+                  >
+                    {key}
+                  </th>
+                ))}
+                <th
+                  style={{
+                    padding: "1rem",
+                    textAlign: "center",
+                    borderBottom: "2px solid #ddd",
+                  }}
+                >
+                  Status
+                </th>
+                <th
+                  style={{
+                    padding: "1rem",
+                    textAlign: "center",
+                    borderBottom: "2px solid #ddd",
+                    width: "500px",
+                    minWidth: "300px",
+                  }}
+                >
+                  Actions
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {inventory.map((row, idx) => (
+                <tr
+                  key={idx}
+                  style={{
+                    backgroundColor: isLowStock(row.quantity)
+                      ? "#ffcccc"
+                      : idx % 2 === 0
+                      ? "#ffffff"
+                      : "#f9f9f9",
+                    borderBottom: "1px solid #ddd",
+                  }}
+                >
+                  {Object.keys(inventory[0]).map((k) => (
+                    <td
+                      key={k + idx}
                       style={{
                         padding: "1rem",
-                        textAlign: "center",
-                        borderBottom: "2px solid #ddd",
-                        color: "#111",
+                        textAlign: k === "quantity" ? "center" : "left",
                       }}
                     >
-                      Status
-                    </th>
-                    <th
-                      style={{
-                        padding: "1rem",
-                        textAlign: "center",
-                        borderBottom: "2px solid #ddd",
-                        width: "500px",
-                        minWidth: "300px",
-                        color: "#111",
-                      }}
-                    >
-                      Actions
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {inventory.map((row, idx) => (
-                    <tr
-                      key={idx}
-                      style={{
-                        backgroundColor: isLowStock(row)
-                          ? "#ffcccc"
-                          : idx % 2 === 0
-                          ? "#ffffff"
-                          : "#f9f9f9",
-                        borderBottom: "1px solid #ddd",
-                        color: "#111",
-                      }}
-                    >
-                      {displayKeys.map((k) => (
-                        <td
-                          key={k + idx}
-                          style={{
-                            padding: "1rem",
-                            textAlign: k === "quantity" ? "center" : "left",
-                            color: "#111",
-                          }}
-                        >
-                          {String(row[k])}
-                        </td>
-                      ))}
-                      <td
-                        style={{
-                          padding: "1rem",
-                          textAlign: "center",
-                          fontWeight: "bold",
-                        }}
-                      >
-                        {isLowStock(row) ? (
-                          <span style={{ color: "#cc0000" }}>Low In Stock</span>
-                        ) : (
-                          <span style={{ color: "#00aa00" }}>OK</span>
-                        )}
-                      </td>
-                      <td
-                        style={{
-                          padding: "1rem",
-                          textAlign: "center",
-                          width: "300px",
-                          minWidth: "300px",
-                        }}
-                      >
-                        {editingId === row.id ? (
-                          <div
-                            style={{
-                              display: "flex",
-                              gap: "0.75rem",
-                              alignItems: "center",
-                              justifyContent: "center",
-                              flexWrap: "wrap",
-                            }}
-                          >
-                            <select
-                              value={editMode}
-                              onChange={(e) =>
-                                setEditMode(Number(e.target.value))}
-                              style={{
-                                padding: "0.5rem",
-                                borderRadius: "4px",
-                                border: "1px solid #ccc",
-                              }}
-                            >
-                              <option value={0}>Add</option>
-                              <option value={1}>Remove</option>
-                              <option value={2}>Set</option>
-                            </select>
-                            <input
-                              type="number"
-                              min="0"
-                              value={editValues.quantity || ""}
-                              onChange={(e) =>
-                                setEditValues({
-                                  ...editValues,
-                                  quantity: e.target.value,
-                                })}
-                              style={{
-                                width: "80px",
-                                padding: "0.5rem",
-                                borderRadius: "4px",
-                                border: "1px solid #ccc",
-                              }}
-                            />
-                            <button
-                              onClick={() => handleEditSave(row.id)}
-                              style={{
-                                background: "#28a745",
-                                color: "white",
-                                border: "none",
-                                padding: "0.5rem 1rem",
-                                cursor: "pointer",
-                                borderRadius: "4px",
-                                fontSize: "0.9rem",
-                              }}
-                            >
-                              Save
-                            </button>
-                            <button
-                              onClick={handleEditCancel}
-                              style={{
-                                background: "#dc3545",
-                                color: "white",
-                                border: "none",
-                                padding: "0.5rem 1rem",
-                                cursor: "pointer",
-                                borderRadius: "4px",
-                                fontSize: "0.9rem",
-                              }}
-                            >
-                              Cancel
-                            </button>
-                          </div>
-                        ) : (
-                          <div
-                            style={{
-                              display: "flex",
-                              gap: "0.75rem",
-                              alignItems: "center",
-                              justifyContent: "center",
-                              flexWrap: "wrap",
-                            }}
-                          >
-                            <button
-                              onClick={() => handleEditStart(row)}
-                              style={{
-                                background: "#007bff",
-                                color: "white",
-                                border: "none",
-                                padding: "0.5rem 1rem",
-                                cursor: "pointer",
-                                borderRadius: "4px",
-                                fontSize: "0.9rem",
-                              }}
-                            >
-                              Edit
-                            </button>
-                            <button
-                              onClick={() => handleDelete(row.id)}
-                              style={{
-                                background: "#dc3545",
-                                color: "white",
-                                border: "none",
-                                padding: "0.5rem 1rem",
-                                cursor: "pointer",
-                                borderRadius: "4px",
-                                fontSize: "0.9rem",
-                              }}
-                            >
-                              Delete
-                            </button>
-                          </div>
-                        )}
-                      </td>
-                    </tr>
+                      {String(row[k])}
+                    </td>
                   ))}
-
-                  {showAddForm && (
-                    <tr
-                      style={{
-                        backgroundColor: "#e8f4f8",
-                        borderBottom: "1px solid #ddd",
-                        marginLeft: "10rem",
-                        color: "#111",
-                      }}
-                    >
-                      {inventory.length > 0 &&
-                        Object.keys(inventory[0])
-                          .filter((k) => k !== "id" && k !== "isLow")
-                          .map((k) => (
-                            <td
-                              key={`add-${k}`}
-                              style={{
-                                padding: "1rem",
-                                color: "#111",
-                              }}
-                            >
-                              <input
-                                type="text"
-                                placeholder={`Enter ${k}`}
-                                value={newItemValues[k] || ""}
-                                onChange={(e) =>
-                                  setNewItemValues({
-                                    ...newItemValues,
-                                    [k]: e.target.value,
-                                  })}
-                                style={{
-                                  width: "100%",
-                                  padding: "0.5rem",
-                                  borderRadius: "4px",
-                                  border: "1px solid #ccc",
-                                  boxSizing: "border-box",
-                                }}
-                              />
-                            </td>
-                          ))}
-                      <td
+                  <td
+                    style={{
+                      padding: "1rem",
+                      textAlign: "center",
+                      fontWeight: "bold",
+                    }}
+                  >
+                    {isLowStock(row.quantity) ? (
+                      <span style={{ color: "#cc0000" }}>Low In Stock</span>
+                    ) : (
+                      <span style={{ color: "#00aa00" }}>OK</span>
+                    )}
+                  </td>
+                  <td
+                    style={{
+                      padding: "1rem",
+                      textAlign: "center",
+                      width: "300px",
+                      minWidth: "300px",
+                    }}
+                  >
+                    {editingId === row.id ? (
+                      <div
                         style={{
-                          padding: "1rem",
-                          textAlign: "center",
+                          display: "flex",
+                          gap: "0.75rem",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          flexWrap: "wrap",
                         }}
                       >
-                        —
-                      </td>
-                      <td
-                        style={{
-                          padding: "1rem",
-                          textAlign: "center",
-                          width: "300px",
-                          minWidth: "300px",
-                        }}
-                      >
-                        <div
+                        <select
+                          value={editMode}
+                          onChange={(e) => setEditMode(Number(e.target.value))}
                           style={{
-                            display: "flex",
-                            gap: "0.75rem",
-                            alignItems: "center",
-                            justifyContent: "center",
-                            flexWrap: "wrap",
+                            padding: "0.5rem",
+                            borderRadius: "4px",
+                            border: "1px solid #ccc",
                           }}
                         >
-                          <button
-                            onClick={handleAddNew}
-                            style={{
-                              background: "#28a745",
-                              color: "white",
-                              border: "none",
-                              padding: "0.5rem 1rem",
-                              cursor: "pointer",
-                              borderRadius: "4px",
-                              fontSize: "0.9rem",
-                            }}
-                          >
-                            Save
-                          </button>
-                          <button
-                            onClick={handleAddCancel}
-                            style={{
-                              background: "#dc3545",
-                              color: "white",
-                              border: "none",
-                              padding: "0.5rem 1rem",
-                              cursor: "pointer",
-                              borderRadius: "4px",
-                              fontSize: "0.9rem",
-                            }}
-                          >
-                            Cancel
-                          </button>
-                        </div>
+                          <option value={0}>Add</option>
+                          <option value={1}>Remove</option>
+                          <option value={2}>Set</option>
+                        </select>
+                        <input
+                          type="number"
+                          min="0"
+                          value={editValues.quantity || ""}
+                          onChange={(e) =>
+                            setEditValues({
+                              ...editValues,
+                              quantity: e.target.value,
+                            })
+                          }
+                          style={{
+                            width: "80px",
+                            padding: "0.5rem",
+                            borderRadius: "4px",
+                            border: "1px solid #ccc",
+                          }}
+                        />
+                        <button
+                          onClick={() => handleEditSave(row.id)}
+                          style={{
+                            background: "#28a745",
+                            color: "white",
+                            border: "none",
+                            padding: "0.5rem 1rem",
+                            cursor: "pointer",
+                            borderRadius: "4px",
+                            fontSize: "0.9rem",
+                          }}
+                        >
+                          Save
+                        </button>
+                        <button
+                          onClick={handleEditCancel}
+                          style={{
+                            background: "#dc3545",
+                            color: "white",
+                            border: "none",
+                            padding: "0.5rem 1rem",
+                            cursor: "pointer",
+                            borderRadius: "4px",
+                            fontSize: "0.9rem",
+                          }}
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    ) : (
+                      <div
+                        style={{
+                          display: "flex",
+                          gap: "0.75rem",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          flexWrap: "wrap",
+                        }}
+                      >
+                        <button
+                          onClick={() => handleEditStart(row)}
+                          style={{
+                            background: "#007bff",
+                            color: "white",
+                            border: "none",
+                            padding: "0.5rem 1rem",
+                            cursor: "pointer",
+                            borderRadius: "4px",
+                            fontSize: "0.9rem",
+                          }}
+                        >
+                          Edit
+                        </button>
+                        <button
+                          onClick={() => handleDelete(row.id)}
+                          style={{
+                            background: "#dc3545",
+                            color: "white",
+                            border: "none",
+                            padding: "0.5rem 1rem",
+                            cursor: "pointer",
+                            borderRadius: "4px",
+                            fontSize: "0.9rem",
+                          }}
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    )}
+                  </td>
+                </tr>
+              ))}
+              {showAddForm && (
+                <tr
+                  style={{
+                    backgroundColor: "#e8f4f8",
+                    borderBottom: "1px solid #ddd",
+                    marginLeft: "10rem",
+                  }}
+                >
+                  {inventory.length > 0 &&
+                    Object.keys(inventory[0]).map((k) => (
+                      <td
+                        key={`add-${k}`}
+                        style={{
+                          padding: "1rem",
+                        }}
+                      >
+                        <input
+                          type={k === "id" ? "text" : "text"}
+                          placeholder={
+                            k === "id" ? `Enter ${k}` : `Enter ${k}`
+                          }
+                          value={newItemValues[k] || ""}
+                          onChange={(e) =>
+                            setNewItemValues({
+                              ...newItemValues,
+                              [k]: e.target.value,
+                            })
+                          }
+                          style={{
+                            width: k === "id" ? "60%" : "100%",
+                            padding: "0.5rem",
+                            borderRadius: "4px",
+                            border: "1px solid #ccc",
+                            boxSizing: "border-box",
+                          }}
+                        />
                       </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            );
-          })()}
+                    ))}
+                  <td
+                    style={{
+                      padding: "1rem",
+                      textAlign: "center",
+                    }}
+                  >
+                    —
+                  </td>
+                  <td
+                    style={{
+                      padding: "1rem",
+                      textAlign: "center",
+                      width: "300px",
+                      minWidth: "300px",
+                    }}
+                  >
+                    <div
+                      style={{
+                        display: "flex",
+                        gap: "0.75rem",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        flexWrap: "wrap",
+                      }}
+                    >
+                      <button
+                        onClick={handleAddNew}
+                        style={{
+                          background: "#28a745",
+                          color: "white",
+                          border: "none",
+                          padding: "0.5rem 1rem",
+                          cursor: "pointer",
+                          borderRadius: "4px",
+                          fontSize: "0.9rem",
+                        }}
+                      >
+                        Save
+                      </button>
+                      <button
+                        onClick={handleAddCancel}
+                        style={{
+                          background: "#dc3545",
+                          color: "white",
+                          border: "none",
+                          padding: "0.5rem 1rem",
+                          cursor: "pointer",
+                          borderRadius: "4px",
+                          fontSize: "0.9rem",
+                        }}
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
 
           {/* Add New Item Button */}
           <div
