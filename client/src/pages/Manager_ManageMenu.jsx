@@ -2,7 +2,6 @@ import React, { useEffect, useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import {
   fetchManagerMenuItems,
-  fetchMenuItems,
   createMenuItem,
   updateMenuItem,
   deleteMenuItem,
@@ -60,6 +59,7 @@ export default function ManagerManageMenu() {
       id: null,
       name: '',
       price: 0,
+      baseteaid: null,
       ingredients: []
     });
   }
@@ -79,6 +79,7 @@ export default function ManagerManageMenu() {
       id: item.id,
       name: item.name,
       price: item.price,
+      baseteaid: item.baseteaid ?? item.baseTeaId ?? null,
       ingredients: ing
     });
   }
@@ -139,28 +140,31 @@ export default function ManagerManageMenu() {
     setSaving(true);
     setError('');
 
+    const baseTeaIdNum = Number(editing.baseteaid);
+    if (!Number.isFinite(baseTeaIdNum)) {
+      setError('Base tea required');
+      setSaving(false);
+      return;
+    }
+
     const payload = {
-      id: editing.id,
       name: nameTrim,
       price: priceNum,
+      baseteaid: baseTeaIdNum,
       ingredients: (editing.ingredients || [])
         .filter(i => Number(i.quantity) > 0)
         .map(i => ({
           inventoryId: i.inventoryId,
-            quantity: Number(i.quantity),
+          quantity: Number(i.quantity),
           unit: i.unit || null
         }))
     };
 
     try {
       if (isNew) {
-        await createMenuItem({
-          name: payload.name,
-          price: payload.price,
-          ingredients: payload.ingredients
-        });
+        await createMenuItem(payload);
       } else {
-        await updateMenuItem(payload);
+        await updateMenuItem(editing.id, payload);
       }
 
       // Refetch fresh list from server to ensure view is up to date
@@ -214,6 +218,9 @@ export default function ManagerManageMenu() {
             >
               <h3 style={{ margin: '0 0 0.25rem' }}>{item.name}</h3>
               <p style={{ margin: 0 }}>Price: ${Number(item.price).toFixed(2)}</p>
+              <p style={{ margin: 0, opacity: 0.8 }}>
+                Base Tea: {inventory.find(i => i.id === (item.baseteaid ?? item.baseTeaId))?.name || '—'}
+              </p>
               <small style={{ display: 'block', marginTop: '0.25rem', opacity: 0.7 }}>
                 Ingredients: {Array.isArray(item.ingredients) ? item.ingredients.filter(i => i.quantity > 0).length : 0}
               </small>
@@ -248,6 +255,21 @@ export default function ManagerManageMenu() {
                 min="0"
                 step="0.01"
               />
+            </div>
+            <div style={formRow}>
+              <label style={labelStyle}>Base Tea</label>
+              <select
+                style={inputStyle}
+                value={editing.baseteaid ?? ''}
+                onChange={e => updateField('baseteaid', e.target.value)}
+              >
+                <option value="" disabled>Select base tea inventory</option>
+                {inventory.map(inv => (
+                  <option key={inv.id} value={inv.id}>
+                    {inv.name} {inv.unit ? `(${inv.unit})` : ''}
+                  </option>
+                ))}
+              </select>
             </div>
 
             <h3 style={{ marginTop: '1rem' }}>Ingredients (0 = not included)</h3>

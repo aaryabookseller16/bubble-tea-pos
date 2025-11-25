@@ -4,13 +4,18 @@ import {
   fetchStaff,
   createStaff,
   updateStaff,
-  deleteStaff
+  deleteStaff,
+  // preferred aliases (added in managerService.js)
+  getEmployees,
+  createEmployee,
+  updateEmployee,
+  deleteEmployee,
 } from '../services/managerService';
 
 export default function ManagerManageStaff() {
   const [staff, setStaff] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [editing, setEditing] = useState(null); // {id,name,is_manager}
+  const [editing, setEditing] = useState(null); // {id,name,email,is_manager}
   const [isNew, setIsNew] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -19,7 +24,7 @@ export default function ManagerManageStaff() {
   let mounted = true;
   (async () => {
     setLoading(true);
-    const data = await fetchStaff();
+    const data = getEmployees ? await getEmployees() : await fetchStaff();
     if (mounted) {
       setStaff(data);
       setLoading(false);
@@ -30,7 +35,7 @@ export default function ManagerManageStaff() {
 
   function openNew() {
     setIsNew(true);
-    setEditing({ id: null, name: '', is_manager: false });
+    setEditing({ id: null, name: '', email: '', is_manager: false });
   }
 
   function openEdit(item) {
@@ -38,6 +43,7 @@ export default function ManagerManageStaff() {
   setEditing({
     id: item.id,
     name: item.name,
+    email: item.email || '',
     is_manager: item.is_manager !== undefined ? item.is_manager : !!item.isManager
   });
 }
@@ -56,19 +62,26 @@ export default function ManagerManageStaff() {
   async function handleSave() {
     if (!editing) return;
     const nameTrim = String(editing.name || '').trim();
+    const emailTrim = String(editing.email || '').trim();
     if (!nameTrim) {
       setError('Name required');
+      return;
+    }
+    if (!emailTrim) {
+      setError('Email required');
       return;
     }
     setSaving(true);
     setError('');
     try {
       if (isNew) {
-        await createStaff({ name: nameTrim, is_manager: !!editing.is_manager });
+        const fn = createEmployee || createStaff;
+        await fn({ name: nameTrim, email: emailTrim, is_manager: !!editing.is_manager });
       } else {
-        await updateStaff({ id: editing.id, name: nameTrim, is_manager: !!editing.is_manager });
+        const fn = updateEmployee || updateStaff;
+        await fn({ id: editing.id, name: nameTrim, email: emailTrim, is_manager: !!editing.is_manager });
       }
-      const refreshed = await fetchStaff();
+      const refreshed = getEmployees ? await getEmployees() : await fetchStaff();
       setStaff(Array.isArray(refreshed) ? refreshed : []);
       closeModal();
     } catch (e) {
@@ -84,8 +97,9 @@ export default function ManagerManageStaff() {
     setSaving(true);
     setError('');
     try {
-      await deleteStaff(editing.id);
-      const refreshed = await fetchStaff();
+      const fn = deleteEmployee || deleteStaff;
+      await fn(editing.id);
+      const refreshed = getEmployees ? await getEmployees() : await fetchStaff();
       setStaff(Array.isArray(refreshed) ? refreshed : []);
       closeModal();
     } catch (e) {
@@ -121,6 +135,11 @@ return (
               <div style={{ marginTop: '0.25rem' }}>
                 <span style={{ fontWeight: '600' }}>{s.name}</span>
               </div>
+              {s.email && (
+                <div style={{ marginTop: '0.2rem', fontSize: '0.85rem', opacity: 0.9 }}>
+                  {s.email}
+                </div>
+              )}
               <div style={{ marginTop: '0.25rem', fontSize: '0.85rem', opacity: 0.8 }}>
                 Manager: {s.is_manager ? 'Yes' : 'No'}
               </div>
@@ -142,6 +161,17 @@ return (
                 placeholder="Name"
               />
             </div>
+
+            <div style={formRow}>
+              <label style={labelStyle}>Email</label>
+              <input
+                style={inputStyle}
+                value={editing.email || ''}
+                onChange={e => updateField('email', e.target.value)}
+                placeholder="name@tamu.edu"
+              />
+            </div>
+
             <div style={formRow}>
               <label style={labelStyle}>Manager</label>
               <input
@@ -213,18 +243,6 @@ const btnStyle = {
   cursor: 'pointer',
   textDecoration: 'none',
   display: 'inline-block'
-};
-
-const tableStyle = {
-  width: '100%',
-  borderCollapse: 'collapse',
-  background: '#fff'
-};
-
-const thtd = {
-  border: '1px solid #ccc',
-  padding: '0.5rem',
-  textAlign: 'left'
 };
 
 const overlayStyle = {

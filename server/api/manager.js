@@ -1,5 +1,74 @@
 import { pool } from '../db/pool.js';
 
+// Simple low‑stock threshold (no DB thresholds exist yet)
+const LOW_STOCK_THRESHOLD = 10;
+
+// ===== Menu audit log helpers =====
+// We keep a simple audit trail in Postgres so managers can review edits.
+// Table is created lazily if it doesn't exist.
+async function ensureMenuAuditTable() {
+  // Match the existing DB table name/columns: menu_audit
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS menu_audit (
+      id SERIAL PRIMARY KEY,
+      action VARCHAR(20) NOT NULL,              -- 'create' | 'update' | 'delete'
+      menu_item_id INTEGER,
+      changed_by INTEGER,
+      before_data JSONB,
+      after_data JSONB,
+      changed_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+  `);
+}
+
+async function logMenuChange({ action, menuItemId, beforeData, afterData, user }) {
+  try {
+    await ensureMenuAuditTable();
+    await pool.query(
+      `INSERT INTO menu_audit (action, menu_item_id, changed_by, before_data, after_data)
+       VALUES ($1,$2,$3,$4,$5)`,
+      [
+        action,
+        menuItemId ?? null,
+        user?.id ?? null,
+        beforeData ?? null,
+        afterData ?? null,
+      ]
+    );
+  } catch (e) {
+    // Audit failure should not block core flows.
+    console.error('logMenuChange failed:', e && e.stack ? e.stack : e);
+  }
+}
+
+// Fetch a single menu item with ingredients in the same shape as getMenuItems.
+async function fetchMenuItemById(id) {
+  const sql = `
+    SELECT mi.id,
+           mi.name,
+           mi.price,
+           COALESCE(
+             json_agg(
+               json_build_object(
+                 'inventoryId', r."inventoryId",
+                 'quantity', r.quantity::float,
+                 'unit', r.unit,
+                 'inventoryName', inv.name
+               )
+               ORDER BY inv.name
+             ) FILTER (WHERE r."inventoryId" IS NOT NULL),
+             '[]'::json
+           ) AS ingredients
+    FROM menuitem mi
+    LEFT JOIN recipe r ON r."menuItemId" = mi.id
+    LEFT JOIN inventory inv ON inv.id = r."inventoryId"
+    WHERE mi.id = $1
+    GROUP BY mi.id;
+  `;
+  const { rows } = await pool.query(sql, [id]);
+  return rows[0] || null;
+}
+
 // Helper to extract pathname from the request URL
 function getPathname(req) {
     try {
@@ -10,11 +79,77 @@ function getPathname(req) {
     }
 }
 
+// Manager-only gate for all endpoints in this file.
+// Assumes server.js attaches req.user from a JWT.
+function requireManagerAccess(req, res) {
+    // Allow CORS preflight to pass through
+    if (req.method === 'OPTIONS') return true;
+
+    if (!req.user) {
+        res.writeHead(401, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: 'Authentication required' }));
+        return false;
+    }
+
+    const role = req.user.role;
+    const isManager = role === 'manager' || role === 'Manager' || req.user.isManager === true || req.user.is_manager === true;
+
+    if (!isManager) {
+        res.writeHead(403, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: 'Manager access required' }));
+        return false;
+    }
+
+    return true;
+}
+
 export function handleManager(req, res) {
     const pathname = getPathname(req);
 
+    // Block all manager endpoints unless user is a manager
+    if (!requireManagerAccess(req, res)) return;
+
+    // REST-style menu aliases (so /api/manager/menu works)
+    if (pathname === '/api/manager/menu' && req.method === 'GET') {
+        return getMenuItems(req, res);
+    }
+    if (pathname === '/api/manager/menu' && req.method === 'POST') {
+        // Reuse existing create handler
+        return createMenuItem(req, res);
+    }
+    // Optional REST-style id routes; body should still include { id, ... }
+    if (pathname.startsWith('/api/manager/menu/') && req.method === 'PUT') {
+        return updateMenuItem(req, res);
+    }
+    if (pathname.startsWith('/api/manager/menu/') && req.method === 'DELETE') {
+        return deleteMenuItem(req, res);
+    }
+
+    // REST-style inventory alias (so /api/manager/inventory works)
+    if (pathname === '/api/manager/inventory' && req.method === 'GET') {
+        return getInventoryLow(req, res);
+    }
+
+    // REST-style inventory movement aliases
+    if ((pathname === '/api/manager/inventoryMovement' || pathname === '/api/manager/inventoryMovementReport')
+        && req.method === 'GET') {
+        return getInventoryMovement(req, res);
+    }
+
+    // REST-style audit alias (so /api/manager/menuAudit works)
+    if (pathname === '/api/manager/menuAudit' && req.method === 'GET') {
+        return getMenuAudit(req, res);
+    }
+
+    if (pathname.endsWith('/getMenuAudit') && req.method === 'GET') {
+        return getMenuAudit(req, res);
+    }
+
     if (pathname.endsWith('/getSales')) return getSales(req, res);
     if (pathname.endsWith('/getInventory')) return getInventory(req, res);
+    if (pathname.endsWith('/getInventoryLow')) return getInventoryLow(req, res);
+    if (pathname.endsWith('/getInventoryMovement')) return getInventoryMovement(req, res);
+    if (pathname.endsWith('/getInventoryMovementReport')) return getInventoryMovement(req, res);
     if (pathname.endsWith('/getSalesSummary')) return getSalesSummary(req, res);
     if (pathname.endsWith('/getProductUsage')) return getProductUsage(req, res);
     if (pathname.endsWith('/getMonthlySummary')) return getMonthlySummary(req, res);
@@ -86,6 +221,76 @@ export async function getInventory(req, res) {
     }
 }
 
+// GET /api/manager/inventory
+// Returns inventory sorted by lowest quantity first, with an isLow flag.
+export async function getInventoryLow(req, res) {
+    if (req.method === 'GET') {
+        try {
+            console.log('getInventoryLow request received');
+
+            // allow override: /api/manager/getInventoryLow?threshold=15
+            const { threshold } = parseQueryParams(req);
+            const effectiveThreshold = Number.isFinite(Number(threshold))
+                ? Number(threshold)
+                : LOW_STOCK_THRESHOLD;
+
+            const { rows } = await pool.query(
+                'SELECT id, name, quantity, unit FROM inventory ORDER BY quantity ASC, id ASC'
+            );
+
+            const data = rows.map(r => ({
+                ...r,
+                quantity: Number(r.quantity),
+                isLow: Number(r.quantity) <= effectiveThreshold,
+                threshold: effectiveThreshold,
+            }));
+
+            res.writeHead(200, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify(data));
+        } catch (err) {
+            console.error('Error in getInventoryLow:', err && err.stack ? err.stack : err);
+            res.writeHead(500, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ error: 'Database query failed', details: err.message }));
+        }
+    } else {
+        res.writeHead(405, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: 'Method Not Allowed' }));
+    }
+}
+
+// GET /api/manager/getMenuAudit?limit=100  (reads from menu_audit)
+// Returns most recent menu edits with before/after snapshots.
+export async function getMenuAudit(req, res) {
+  if (req.method !== 'GET') {
+    res.writeHead(405, { 'Content-Type': 'application/json' });
+    return res.end(JSON.stringify({ error: 'Method Not Allowed' }));
+  }
+
+  try {
+    await ensureMenuAuditTable();
+    const { limit } = parseQueryParams(req);
+    const l = Math.min(500, Math.max(1, parseInt(limit, 10) || 100));
+    const { rows } = await pool.query(
+      `SELECT id, action, menu_item_id AS "menuItemId",
+              changed_by AS "changedById",
+              before_data AS "before",
+              after_data AS "after",
+              changed_at AS "changedAt"
+       FROM menu_audit
+       ORDER BY changed_at DESC
+       LIMIT $1;`,
+      [l]
+    );
+
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify(rows));
+  } catch (err) {
+    console.error('Error in getMenuAudit:', err && err.stack ? err.stack : err);
+    res.writeHead(500, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ error: 'Database query failed' }));
+  }
+}
+
 /**
  * Utility: safely parse query params from the incoming request URL
  * without introducing any framework (keeps this file "manual router" style).
@@ -99,6 +304,19 @@ function parseQueryParams(req) {
     } catch (e) {
         return {};
     }
+}
+
+// Normalize incoming date strings. Accepts YYYY-MM-DD or full ISO timestamps.
+function normalizeDateString(s) {
+  if (!s) return null;
+  const str = String(s).trim();
+  // already YYYY-MM-DD
+  if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
+  const d = new Date(str);
+  if (!isNaN(d.getTime())) return d.toISOString().slice(0, 10);
+  // fallback: take first 10 chars if they look like a date prefix
+  if (/^\d{4}-\d{2}-\d{2}/.test(str)) return str.slice(0, 10);
+  return null;
 }
 
 /**
@@ -118,20 +336,22 @@ function parseQueryParams(req) {
  * update the table/column names in the SQL below accordingly.
  */
 export async function getSalesSummary(req, res) {
-    if (req.method !== 'POST') {
+    if (req.method !== 'POST' && req.method !== 'GET') {
         res.writeHead(405, { 'Content-Type': 'application/json' });
         return res.end(JSON.stringify({ error: 'Method Not Allowed' }));
     }
 
-    let body = '';
-    req.on('data', chunk => { body += chunk.toString(); });
-    req.on('end', async () => {
+    // Support both POST body ({startDate,endDate}) and GET query (?from=...&to=...)
+    const handle = async (payload) => {
         try {
-            const { startDate, endDate, page = 1, limit = 25 } = JSON.parse(body || '{}');
+            let { startDate, endDate, from, to, page = 1, limit = 25 } = payload || {};
+            // allow GET style
+            startDate = startDate || from;
+            endDate = endDate || to;
 
             if (!startDate || !endDate) {
                 res.writeHead(400, { 'Content-Type': 'application/json' });
-                return res.end(JSON.stringify({ error: 'startDate and endDate are required' }));
+                return res.end(JSON.stringify({ error: 'startDate/endDate (or from/to) are required' }));
             }
 
             // Defensive pagination handling
@@ -139,7 +359,6 @@ export async function getSalesSummary(req, res) {
             const l = Math.min(100, Math.max(1, parseInt(limit, 10) || 25));
             const offset = (p - 1) * l;
 
-            // ===== Adjust table/column names here to match your DB =====
             const detailSql = `
                 SELECT mi.id,
                        mi.name,
@@ -181,7 +400,6 @@ export async function getSalesSummary(req, res) {
                 total: count.rows[0]?.total_rows ?? 0
             }));
         } catch (err) {
-            // Helpful error for schema mismatches / missing tables
             console.error('Error in getSalesSummary:', err && err.stack ? err.stack : err);
             res.writeHead(500, { 'Content-Type': 'application/json' });
             res.end(JSON.stringify({
@@ -189,6 +407,19 @@ export async function getSalesSummary(req, res) {
                 hint: 'Verify table names/columns in getSalesSummary SQL match your schema.'
             }));
         }
+    };
+
+    if (req.method === 'GET') {
+        const qp = parseQueryParams(req);
+        return handle(qp);
+    }
+
+    let body = '';
+    req.on('data', chunk => { body += chunk.toString(); });
+    req.on('end', async () => {
+        let payload = {};
+        try { payload = JSON.parse(body || '{}'); } catch {}
+        return handle(payload);
     });
 }
 
@@ -258,6 +489,97 @@ export async function getProductUsage(req, res) {
           'Verify that "Order", orderitem, recipe, and inventory tables exist and match this SQL.',
       }),
     );
+  }
+}
+
+/**
+ * GET /api/manager/getInventoryMovement?from=YYYY-MM-DD&to=YYYY-MM-DD
+ *
+ * Purpose:
+ *  - Inventory movement (shrinkage/usage) report over a timeframe.
+ *  - Because we don't store historical inventory snapshots or restock logs,
+ *    this report calculates *outflow* from sales only, using recipe quantities.
+ *
+ * Returns array of:
+ *  {
+ *    inventoryId,
+ *    inventoryName,
+ *    unit,
+ *    totalUsed,          // total quantity used in timeframe
+ *    movement,           // negative outflow
+ *    currentQuantity,    // current on-hand quantity
+ *    from,
+ *    to
+ *  }
+ */
+export async function getInventoryMovement(req, res) {
+  if (req.method !== 'GET') {
+    res.writeHead(405, { 'Content-Type': 'application/json' });
+    return res.end(JSON.stringify({ error: 'Method Not Allowed' }));
+  }
+
+  try {
+    const { from, to, limit } = parseQueryParams(req);
+
+    // Accept ISO timestamps OR plain YYYY-MM-DD
+    const normalizeDate = (s) => {
+      if (!s) return null;
+      const str = String(s);
+      // if "2025-11-17T00:00:00.000Z" -> "2025-11-17"
+      if (str.includes("T")) return str.split("T")[0];
+      return str;
+    };
+
+    const fromDate = normalizeDate(from);
+    const toDate = normalizeDate(to);
+
+    if (!fromDate || !toDate) {
+      res.writeHead(400, { 'Content-Type': 'application/json' });
+      return res.end(JSON.stringify({
+        error: 'from and to are required query params (YYYY-MM-DD)'
+      }));
+    }
+
+    const l = Math.min(2000, Math.max(1, parseInt(limit, 10) || 500));
+
+    const sql = `
+      SELECT
+        inv.id AS "inventoryId",
+        inv.name AS "inventoryName",
+        COALESCE(r.unit, inv.unit) AS unit,
+        COALESCE(SUM(r.quantity), 0)::float AS "totalUsed",
+        inv.quantity::float AS "currentQuantity"
+      FROM inventory inv
+      LEFT JOIN recipe r ON r."inventoryId" = inv.id
+      LEFT JOIN orderitem oi ON oi."menuItemId" = r."menuItemId"
+      LEFT JOIN "Order" o ON o.id = oi."orderId"
+        AND o.date >= $1::date
+        AND o.date < ($2::date + INTERVAL '1 day')
+      GROUP BY inv.id, inv.name, unit, inv.quantity
+      ORDER BY "totalUsed" DESC, inv.id ASC
+      LIMIT $3;
+    `;
+
+    const { rows } = await pool.query(sql, [fromDate, toDate, l]);
+
+    const data = rows.map(row => ({
+      ...row,
+      totalUsed: Number(row.totalUsed || 0),
+      movement: -Number(row.totalUsed || 0),
+      currentQuantity: Number(row.currentQuantity || 0),
+      from: fromDate,
+      to: toDate,
+    }));
+
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify(data));
+  } catch (err) {
+    console.error('Error in getInventoryMovement:', err && err.stack ? err.stack : err);
+    res.writeHead(500, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({
+      error: 'Database query failed',
+      details: err.message
+    }));
   }
 }
 
@@ -552,7 +874,10 @@ async function getNextId(table) {
 }
 
 async function createMenuItem(req, res) {
-  if (req.method !== 'POST') { /* unchanged */ }
+  if (req.method !== 'POST') {
+    res.writeHead(405, { 'Content-Type': 'application/json' });
+    return res.end(JSON.stringify({ error: 'Method Not Allowed' }));
+  }
   let body = ''; req.on('data', c => body += c.toString());
   req.on('end', async () => {
     try {
@@ -575,6 +900,17 @@ async function createMenuItem(req, res) {
       }
 
       await pool.query('COMMIT');
+
+      // Audit: create
+      const afterData = await fetchMenuItemById(menuId);
+      await logMenuChange({
+        action: 'create',
+        menuItemId: menuId,
+        beforeData: null,
+        afterData,
+        user: req.user,
+      });
+
       req.url = req.url.replace('/createMenuItem', '/getMenuItems');
       return getMenuItems(req, res);
     } catch (err) {
@@ -587,12 +923,17 @@ async function createMenuItem(req, res) {
 }
 
 async function updateMenuItem(req, res) {
-  if (req.method !== 'POST') { /* unchanged */ }
+  if (req.method !== 'POST' && req.method !== 'PUT') {
+    res.writeHead(405, { 'Content-Type': 'application/json' });
+    return res.end(JSON.stringify({ error: 'Method Not Allowed' }));
+  }
   let body = ''; req.on('data', c => body += c.toString());
   req.on('end', async () => {
     try {
       const { id, name, price, ingredients = [] } = JSON.parse(body || '{}');
       if (!id || !name || price == null) { /* unchanged error */ }
+
+      const beforeData = await fetchMenuItemById(id);
 
       await pool.query('BEGIN');
       await pool.query('UPDATE menuitem SET name=$1, price=$2 WHERE id=$3', [name, price, id]);
@@ -610,6 +951,17 @@ async function updateMenuItem(req, res) {
       }
 
       await pool.query('COMMIT');
+
+      // Audit: update
+      const afterData = await fetchMenuItemById(id);
+      await logMenuChange({
+        action: 'update',
+        menuItemId: id,
+        beforeData,
+        afterData,
+        user: req.user,
+      });
+
       req.url = req.url.replace('/updateMenuItem', '/getMenuItems');
       return getMenuItems(req, res);
     } catch (err) {
@@ -622,7 +974,10 @@ async function updateMenuItem(req, res) {
 }
 
 async function deleteMenuItem(req, res) {
-  if (req.method !== 'POST') { /* unchanged */ }
+  if (req.method !== 'POST' && req.method !== 'DELETE') {
+    res.writeHead(405, { 'Content-Type': 'application/json' });
+    return res.end(JSON.stringify({ error: 'Method Not Allowed' }));
+  }
   let body = '';
   req.on('data', c => body += c.toString());
   req.on('end', async () => {
@@ -632,10 +987,21 @@ async function deleteMenuItem(req, res) {
         res.writeHead(400, { 'Content-Type': 'application/json' });
         return res.end(JSON.stringify({ error: 'id required' }));
       }
+      const beforeData = await fetchMenuItemById(id);
       await pool.query('BEGIN');
       await pool.query('DELETE FROM recipe WHERE "menuItemId" = $1', [id]);
       await pool.query('DELETE FROM menuitem WHERE id = $1', [id]);
       await pool.query('COMMIT');
+
+      // Audit: delete
+      await logMenuChange({
+        action: 'delete',
+        menuItemId: id,
+        beforeData,
+        afterData: null,
+        user: req.user,
+      });
+
       req.url = req.url.replace('/deleteMenuItem', '/getMenuItems');
       return getMenuItems(req, res);
     } catch (err) {
@@ -654,7 +1020,7 @@ async function getStaff(req, res) {
   }
   try {
     const { rows } = await pool.query(
-      'SELECT id, name, "isManager" AS is_manager FROM employee ORDER BY id ASC'
+      'SELECT id, name, email, "isManager" AS is_manager FROM employee ORDER BY id ASC'
     );
     res.writeHead(200, {'Content-Type':'application/json'});
     res.end(JSON.stringify(rows));
@@ -666,18 +1032,25 @@ async function getStaff(req, res) {
 }
 
 async function createStaff(req, res) {
-  if (req.method !== 'POST') { /* 405 same as above */ }
+  if (req.method !== 'POST') {
+    res.writeHead(405, {'Content-Type':'application/json'});
+    return res.end(JSON.stringify({ error:'Method Not Allowed' }));
+  }
   let body=''; req.on('data',c=>body+=c); req.on('end', async () => {
     try {
-      const { name, is_manager = false } = JSON.parse(body || '{}');
+      const { name, email, is_manager = false } = JSON.parse(body || '{}');
       if (!name || !name.trim()) {
         res.writeHead(400, {'Content-Type':'application/json'});
         return res.end(JSON.stringify({ error:'Name required' }));
       }
+      if (!email || !email.trim()) {
+        res.writeHead(400, {'Content-Type':'application/json'});
+        return res.end(JSON.stringify({ error:'Email required' }));
+      }
       const newId = (await pool.query('SELECT COALESCE(MAX(id),0)+1 AS next FROM employee')).rows[0].next;
       await pool.query(
-        'INSERT INTO employee (id, name, "isManager") VALUES ($1,$2,$3)',
-        [newId, name.trim(), !!is_manager]
+        'INSERT INTO employee (id, name, email, "isManager") VALUES ($1,$2,$3,$4)',
+        [newId, name.trim(), email.trim().toLowerCase(), !!is_manager]
       );
       return getStaff(req, res);
     } catch(e){
@@ -689,17 +1062,28 @@ async function createStaff(req, res) {
 }
 
 async function updateStaff(req, res) {
-  if (req.method !== 'POST') { /* 405 */ }
+  if (req.method !== 'POST' && req.method !== 'PUT') {
+    res.writeHead(405, {'Content-Type':'application/json'});
+    return res.end(JSON.stringify({ error:'Method Not Allowed' }));
+  }
   let body=''; req.on('data',c=>body+=c); req.on('end', async () => {
     try {
-      const { id, name, is_manager } = JSON.parse(body || '{}');
+      const { id, name, email, is_manager } = JSON.parse(body || '{}');
       if (id == null || !name || !name.trim()) {
         res.writeHead(400, {'Content-Type':'application/json'});
         return res.end(JSON.stringify({ error:'id and name required' }));
       }
+      if (email != null && !String(email).trim()) {
+        res.writeHead(400, {'Content-Type':'application/json'});
+        return res.end(JSON.stringify({ error:'Email cannot be empty' }));
+      }
+      // If email is undefined, keep existing email
+      const current = await pool.query('SELECT email FROM employee WHERE id=$1', [id]);
+      const nextEmail = (email == null ? current.rows[0]?.email : String(email).trim().toLowerCase());
+
       await pool.query(
-        'UPDATE employee SET name=$1, "isManager"=$2 WHERE id=$3',
-        [name.trim(), !!is_manager, id]
+        'UPDATE employee SET name=$1, email=$2, "isManager"=$3 WHERE id=$4',
+        [name.trim(), nextEmail, !!is_manager, id]
       );
       return getStaff(req, res);
     } catch(e){
@@ -711,7 +1095,10 @@ async function updateStaff(req, res) {
 }
 
 async function deleteStaff(req, res) {
-  if (req.method !== 'POST') { /* 405 */ }
+  if (req.method !== 'POST' && req.method !== 'DELETE') {
+    res.writeHead(405, {'Content-Type':'application/json'});
+    return res.end(JSON.stringify({ error:'Method Not Allowed' }));
+  }
   let body=''; req.on('data',c=>body+=c); req.on('end', async () => {
     try {
       const { id } = JSON.parse(body || '{}');
@@ -719,6 +1106,16 @@ async function deleteStaff(req, res) {
         res.writeHead(400, {'Content-Type':'application/json'});
         return res.end(JSON.stringify({ error:'id required' }));
       }
+      // Prevent deleting the last remaining manager
+      const mgrCountRes = await pool.query('SELECT COUNT(*)::int AS c FROM employee WHERE "isManager" = true');
+      const targetRes = await pool.query('SELECT "isManager" AS is_manager FROM employee WHERE id=$1', [id]);
+      const targetIsManager = targetRes.rows[0]?.is_manager === true;
+      const mgrCount = mgrCountRes.rows[0]?.c ?? 0;
+      if (targetIsManager && mgrCount <= 1) {
+        res.writeHead(400, {'Content-Type':'application/json'});
+        return res.end(JSON.stringify({ error:'Cannot delete the last manager' }));
+      }
+
       await pool.query('DELETE FROM employee WHERE id=$1', [id]);
       return getStaff(req, res);
     } catch(e){

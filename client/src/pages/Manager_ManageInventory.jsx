@@ -54,8 +54,10 @@ export default function ManagerManageInventory() {
         return;
       }
 
-      // Validate that all fields (except 'id') are provided
-      const keys = Object.keys(inventory[0]).filter((k) => k !== "id");
+      // Validate that all fields (except 'id' and computed fields) are provided
+      const keys = Object.keys(inventory[0]).filter(
+        (k) => k !== "id" && k !== "isLow"
+      );
       for (const k of keys) {
         const val = newItemValues[k];
         if (val === undefined || val === null || String(val).trim() === "") {
@@ -145,7 +147,12 @@ export default function ManagerManageInventory() {
     }
   };
 
-  const isLowStock = (quantity) => quantity <= 10;
+  // Prefer backend `isLow` if present, fallback to qty <= 10
+  const isLowStock = (row) => {
+    const qty = Number(row?.quantity);
+    if (row && typeof row.isLow === "boolean") return row.isLow;
+    return !isNaN(qty) && qty <= 10;
+  };
 
   return (
     <>
