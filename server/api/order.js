@@ -14,6 +14,7 @@ export function handleOrder(req, res) {
     if (url.endsWith('/id')) return nextOrderId(req, res);
     if (url.endsWith('/itemId')) return nextOrderItemId(req, res);
     if (url.endsWith('/checkout')) return checkout(req, res);
+    if (url.endsWith('/feedback')) return sendFeedback(req, res);
 
     res.writeHead(404, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ error: 'URL not Found' }));
@@ -308,4 +309,34 @@ async function getItemInventoryUsage({item}) {
     console.error('Failed to calculate inventory usage.');
     console.error(err);
   }
+}
+
+//sends user feedback to the database
+async function sendFeedback(req, res) {
+  //manually parse feedback data
+  let body = '';
+
+  req.on('data', chunk => {
+    body += chunk.toString();
+  });
+
+  req.on('end', async () => {
+    try {
+      const { rating, comments } = JSON.parse(body);
+      const currentDate = new Date();
+
+      await pool.query(
+        `INSERT INTO Feedback (orderdate, rating, comments)
+          VALUES ($1, $2, $3)`,
+        [currentDate, rating, comments]
+      );
+
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: true }));
+    } catch (err) {
+      console.error(err);
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: false, error: err.message }));
+    }
+  });
 }
