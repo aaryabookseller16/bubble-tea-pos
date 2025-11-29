@@ -7,9 +7,9 @@ import '../styles/customer-start.css';
 
 export default function Numpad({ onInput, onBackspace, onSubmit }) {
     const buttons = [
-        "1", "2", "3",
-        "4", "5", "6",
         "7", "8", "9",
+        "4", "5", "6",
+        "1", "2", "3",
         "0"
     ];
 

@@ -5,7 +5,7 @@
  */
 
 import { useEffect, useState } from 'react';
-import {Link} from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { getMenuItems } from '../services/menuService';
 import { getNextOrderId, getNextOrderItemId } from '../services/orderService';
 import '../styles/menu.css';
@@ -15,6 +15,8 @@ import OrderItemList from '../components/OrderItemList';
 import Blur from '../components/Blur';
 
 export default function CustomerMenu() {
+  const location = useLocation();
+
   const [menuItems, setMenuItems] = useState([]);
   const [itemOpen, setItemOpen] = useState(false);
   const [itemListOpen, setItemListOpen] = useState(false);  
@@ -89,7 +91,13 @@ export default function CustomerMenu() {
     ) : (
       <Link 
         to="/customerCheckout" 
-        state={{order: { orderId: orderId }, orderItems: orderItems}} 
+        state={
+          {order: { 
+            orderId: orderId, 
+            customerId: location.state.customerId ? location.state.customerId : -1 
+          }, 
+          orderItems: orderItems}
+        } 
         disabled={orderItems.length === 0}
         className="checkout-button">
         Checkout ${orderItems.reduce((sum, oi) => {return sum + oi.totalPrice; }, 0)}
