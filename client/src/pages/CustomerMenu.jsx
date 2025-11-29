@@ -94,7 +94,7 @@ export default function CustomerMenu() {
         state={
           {order: { 
             orderId: orderId, 
-            customerId: location.state.customerId ? location.state.customerId : -1 
+            customerId: location.state?.customerId ?? -1 
           }, 
           orderItems: orderItems}
         } 

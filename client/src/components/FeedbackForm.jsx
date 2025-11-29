@@ -20,7 +20,7 @@ export default function FeedbackForm() {
 
     const handleSubmitFeedback = () => {
         sendFeedback({rating: value, comments: text});
-        window.location.href = '/customerMenu';
+        window.location.href = '/customerStart';
     }
 
     return (
@@ -85,7 +85,7 @@ export default function FeedbackForm() {
                 Your responses are anonymous and help us improve our system. Thank you for taking the time to give us feedback!
             </p>
 
-            <Link to="/customerMenu" className='feedback-exit'>
+            <Link to="/customerStart" className='feedback-exit'>
                 No thanks, maybe next time 
             </Link>
         </div>
