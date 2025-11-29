@@ -47,6 +47,7 @@ export default function CashierCheckout() {
         if (customer.id !== -1) {
             //TODO 
             console.log("Found customer");
+            setRewardsOpen(false);
         }
         //new customer, prompt cashier to register them
         else {
