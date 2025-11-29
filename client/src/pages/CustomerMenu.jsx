@@ -18,7 +18,6 @@ export default function CustomerMenu() {
   const [menuItems, setMenuItems] = useState([]);
   const [itemOpen, setItemOpen] = useState(false);
   const [itemListOpen, setItemListOpen] = useState(false);  
-  const [order, setOrder] = useState([]);
   const [orderId, setOrderId] = useState(-1);
   const [orderItems, setOrderItems] = useState([]);
   const [nextOrderItemId, setNextOrderItemId] = useState(0); 

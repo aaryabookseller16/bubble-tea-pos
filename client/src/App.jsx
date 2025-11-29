@@ -2,6 +2,7 @@ import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 
 // Customer views
 import Homepage from './pages/Homepage';
+import CustomerStart from './pages/CustomerStart';
 import CustomerMenu from './pages/CustomerMenu';
 import CustomerCheckout from './pages/CustomerCheckout';
 
@@ -34,6 +35,7 @@ export default function App() {
         <Route path="/" element={<Homepage/>} />
         <Route path="/customerMenu" element={<CustomerMenu />} />
         <Route path="/customerCheckout" element={<CustomerCheckout />} />
+        <Route path="/customerStart" element={<CustomerStart />} />
 
         {/* Cashier flows */}
         <Route path="/cashierMenu" element={<CashierMenu />} />

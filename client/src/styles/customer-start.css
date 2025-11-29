@@ -1,0 +1,32 @@
+.numpad-container {
+    width: 260px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin: 0 auto;
+    padding: 10px;
+    background-color: #37d;    
+}
+
+.numpad-btn {
+    background: #f1f1f1;
+    border: none;
+    border-radius: 50%;
+    width: 70px;
+    height: 70px;
+    font-size: 26px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.15s ease;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+}
+
+.numpad-btn:active {
+    transform: scale(0.95);
+    background: #e6e6e6;
+}
+
+.numpad-btn.special {
+    background: #d7ebff;
+    font-size: 24px;
+}
