@@ -4,6 +4,7 @@
  * Author: Henry Hoover
  */
 
+import { handleCustomer } from './customer.js';
 import { handleMenu } from './menu.js';
 import { handleOrder } from './order.js';
 import { handleManager } from './manager.js';
@@ -33,6 +34,7 @@ export function routeRequest(req, res) {
   if (pathname.startsWith('/auth') || pathname.startsWith('/api/auth')) {
     return handleAuth(req, res);
   }
+  if (pathname.startsWith('/api/customer')) return handleCustomer(req, res);
   if (pathname.startsWith('/api/menu')) return handleMenu(req, res);
   if (pathname.startsWith('/api/order')) return handleOrder(req, res);
 

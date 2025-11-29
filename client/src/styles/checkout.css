@@ -140,3 +140,26 @@ Feedback Form Styles
     right: 20px;
     font-size: 20px;
 }
+
+.name-container {
+    background-color: #ddd;
+    left: 50%;
+    top: 50%;
+
+    width: 500px;
+    height: 200px;
+
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    isolation: isolate;
+    z-index: 900;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+
+    border-radius: 15px;
+}

@@ -80,8 +80,9 @@ html, body {
   position: relative;
   top: 68%;
   right: 2.67%;
-  height: 13%;
+  height: 21%;
   width: 25%;
+  resize: none;
 }
 
 .add-item-button {

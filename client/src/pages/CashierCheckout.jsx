@@ -1,11 +1,21 @@
 import { useState, useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { sendOrder } from '../services/orderService'
+import { findCustomer, registerCustomer } from '../services/customerService'
+import Blur from '../components/Blur'
+import Numpad from '../components/Numpad'
+import TextField from '../components/TextField'
 
 export default function CashierCheckout() {
     const location = useLocation()
     const order = location.state.order;
     const orderItems = location.state.orderItems;
+    
+    //customer phone number (for rewards)
+    const [phoneNumber, setPhoneNumber] = useState('');
+    const [rewardsOpen, setRewardsOpen] = useState(false);
+    const [newCustomer, setNewCustomer] = useState(false);
+    const [customerName, setCustomerName] = useState('Customer');
 
     const calcTotal = () => orderItems.reduce((sum, item) =>
         sum + Number((item.totalPrice)) * 1, 0)
@@ -15,6 +25,43 @@ export default function CashierCheckout() {
         //TODO: Modify to reflect send order status, include success/failure behavior.
         sendOrder({order, orderItems});
         alert('Order placed (simulated). Check console for details.')
+    }
+
+    //helper functions for rewards functionality
+    const handleKeypadPress = (btn) => {
+        setPhoneNumber(prev => prev + btn);
+    };
+
+    const handleKeypadDelete = () => {
+        setPhoneNumber(prev => prev.slice(0, -1));
+    };
+
+    const handleTextChange = (newText) => {
+        setCustomerName(newText);
+    };
+
+    const handleRewards = async () => {
+        const customer = await findCustomer({ phoneNumber });
+
+        //existing customer, display available rewards and information
+        if (customer.id !== -1) {
+            //TODO 
+            console.log("Found customer");
+            setRewardsOpen(false);
+        }
+        //new customer, prompt cashier to register them
+        else {
+            setNewCustomer(true);
+        }
+    }
+
+    //register customer once cashier inputs name
+    const handleRegister = async () => {
+        const customer = await registerCustomer({ name, phoneNumber });
+        order.customerId = customer.id;
+
+        setNewCustomer(false);
+        setRewardsOpen(false);
     }
 
     return (
@@ -64,7 +111,36 @@ export default function CashierCheckout() {
                 <button onClick={handleCheckout}>
                     Place Order
                 </button>
+
+                <button onClick={() => setRewardsOpen(prev => !prev)}>
+                    Rewards
+                </button>
             </div>
+
+            {rewardsOpen && 
+                <>
+                    <Numpad 
+                        onInput={handleKeypadPress}
+                        onBackspace={handleKeypadDelete}
+                        onSubmit={handleRewards}
+                    />
+                    <p>Phone: { phoneNumber }</p>
+                </>}
+
+            {newCustomer && 
+                <>
+                <Blur />
+                <div className='name-container'>
+                    <h3>Enter customer name.</h3>
+                    <TextField
+                        prompt="Leave blank to continue without name"
+                        onChange={handleTextChange}
+                        style='name-field'
+                    />
+                    <button onClick={handleRegister}>Submit</button>
+                </div>
+                </>
+            }
         </>
     )
 }
