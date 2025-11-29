@@ -1,11 +1,17 @@
 import { useState, useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { sendOrder } from '../services/orderService'
+import { sendOrder, sendFeedback } from '../services/orderService'
+import Blur from '../components/Blur'
+import FeedbackForm from '../components/FeedbackForm'
+import '../styles/checkout.css'
 
 export default function CustomerCheckout() {
     const location = useLocation()
     const order = location.state.order;
     const orderItems = location.state.orderItems;
+
+    const [rewardsOpen, setRewardsOpen] = useState(false);
+    const [feedbackOpen, setFeedbackOpen] = useState(false);
 
     const calcTotal = () => orderItems.reduce((sum, item) =>
         sum + Number((item.totalPrice)) * 1, 0)
@@ -14,7 +20,8 @@ export default function CustomerCheckout() {
         console.log('Place order', { order, orderItems })
         //TODO: Modify to reflect send order status, include success/failure behavior.
         sendOrder({order, orderItems});
-        alert('Order placed (simulated). Check console for details.')
+        alert('Order placed (simulated). Check console for details.');
+        setFeedbackOpen(true);
     }
 
     return (
@@ -65,6 +72,11 @@ export default function CustomerCheckout() {
                     Place Order
                 </button>
             </div>
+
+            <button className='rewards-button' onClick={() => setFeedbackOpen(true)}>TestFeedback</button>
+
+            {feedbackOpen && <Blur />}
+            {feedbackOpen && <FeedbackForm />}
         </>
     )
 }

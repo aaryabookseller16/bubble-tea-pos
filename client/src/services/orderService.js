@@ -45,3 +45,23 @@ export async function sendOrder({order, orderItems}) {
     if (!res.ok) throw new Error('Failed to place order.');
     return await res.json();
 }
+
+//sends feedback from the feedback form to the database
+//contains a number rating 1-5 and user-inputted comments
+export async function sendFeedback({rating, comments}) {
+    const postData = {
+         rating: rating,
+         comments: comments
+     };
+ 
+     const res = await fetch(`${API_URL}/api/order/feedback`, {
+         method: 'POST',
+         headers: {
+             'Content-Type': 'application/json',
+             'Accept': 'application/json'
+         },
+         body: JSON.stringify(postData)
+     });
+     if (!res.ok) throw new Error('Failed to send feedback.');
+     return await res.json();
+}

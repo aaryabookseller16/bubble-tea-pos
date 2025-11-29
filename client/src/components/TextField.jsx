@@ -10,7 +10,7 @@ export default function TextField({prompt, onChange, style, value}) {
     };
 
     return(
-        <input 
+        <textarea 
             type="text"
             placeholder={prompt}
             onChange={handleInputChange} 
