@@ -1,7 +1,7 @@
 /**
  * This file creates the menu view for customers.
  * 
- * Author: Henry Hoover 
+ * Author: Henry Hoover, Suhas Guddeti 
  */
 
 import { useEffect, useState } from 'react';
@@ -9,6 +9,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { getMenuItems } from '../services/menuService';
 import { getNextOrderId, getNextOrderItemId } from '../services/orderService';
 import '../styles/menu.css';
+import '../styles/homepage.css';
 import ItemCustomization from '../components/ItemCustomization';
 import TeaSeriesGrid from '../components/TeaSeriesGrid';
 import OrderItemList from '../components/OrderItemList';
@@ -49,20 +50,27 @@ export default function CustomerMenu() {
   }, [])
 
   return (
-    <>
-    <h1 className="title">Drink Menu</h1>
-    <Link to="/" style={{display:'inline-block', margin:'0.75rem 0', padding:'0.45rem 0.75rem', background:'#6464ff', color:'white', borderRadius:8, textDecoration:'none'}}>Home</Link>
-    
-    {//organize the drinks into series depending on the drink's tea type
-    }
-    <h2 className="series">Black Tea Series</h2>
-    <TeaSeriesGrid menuItems={menuItems} teaId={1} onClick={setItemOpen} />
+    <div className="hp-root">
+      <header className="hp-header" style={{marginBottom: '1rem'}}>
+        <div className="hp-brand">
+          <div className="hp-logo">T21</div>
+          <div className="hp-title">Team 21 Tea</div>
+        </div>
+        <nav className="hp-nav">
+          <Link to="/" className="hp-nav-link">Home</Link>
+          <Link to="/customerCheckout" className="hp-nav-link">Checkout</Link>
+        </nav>
+      </header>
 
-    <h2 className="series">Green Tea Series</h2>
-    <TeaSeriesGrid menuItems={menuItems} teaId={2} onClick={setItemOpen} />
+      <main>
+        <h2 className="series">Black Tea Series</h2>
+        <TeaSeriesGrid menuItems={menuItems} teaId={1} onClick={setItemOpen} />
 
-    <h2 className="series">Oolong Tea Series</h2>
-    <TeaSeriesGrid menuItems={menuItems} teaId={3} onClick={setItemOpen} />
+        <h2 className="series">Green Tea Series</h2>
+        <TeaSeriesGrid menuItems={menuItems} teaId={2} onClick={setItemOpen} />
+
+        <h2 className="series">Oolong Tea Series</h2>
+        <TeaSeriesGrid menuItems={menuItems} teaId={3} onClick={setItemOpen} />
 
     <button 
       className="edit-order-button" 
@@ -109,6 +117,7 @@ export default function CustomerMenu() {
         Checkout ${Number(orderItems.reduce((sum, oi) => {return sum + oi.totalPrice; }, 0)).toFixed(2)}
       </Link>
     )}
-    </>
+      </main>
+    </div>
   );
 }
