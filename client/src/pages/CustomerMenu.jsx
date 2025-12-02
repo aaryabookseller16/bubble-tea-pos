@@ -20,8 +20,14 @@ export default function CustomerMenu() {
   const [menuItems, setMenuItems] = useState([]);
   const [itemOpen, setItemOpen] = useState(false);
   const [itemListOpen, setItemListOpen] = useState(false);  
-  const [orderId, setOrderId] = useState(-1);
-  const [orderItems, setOrderItems] = useState([]);
+
+  //obtain information from location if returning from checkout page
+  const [order, setOrder] = useState({
+    orderId: location.state?.orderId || -1,
+    employeeId: location.state?.employeeId || location.state?.order?.employeeId || -1,
+    customerId: location.state?.customerId || location.state?.order?.customerId || 1
+  });
+  const [orderItems, setOrderItems] = useState(location.state?.orderItems || []);
   const [nextOrderItemId, setNextOrderItemId] = useState(0); 
 
   //load full menu and orderId once on mount
@@ -34,7 +40,10 @@ export default function CustomerMenu() {
 
     async function loadOrderId() {
       const id = await getNextOrderId();
-      setOrderId(id.nextId);
+      setOrder(prev => ({
+        ...prev,
+        orderId: id.nextId
+      }));
     }
     loadOrderId();
   }, [])
@@ -67,7 +76,7 @@ export default function CustomerMenu() {
     {(itemOpen || itemListOpen) && <Blur />}
     {itemOpen && <ItemCustomization 
         item={itemOpen} 
-        orderId={orderId} 
+        orderId={order.orderId} 
         orderItemId={nextOrderItemId} 
         onExit={setItemOpen} 
         onSuccess={(newItem) => {
@@ -92,15 +101,12 @@ export default function CustomerMenu() {
       <Link 
         to="/customerCheckout" 
         state={
-          {order: { 
-            orderId: orderId, 
-            customerId: location.state?.customerId ?? -1 
-          }, 
+          {order: order, 
           orderItems: orderItems}
         } 
         disabled={orderItems.length === 0}
         className="checkout-button">
-        Checkout ${orderItems.reduce((sum, oi) => {return sum + oi.totalPrice; }, 0)}
+        Checkout ${Number(orderItems.reduce((sum, oi) => {return sum + oi.totalPrice; }, 0)).toFixed(2)}
       </Link>
     )}
     </>

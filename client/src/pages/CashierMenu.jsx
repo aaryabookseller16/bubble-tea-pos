@@ -5,7 +5,7 @@
  */
 
 import { useEffect, useState } from 'react';
-import {Link} from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { getMenuItems } from '../services/menuService';
 import { getNextOrderId, getNextOrderItemId } from '../services/orderService';
 import '../styles/menu.css';
@@ -15,12 +15,18 @@ import OrderItemList from '../components/OrderItemList';
 import Blur from '../components/Blur';
 
 export default function CashierMenu() {
+  const location = useLocation();
+
   const [menuItems, setMenuItems] = useState([]);
   const [itemOpen, setItemOpen] = useState(false);
   const [itemListOpen, setItemListOpen] = useState(false);  
-  const [order, setOrder] = useState([]);
-  const [orderId, setOrderId] = useState(-1);
-  const [orderItems, setOrderItems] = useState([]);
+  const [order, setOrder] = useState({
+    orderId: location.state?.orderId || -1,
+    employeeId: location.state?.employeeId || -1,
+    customerId: location.state?.customerId || -1
+  });
+
+  const [orderItems, setOrderItems] = useState(location.state?.orderItems || []);
   const [nextOrderItemId, setNextOrderItemId] = useState(0); 
 
   //load full menu and orderId once on mount
@@ -33,9 +39,13 @@ export default function CashierMenu() {
 
     async function loadOrderId() {
       const id = await getNextOrderId();
-      setOrderId(id.nextId);
+      setOrder(prev => ({
+        ...prev,
+        orderId: id.nextId
+      }));
     }
     loadOrderId();
+    
   }, [])
 
   //update edit order and checkout buttons when order items change
@@ -70,7 +80,7 @@ export default function CashierMenu() {
     {(itemOpen || itemListOpen) && <Blur />}
     {itemOpen && <ItemCustomization 
         item={itemOpen} 
-        orderId={orderId} 
+        orderId={order.orderId} 
         orderItemId={nextOrderItemId} 
         onExit={setItemOpen} 
         onSuccess={(newItem) => {
@@ -94,10 +104,10 @@ export default function CashierMenu() {
     ) : (
       <Link 
         to="/cashierCheckout" 
-        state={{order: { orderId: orderId }, orderItems: orderItems}} 
+        state={{order: order, orderItems: orderItems}} 
         disabled={orderItems.length === 0}
         className="checkout-button">
-        Checkout ${orderItems.reduce((sum, oi) => {return sum + oi.totalPrice; }, 0)}
+        Checkout ${Number(orderItems.reduce((sum, oi) => {return sum + oi.totalPrice; }, 0)).toFixed(2)}
       </Link>
     )}
     
