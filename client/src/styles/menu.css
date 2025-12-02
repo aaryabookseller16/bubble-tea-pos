@@ -31,13 +31,26 @@ html, body {
 
 .series {
   border-radius: 10px;
-  background-color: #efefef;
   color: #111;
   margin-top: 20px;
   width: 100%;
   font-size: 20px;
   padding: 10px 12px;
   box-shadow: 0 6px 18px rgba(20,20,60,0.03);
+  background: linear-gradient(90deg, #fafafa, #f3f6ff);
+}
+
+.series-black {
+  background: linear-gradient(90deg, #fff7ed 0%, #ffe6b8 100%);
+  color: #2b2a2a;
+}
+.series-green {
+  background: linear-gradient(90deg, #f6fff6 0%, #d6f6d9 100%);
+  color: #134214;
+}
+.series-oolong {
+  background: linear-gradient(90deg, #ebf0f6 0%, #908afc 100%);
+  color: #23213a;
 }
 
 .menu-card {
@@ -116,7 +129,7 @@ html, body {
   align-items: center;
 
   position: fixed;
-  bottom: 0;
+  bottom: 24px;
   left: 50%;
   transform: translateX(-50%);
 
@@ -144,7 +157,7 @@ html, body {
 
 .disabled-link {
   position: fixed;
-  bottom: 0;
+  bottom: 24px;
   left: 50%;
   transform: translateX(-50%);
 

@@ -63,13 +63,13 @@ export default function CustomerMenu() {
       </header>
 
       <main>
-        <h2 className="series">Black Tea Series</h2>
+  <h2 className="series series-black">Black Tea Series</h2>
         <TeaSeriesGrid menuItems={menuItems} teaId={1} onClick={setItemOpen} />
 
-        <h2 className="series">Green Tea Series</h2>
+  <h2 className="series series-green">Green Tea Series</h2>
         <TeaSeriesGrid menuItems={menuItems} teaId={2} onClick={setItemOpen} />
 
-        <h2 className="series">Oolong Tea Series</h2>
+  <h2 className="series series-oolong">Oolong Tea Series</h2>
         <TeaSeriesGrid menuItems={menuItems} teaId={3} onClick={setItemOpen} />
 
     <button 
