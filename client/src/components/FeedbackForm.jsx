@@ -4,13 +4,15 @@
  * Author: Henry Hoover
  */
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { sendFeedback } from '../services/orderService'
 import '../styles/checkout.css'
 import TextField from './TextField'
 import { ToggleButton, ToggleButtonGroup } from '@mui/material'
 
 export default function FeedbackForm() {
+    const navigate = useNavigate(); 
+
     const [value, setValue] = useState(null);
     const [text, setText] = useState('');
 
@@ -20,7 +22,7 @@ export default function FeedbackForm() {
 
     const handleSubmitFeedback = () => {
         sendFeedback({rating: value, comments: text});
-        window.location.href = '/customerStart';
+        navigate("/customerStart");
     }
 
     return (
