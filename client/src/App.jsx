@@ -23,7 +23,9 @@ import ManagerRoute from './components/ManagerRoute.jsx';
 import ManagerMenuAudit from './pages/Manager_MenuAudit';
 import ManagerInventoryMovement from './pages/Manager_InventoryMovement';
 
+import ThemeToggle from './components/ThemeToggle';
 import './App.css';
+import './styles/high-contrast.css';
 import MenuBoard from './pages/MenuBoard';
 import GoogleTranslate from "./services/GoogleTranslate";
 
@@ -31,6 +33,7 @@ export default function App() {
   return (
     <Router>
       <GoogleTranslate />
+      <ThemeToggle />
       <Routes>
         <Route path="/" element={<Homepage/>} />
         <Route path="/customerMenu" element={<CustomerMenu />} />
