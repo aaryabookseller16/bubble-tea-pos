@@ -75,6 +75,14 @@ html, body {
   grid-template-columns: 1fr 340px;
   gap: 2rem; 
   align-items: start;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.cashier-menu {
+  min-width: 0;
+  overflow: hidden;
 }
 
 .cashier-panel {
@@ -97,14 +105,14 @@ html, body {
 .summary-empty { color: var(--muted); padding: 0.5rem 0; }
 .summary-total { margin-top:0.5rem; font-size:1.05rem; display:flex; justify-content:space-between; align-items:center; }
 
-.panel-actions { margin-top: 0.6rem; display:flex; flex-direction:column; gap:0.5rem }
-.panel-button { width:100%; padding:0.6rem; border-radius:10px; background:#f59e0b; color:white; border:none; font-weight:700; cursor:pointer }
+.panel-actions { margin-top: 0.6rem; display:flex; flex-direction:column; gap:0.5rem; width: 100%; }
+.panel-button { width:100%; padding:0.6rem; border-radius:10px; background:#f59e0b; color:white; border:none; font-weight:700; cursor:pointer; display: block; }
 .panel-button:disabled { opacity:0.6; cursor:default; background:gray }
 
-.cashier-panel .checkout-button { position: static; transform: none !important; left: auto; bottom: auto; width:100%; height:auto; padding:0.75rem; margin-top:0.75rem; }
+.cashier-panel .checkout-button { position: static; transform: none !important; left: auto; bottom: auto; display: block; width:100%; height:auto; padding:0.75rem; margin-top:0.75rem; text-align: center; box-sizing: border-box; }
 .cashier-panel .checkout-button:hover { transform: none !important; box-shadow: 0 12px 30px rgba(79,70,229,0.18); }
 
-.cashier-panel .disabled-link { position: static; transform: none; left: auto; bottom: auto; width:100%; height:auto; padding:0.75rem; margin-top:0.75rem }
+.cashier-panel .disabled-link { position: static; transform: none; left: auto; bottom: auto; display: block; width:100%; height:auto; padding:0.75rem; margin-top:0.75rem; text-align: center; box-sizing: border-box; }
 
 
 .menu-card h4 {
