@@ -13,132 +13,214 @@ Feedback Form Styles
 **/
 
 .feedback-pane {
-    width: 100vw;
-    height: 35vw;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    background-color: #bbb;
-    z-index: 801;
-
     position: fixed;
-    isolation: isolate;
-    align-items: center;
-
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 90%;
+    max-width: 700px;
+    max-height: 90vh;
+    background: linear-gradient(180deg, #ffffff 0%, #fbfbff 100%);
+    border-radius: 16px;
+    box-shadow: 0 30px 80px rgba(15,23,42,0.15);
+    border: 1px solid rgba(0,0,0,0.06);
+    z-index: 1100;
     display: flex;
     flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5rem;
+    padding: 2rem;
+    overflow-y: auto;
 }
 
 .feedback-buttons {
     border: none;
     padding: 0;
     display: flex;
-    gap: 15px;
-    margin: 15px;
+    gap: 0.75rem;
+    margin: 0.5rem 0;
     align-items: center;
     justify-content: center;
+    flex-wrap: wrap;
+    width: 100%;
 }
 
 .btn-inner {
     display: flex;
     flex-direction: column;
     align-items: center;
+    gap: 0.3rem;
 }
 
 .emoji {
-    font-size: 28px;
+    font-size: 32px;
     display: block;
 }
 
 .label {
-    font-size: 12px;
-    margin-top: 4px;
-    opacity: 0.9;
+    font-size: 13px;
+    margin-top: 2px;
+    opacity: 1;
     text-transform: none;
+    font-weight: 600;
 }
 
 .btn-red {
     background-color: #d9534f !important;
     color: white !important;
+    padding: 0.75rem !important;
+    border-radius: 10px !important;
+    border: none !important;
+    flex: 1;
+    min-width: 80px;
+    transition: all 0.2s !important;
 }
 .btn-red.Mui-selected {
     background-color: #c9302c !important;
-    outline: 3px solid black;
+    box-shadow: 0 8px 24px rgba(217, 83, 79, 0.25) !important;
+    transform: translateY(-2px);
+    outline: none !important;
 }
 
 .btn-orange {
     background-color: #f0ad4e !important;
     color: white !important;
+    padding: 0.75rem !important;
+    border-radius: 10px !important;
+    border: none !important;
+    flex: 1;
+    min-width: 80px;
+    transition: all 0.2s !important;
 }
 .btn-orange.Mui-selected {
     background-color: #ec971f !important;
-    outline: 3px solid black;
+    box-shadow: 0 8px 24px rgba(240, 173, 78, 0.25) !important;
+    transform: translateY(-2px);
+    outline: none !important;
 }
 
 .btn-yellow {
     background-color: #f7e05e !important;
     color: #333 !important;
+    padding: 0.75rem !important;
+    border-radius: 10px !important;
+    border: none !important;
+    flex: 1;
+    min-width: 80px;
+    transition: all 0.2s !important;
 }
 .btn-yellow.Mui-selected {
     background-color: #f5d333 !important;
-    outline: 3px solid black;
+    box-shadow: 0 8px 24px rgba(245, 211, 51, 0.25) !important;
+    transform: translateY(-2px);
+    outline: none !important;
 }
 
 .btn-lightgreen {
     background-color: #8bd67a !important;
     color: white !important;
+    padding: 0.75rem !important;
+    border-radius: 10px !important;
+    border: none !important;
+    flex: 1;
+    min-width: 80px;
+    transition: all 0.2s !important;
 }
 .btn-lightgreen.Mui-selected {
     background-color: #70c85d !important;
-    outline: 3px solid black;
+    box-shadow: 0 8px 24px rgba(139, 214, 122, 0.25) !important;
+    transform: translateY(-2px);
+    outline: none !important;
 }
 
 .btn-green {
     background-color: #5cb85c !important;
     color: white !important;
+    padding: 0.75rem !important;
+    border-radius: 10px !important;
+    border: none !important;
+    flex: 1;
+    min-width: 80px;
+    transition: all 0.2s !important;
 }
 .btn-green.Mui-selected {
     background-color: #449d44 !important;
-    outline: 3px solid black;
+    box-shadow: 0 8px 24px rgba(92, 184, 92, 0.25) !important;
+    transform: translateY(-2px);
+    outline: none !important;
 }
 
 .text-input {
-    padding: 4px 8px;
+    padding: 0.75rem;
     vertical-align: top;
     text-align: left;
     box-sizing: border-box;
-    margin: 15px;
-    width: 60%;
-    height: 20%;
-    resize: none;
+    margin: 0.5rem 0;
+    width: 100%;
+    min-height: 100px;
+    resize: vertical;
+    border: 1px solid rgba(0,0,0,0.08);
+    border-radius: 10px;
+    background: #fff;
+    font-family: inherit;
+    font-size: 0.95rem;
+}
+
+.text-input:focus {
+    outline: none;
+    border-color: #6464ff;
+    box-shadow: 0 0 0 3px rgba(100,100,255,0.1);
 }
 
 .submit-button {
-    flex: 0.8;
-    width: 20%;
-    height: 15%;
+    background: linear-gradient(135deg, #6464ff, #7a7aff);
+    color: white;
+    border: none;
+    padding: 0.9rem 2rem;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 1rem;
+    cursor: pointer;
+    box-shadow: 0 8px 22px rgba(100,100,255,0.2);
+    transition: all 0.2s;
+    margin-top: 0.5rem;
+}
+
+.submit-button:hover:not(:disabled) {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 32px rgba(100,100,255,0.3);
 }
 
 .submit-button:disabled {
-    width: 20%;
-    height: 15%;
-    background-color: gray;
+    background: #ccc;
+    color: #999;
+    cursor: not-allowed;
+    box-shadow: none;
 }
 
 .feedback-disclaimer {
-    position: absolute;
-    padding: 10px;
-    bottom: 0;
-    left: 5px;
-    width: 35%;
+    font-size: 0.85rem;
+    color: #666;
+    text-align: center;
+    margin: 0.5rem 0 0;
+    line-height: 1.4;
+    max-width: 100%;
+    padding: 0;
 }
 
 .feedback-exit {
-    position: absolute;
-    padding: 10px;
-    bottom: 10px;
-    right: 20px;
-    font-size: 20px;
+    font-size: 0.9rem;
+    color: #6464ff;
+    text-decoration: none;
+    font-weight: 600;
+    padding: 0.5rem 0;
+    transition: color 0.2s;
+}
+
+.feedback-exit:hover {
+    color: #5050dd;
+    text-decoration: underline;
 }
 
 .name-container {

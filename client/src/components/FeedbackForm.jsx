@@ -28,7 +28,7 @@ export default function FeedbackForm() {
     return (
       <>
         <div className='feedback-pane'>
-            <h1>How was your experience today?</h1>
+            <h1 style={{ margin: '0 0 1rem 0', fontSize: '1.5rem', color: '#111' }}>How was your experience today?</h1>
             <ToggleButtonGroup 
                 value={value}
                 exclusive
