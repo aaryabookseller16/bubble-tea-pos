@@ -62,62 +62,76 @@ export default function CustomerMenu() {
         </nav>
       </header>
 
-      <main>
-  <h2 className="series series-black">Black Tea Series</h2>
-        <TeaSeriesGrid menuItems={menuItems} teaId={1} onClick={setItemOpen} />
+      <main className="cashier-layout">
+        <section className="cashier-menu">
+          <h2 className="series series-black">Black Tea Series</h2>
+          <TeaSeriesGrid menuItems={menuItems} teaId={1} onClick={setItemOpen} />
 
-  <h2 className="series series-green">Green Tea Series</h2>
-        <TeaSeriesGrid menuItems={menuItems} teaId={2} onClick={setItemOpen} />
+          <h2 className="series series-green">Green Tea Series</h2>
+          <TeaSeriesGrid menuItems={menuItems} teaId={2} onClick={setItemOpen} />
 
-  <h2 className="series series-oolong">Oolong Tea Series</h2>
-        <TeaSeriesGrid menuItems={menuItems} teaId={3} onClick={setItemOpen} />
+          <h2 className="series series-oolong">Oolong Tea Series</h2>
+          <TeaSeriesGrid menuItems={menuItems} teaId={3} onClick={setItemOpen} />
+        </section>
 
-    <button 
-      className="edit-order-button" 
-      onClick={() => setItemListOpen(true)} 
-      disabled={orderItems.length === 0}>
-        Edit Order ({orderItems.length})
-    </button>
-    
-    {//open item customization pane if an item has been clicked, passing order information
-    }
-    {(itemOpen || itemListOpen) && <Blur />}
-    {itemOpen && <ItemCustomization 
-        item={itemOpen} 
-        orderId={order.orderId} 
-        orderItemId={nextOrderItemId} 
-        onExit={setItemOpen} 
-        onSuccess={(newItem) => {
-          setOrderItems([...orderItems, newItem]); 
-          setNextOrderItemId(prev => prev + 1);
-        }}/>}
-
-    {//open edit order view if the edit order button is clicked
-    }
-    {itemListOpen && <OrderItemList 
-      orderItems={orderItems} 
-      onExit={setItemListOpen}
-      setOrderItems={setOrderItems}/>}
-
-    <br></br>
-    
-    {//only enable checkout once items are in the cart
-    }
-    {orderItems.length === 0 ? (
-      <button disabled className="disabled-link">Checkout</button>
-    ) : (
-      <Link 
-        to="/customerCheckout" 
-        state={
-          {order: order, 
-          orderItems: orderItems}
-        } 
-        disabled={orderItems.length === 0}
-        className="checkout-button">
-        Checkout ${Number(orderItems.reduce((sum, oi) => {return sum + oi.totalPrice; }, 0)).toFixed(2)}
-      </Link>
-    )}
+        <aside className="cashier-panel">
+          <div className="order-summary">
+            <h3>Current Order</h3>
+            <div className="summary-meta">Items: <strong>{orderItems.length}</strong></div>
+            <div className="summary-list">
+              {orderItems.length === 0 ? (
+                <div className="summary-empty">No items yet...</div>
+              ) : (
+                orderItems.slice(0, 6).map((oi, idx) => (
+                  <div key={idx} className="summary-item">
+                    {oi.menuItem?.name || oi.name || 'Item'}
+                    <span className="summary-price">${Number(oi.totalPrice).toFixed(2)}</span>
+                  </div>
+                ))
+              )}
+            </div>
+            {orderItems.length > 0 && <div className="summary-total">Total: <strong>${Number(orderItems.reduce((sum, oi) => sum + oi.totalPrice, 0)).toFixed(2)}</strong></div>}
+            <div className="panel-actions">
+              <button 
+                className="panel-button" 
+                onClick={() => setItemListOpen(true)} 
+                disabled={orderItems.length === 0}>
+                Edit Order
+              </button>
+              {orderItems.length === 0 ? (
+                <button disabled className="disabled-link">Checkout</button>
+              ) : (
+                <Link 
+                  to="/customerCheckout" 
+                  state={{ order: order, orderItems: orderItems }}
+                  className="checkout-button">
+                  Checkout ${Number(orderItems.reduce((sum, oi) => sum + oi.totalPrice, 0)).toFixed(2)}
+                </Link>
+              )}
+            </div>
+          </div>
+        </aside>
       </main>
+
+      {//open item customization pane if an item has been clicked, passing order information
+      }
+      {(itemOpen || itemListOpen) && <Blur />}
+      {itemOpen && <ItemCustomization 
+          item={itemOpen} 
+          orderId={order.orderId} 
+          orderItemId={nextOrderItemId} 
+          onExit={setItemOpen} 
+          onSuccess={(newItem) => {
+            setOrderItems([...orderItems, newItem]); 
+            setNextOrderItemId(prev => prev + 1);
+          }}/>}
+
+      {//open edit order view if the edit order button is clicked
+      }
+      {itemListOpen && <OrderItemList 
+        orderItems={orderItems} 
+        onExit={setItemListOpen}
+        setOrderItems={setOrderItems}/>}
     </div>
   );
 }
