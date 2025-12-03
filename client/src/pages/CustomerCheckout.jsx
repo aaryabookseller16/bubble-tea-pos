@@ -73,7 +73,7 @@ export default function CustomerCheckout() {
                 </button>
             </div>
 
-            <button className='rewards-button' onClick={() => setFeedbackOpen(true)}>TestFeedback</button>
+            <button className='rewards-button' onClick={() => setFeedbackOpen(true)}>Feedback</button>
 
             {feedbackOpen && <Blur />}
             {feedbackOpen && <FeedbackForm />}
