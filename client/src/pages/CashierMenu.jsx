@@ -87,7 +87,19 @@ export default function CashierMenu() {
                 <div className="summary-empty">No items yet. Add items from the menu.</div>
               ) : (
                 orderItems.slice(0,6).map((oi, idx) => (
-                  <div key={idx} className="summary-item">{oi.menuItem?.name || oi.name || 'Item'} <span className="summary-price">${Number(oi.totalPrice).toFixed(2)}</span></div>
+                  <div key={idx} className="summary-item-detailed">
+                    <div className="summary-item-header">
+                      <strong>{oi.menuItem?.name || oi.name || 'Item'}</strong>
+                      <span className="summary-price">${Number(oi.totalPrice).toFixed(2)}</span>
+                    </div>
+                    <div className="summary-item-details">
+                      <small>Size: {oi.size} | Ice: {oi.ice}% | Sweetness: {oi.sugar}%</small>
+                      {oi.toppings && oi.toppings.length > 0 && (
+                        <small>Toppings: {oi.toppings.map(t => t.name).join(', ')}</small>
+                      )}
+                      {oi.notes && <small>Notes: {oi.notes}</small>}
+                    </div>
+                  </div>
                 ))
               )}
             </div>

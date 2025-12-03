@@ -2,7 +2,7 @@
  * Creates list of buttons of menu items matching the baseteaid.
  * ex. teaId = 1, return buttons for all menu items made with black tea.
  * 
- * Author: Henry Hoover
+ * Author: Henry Hoover, Suhas Guddeti
  */
 
 import '../styles/menu.css';
@@ -10,12 +10,12 @@ import Grid from '@mui/material/Grid';
 
 export default function TeaSeriesGrid({menuItems, teaId, onClick, style=""}) {
     return (
-        <Grid container spacing={2} columns={6} sx={{width: '100%', maxWidth: '100%'}}>
+        <Grid container spacing={2} columns={{xs: 2, sm: 3, md: 4}} sx={{width: '100%', maxWidth: '100%'}}>
           
           {//filter to only include drinks made with the same tea
           }
           {menuItems.filter(function(item) { return item.baseteaid === teaId; }).map(item => (
-            <Grid size={1} key={item.id}>
+            <Grid size={{xs: 1, sm: 1, md: 1}} key={item.id}>
               <button onClick={() => {onClick(item)}} className={`menu-card${style}`} >
                 {//load images only for customers and default to drink0 if no image exists
                 }
