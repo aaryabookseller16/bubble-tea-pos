@@ -70,6 +70,42 @@ html, body {
   min-height: 330px;
 }
 
+.cashier-layout {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 2rem; 
+  align-items: start;
+}
+
+.cashier-panel {
+  background: var(--card);
+  border-radius: 12px;
+  padding: 1rem;
+  box-shadow: 0 12px 30px rgba(15,23,42,0.06);
+  border: 1px solid rgba(15,23,42,0.04);
+  position: sticky;
+  top: 72px;
+  height: fit-content;
+  margin-top: 8px; 
+
+.order-summary h3 { margin: 0 0 0.5rem 0; }
+.summary-meta { color: var(--muted); margin-bottom: 0.5rem; }
+.summary-list { max-height: 220px; overflow-y: auto; margin-bottom: 0.6rem; }
+.summary-item { display:flex; justify-content:space-between; align-items:center; padding:0.45rem; border-radius:8px; background: #fbfbfb; margin-bottom:0.45rem; border:1px solid rgba(0,0,0,0.03); }
+.summary-price { color: var(--muted); font-size:0.95rem; }
+.summary-empty { color: var(--muted); padding: 0.5rem 0; }
+.summary-total { margin-top:0.5rem; font-size:1.05rem; display:flex; justify-content:space-between; align-items:center; }
+
+.panel-actions { margin-top: 0.6rem; display:flex; flex-direction:column; gap:0.5rem }
+.panel-button { width:100%; padding:0.6rem; border-radius:10px; background:#f59e0b; color:white; border:none; font-weight:700; cursor:pointer }
+.panel-button:disabled { opacity:0.6; cursor:default; background:gray }
+
+.cashier-panel .checkout-button { position: static; transform: none; left: auto; bottom: auto; display:inline-block; }
+.cashier-panel .checkout-button:hover { transform: none; box-shadow: 0 12px 30px rgba(79,70,229,0.18); }
+
+.cashier-panel .disabled-link { position: static; transform: none; left: auto; bottom: auto; width:100%; margin-top:0.75rem }
+
+
 .menu-card h4 {
   margin-top: auto;
   margin-bottom: 0px;
