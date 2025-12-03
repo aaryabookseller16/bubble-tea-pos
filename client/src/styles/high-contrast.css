@@ -1,0 +1,419 @@
+html.high-contrast-theme {
+  --accent: #ffff00;
+  --muted: #000;
+  --card: #ffffff;
+  --bg: #000000;
+}
+
+html.high-contrast-theme body {
+  background: #000000;
+  color: #ffff00;
+}
+
+html.high-contrast-theme .title {
+  background: linear-gradient(90deg, #ffff00, #ffff00);
+  color: #000;
+  border: 3px solid #ffff00;
+}
+
+html.high-contrast-theme .series {
+  background: #ffff00;
+  color: #000;
+  border: 2px solid #000;
+}
+
+html.high-contrast-theme .menu-card {
+  background: #ffffff;
+  color: #000;
+  border: 3px solid #ffff00;
+  box-shadow: 0 0 0 3px #ffff00;
+}
+
+html.high-contrast-theme .menu-card h4 {
+  color: #000;
+}
+
+html.high-contrast-theme .cashier-panel {
+  background: #ffffff;
+  border: 3px solid #ffff00;
+  box-shadow: 0 0 0 3px #ffff00;
+}
+
+html.high-contrast-theme .order-summary h3 {
+  color: #000;
+}
+
+html.high-contrast-theme .summary-item {
+  background: #ffff00;
+  color: #000;
+  border: 2px solid #000;
+}
+
+html.high-contrast-theme .summary-price {
+  color: #000;
+}
+
+html.high-contrast-theme .panel-button {
+  background: #ffff00;
+  color: #000;
+  border: 2px solid #000;
+  font-weight: 700;
+}
+
+html.high-contrast-theme .panel-button:disabled {
+  background: #cccccc;
+  color: #000;
+}
+
+html.high-contrast-theme .checkout-button {
+  background: #ffff00;
+  color: #000;
+  border: 3px solid #000;
+  font-weight: 700;
+}
+
+html.high-contrast-theme .checkout-button:hover {
+  background: #ffff00;
+  box-shadow: 0 0 20px #ffff00;
+}
+
+html.high-contrast-theme .item-popup {
+  background: #000000;
+  border: 3px solid #ffff00;
+  color: #ffff00;
+}
+
+html.high-contrast-theme .item-name {
+  color: #ffff00;
+  border-bottom: 3px solid #ffff00;
+}
+
+html.high-contrast-theme .exit-button {
+  background: #ff0000;
+  color: #ffffff;
+  border: 2px solid #000;
+  font-weight: 700;
+}
+
+html.high-contrast-theme .exit-button:hover {
+  background: #ff0000;
+  box-shadow: 0 0 15px #ff0000;
+}
+
+html.high-contrast-theme .customization-section {
+  background: #ffffff;
+  border: 3px solid #ffff00;
+  color: #000;
+}
+
+html.high-contrast-theme .customization-label {
+  color: #000;
+  font-weight: 700;
+}
+
+html.high-contrast-theme .size-prices span {
+  background: #ffff00;
+  color: #000;
+  border: 2px solid #000;
+  font-weight: 700;
+}
+
+html.high-contrast-theme .topping-grid {
+  background: #ffffff;
+  border: 3px solid #ffff00;
+}
+
+html.high-contrast-theme .topping-button {
+  background-color: #ffffff !important;
+  border: 3px solid #000 !important;
+  color: #000 !important;
+}
+
+html.high-contrast-theme .topping-button:hover {
+  background-color: #ffff00 !important;
+  border-color: #000 !important;
+  box-shadow: 0 0 15px #ffff00 !important;
+}
+
+html.high-contrast-theme .topping-button.Mui-selected {
+  background: #ffff00 !important;
+  border-color: #000 !important;
+  color: #000 !important;
+  box-shadow: 0 0 20px #ffff00 !important;
+  font-weight: 700 !important;
+}
+
+html.high-contrast-theme .notes {
+  background: #ffffff;
+  border: 3px solid #ffff00;
+  color: #000;
+}
+
+html.high-contrast-theme .notes:focus {
+  outline: 3px solid #ffff00;
+  box-shadow: 0 0 0 5px #ffff00;
+}
+
+html.high-contrast-theme .add-item-button {
+  background: #ffff00;
+  color: #000;
+  border: 3px solid #000;
+  font-weight: 700;
+}
+
+html.high-contrast-theme .add-item-button:hover {
+  background: #ffff00;
+  box-shadow: 0 0 20px #ffff00;
+}
+
+html.high-contrast-theme .blur {
+  background-color: rgba(0, 0, 0, 0.8);
+}
+
+html.high-contrast-theme .toggle-button-element {
+  background: #ffffff !important;
+  border: 2px solid #000 !important;
+  color: #000 !important;
+  font-weight: 700 !important;
+}
+
+html.high-contrast-theme .toggle-button-element.Mui-selected {
+  background-color: #ffff00 !important;
+  border: 2px solid #000 !important;
+  color: #000 !important;
+  box-shadow: 0 0 15px #ffff00 !important;
+}
+
+html.high-contrast-theme .order-item-list {
+  background: #000000;
+  border: 3px solid #ffff00;
+  color: #ffff00;
+}
+
+html.high-contrast-theme .order-item {
+  background: #ffffff;
+  color: #000;
+  border: 2px solid #ffff00;
+}
+
+html.high-contrast-theme .list-back-button {
+  background: #ff0000;
+  color: #ffffff;
+  border: 2px solid #000;
+  font-weight: 700;
+}
+
+html.high-contrast-theme .edit-item-button {
+  background: #ffff00;
+  color: #000;
+  border: 2px solid #000;
+  font-weight: 700;
+}
+
+html.high-contrast-theme .delete-item-button {
+  background: #ff0000;
+  color: #ffffff;
+  border: 2px solid #000;
+  font-weight: 700;
+}
+
+html.high-contrast-theme .guest-link {
+  background: #ffff00;
+  color: #000;
+  border: 3px solid #000;
+  font-weight: 700;
+}
+
+html.high-contrast-theme .customer-start-container {
+  background: #000000;
+  color: #ffff00;
+}
+
+html.high-contrast-theme .customer-start-header h1 {
+  color: #ffff00;
+  font-size: 2.5rem;
+  text-shadow: 0 0 10px #ffff00;
+}
+
+html.high-contrast-theme .customer-start-header h3 {
+  color: #ffff00;
+}
+
+html.high-contrast-theme .numpad-container {
+  background: #ffffff;
+  border: 3px solid #ffff00;
+}
+
+html.high-contrast-theme .numpad-btn {
+  background: #ffffff;
+  border: 3px solid #000;
+  color: #000;
+  font-weight: 700;
+}
+
+html.high-contrast-theme .numpad-btn:hover {
+  background: #ffff00;
+  border-color: #000;
+  box-shadow: 0 0 15px #ffff00;
+}
+
+html.high-contrast-theme .numpad-btn.special {
+  background: #ffff00;
+  color: #000;
+  border: 3px solid #000;
+  font-weight: 700;
+}
+
+html.high-contrast-theme .name-container {
+  background: #000000;
+  border: 3px solid #ffff00;
+  color: #ffff00;
+}
+
+html.high-contrast-theme .name-container h3 {
+  color: #ffff00;
+}
+
+html.high-contrast-theme .name-field {
+  background: #ffffff;
+  border: 3px solid #ffff00;
+  color: #000;
+}
+
+html.high-contrast-theme .name-submit-btn {
+  background: #ffff00;
+  color: #000;
+  border: 2px solid #000;
+  font-weight: 700;
+}
+
+html.high-contrast-theme .name-submit-btn:hover {
+  box-shadow: 0 0 20px #ffff00;
+}
+
+/* High Contrast button styling */
+.theme-toggle-button {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  padding: 0.75rem 1.5rem;
+  background: linear-gradient(135deg, #6464ff, #7a7aff);
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 0 4px 12px rgba(100,100,255,0.2);
+  z-index: 2000;
+}
+
+.theme-toggle-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(100,100,255,0.3);
+}
+
+html.high-contrast-theme .theme-toggle-button {
+  background: #ffff00;
+  color: #000;
+  border: 2px solid #000;
+  box-shadow: 0 0 15px #ffff00;
+}
+
+html.high-contrast-theme .theme-toggle-button:hover {
+  box-shadow: 0 0 20px #ffff00;
+  transform: scale(1.05);
+}
+
+/* Homepage specific styles */
+html.high-contrast-theme .hp-header {
+  background: #000000;
+  border-bottom: 3px solid #ffff00;
+}
+
+html.high-contrast-theme .hp-nav-link {
+  color: #ffff00;
+  border: 2px solid transparent;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  font-weight: 700;
+  transition: all 0.2s;
+}
+
+html.high-contrast-theme .hp-nav-link:hover {
+  background: #ffff00;
+  color: #000;
+  border-color: #000;
+  box-shadow: 0 0 15px #ffff00;
+}
+
+html.high-contrast-theme .hp-hero-title {
+  color: #ffff00;
+  text-shadow: 0 0 10px #ffff00;
+}
+
+html.high-contrast-theme .hp-hero-sub {
+  color: #ffff00;
+}
+
+html.high-contrast-theme .hp-hero-card {
+  background: #000000;
+  border: 3px solid #ffff00;
+}
+
+html.high-contrast-theme .cta-button {
+  border: 3px solid #000;
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+html.high-contrast-theme .cta-button.primary {
+  background: #ffff00;
+  color: #000;
+}
+
+html.high-contrast-theme .cta-button.primary:hover {
+  background: #ffff00;
+  box-shadow: 0 0 20px #ffff00;
+  transform: translateY(-2px);
+}
+
+html.high-contrast-theme .cta-button.secondary {
+  background: #000;
+  color: #ffff00;
+  border: 3px solid #ffff00;
+}
+
+html.high-contrast-theme .cta-button.secondary:hover {
+  background: #ffff00;
+  color: #000;
+  box-shadow: 0 0 20px #ffff00;
+  transform: translateY(-2px);
+}
+
+html.high-contrast-theme .feature-card {
+  background: #ffffff;
+  border: 3px solid #ffff00;
+  color: #000;
+}
+
+html.high-contrast-theme .feature-card h4 {
+  color: #000;
+}
+
+html.high-contrast-theme .feature-desc {
+  color: #000;
+}
+
+html.high-contrast-theme .feature-icon {
+  color: #000;
+  font-weight: 700;
+  border: 2px solid #000;
+}
+
+html.high-contrast-theme .hp-footer {
+  background: #000000;
+  border-top: 3px solid #ffff00;
+  color: #ffff00;
+}

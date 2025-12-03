@@ -25,58 +25,63 @@ export default function CustomerCheckout() {
     }
 
     return (
-        <>
-            <h2>Order Details</h2>
-            <p><strong>Order ID:</strong> {order.orderId ?? order.id ?? '—'}</p>
+        <div className="checkout-container">
+            <div className="checkout-header">
+                <h2>Order Details</h2>
+                <p><strong>Order ID:</strong> {order.orderId ?? order.id ?? '—'}</p>
+            </div>
 
             {orderItems.length === 0 ? (
-                <p>No items in order.</p>
+                <p style={{ textAlign: 'center', fontSize: '1.1rem' }}>No items in order.</p>
             ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                    <ul style={{ listStyle: 'none', padding: 0, margin: 0, width: '100%', maxWidth: 540 }}>
+                <>
+                    <ul className="order-items-list">
                         {orderItems.map((it, idx) => (
-                            <li key={idx} style={{ marginBottom: 10 }}>
-                                <div>
-                                    <strong>{it.menuItem.name}</strong>
-                                    <div style={{ fontSize: 13, color: '#666' }}>
-                                        ${Number(it.totalPrice).toFixed(2)}
-                                    </div>
+                            <li key={idx} className="checkout-item">
+                                <div className="checkout-item-name">{it.menuItem.name}</div>
+                                <div className="checkout-item-details">
+                                    <span>{Number(it.quantity ?? it.qty ?? 1)} × ${Number(it.menuItem.price).toFixed(2)}</span>
+                                    <span>=</span>
+                                    <span>${(Number(it.menuItem.price) * Number(it.quantity ?? it.qty ?? 1)).toFixed(2)}</span>
+                                    {it.size && <span>• Size: {it.size}</span>}
+                                    {it.sugar !== undefined && <span>• Sugar: {it.sugar}</span>}
+                                    {it.ice !== undefined && <span>• Ice: {it.ice}</span>}
+                                    {it.notes && <span>• Notes: {it.notes}</span>}
+                                    {Array.isArray(it.toppings) && it.toppings.length > 0 && (
+                                        <span>• Extras: {it.toppings.map(t => {
+                                            const name = typeof t === 'string' ? t : t?.name ?? '';
+                                            const price = typeof t === 'object' && t?.price != null ? ` ($${Number(t.price).toFixed(2)})` : '';
+                                            return name + price;
+                                        }).filter(Boolean).join(', ')}</span>
+                                    )}
                                 </div>
-                                <div style={{ fontSize: 13, color: '#444', marginLeft: 8 }}>
-                                    {Number(it.quantity ?? it.qty ?? 1)} × ${Number(it.menuItem.price).toFixed(2)} = ${(Number(it.menuItem.price) * Number(it.quantity ?? it.qty ?? 1)).toFixed(2)}
-                                    {it.size && <span> • Size: {it.size}</span>}
-                                    {it.sugar !== undefined && <span> • Sugar: {it.sugar}</span>}
-                                    {it.ice !== undefined && <span> • Ice: {it.ice}</span>}
-                                    {it.notes !== undefined && <span> • Notes: {it.notes}</span>}
-                                    {<br/>}
-                                    {Array.isArray(it.toppings) && it.toppings.length > 0 && <span> • Extras: {it.toppings.map(t => {
-                                        const name = typeof t === 'string' ? t : t?.name ?? '';
-                                        const price = typeof t === 'object' && t?.price != null ? ` ($${Number(t.price).toFixed(2)})` : '';
-                                        return name + price;
-                                        }).filter(Boolean).join(', ')}</span>}  
+                                <div className="checkout-item-price">
+                                    Total: ${Number(it.totalPrice).toFixed(2)}
                                 </div>
                             </li>
                         ))}
                     </ul>
 
-                    <p><strong>Total:</strong> ${calcTotal().toFixed(2)}</p>
-                </div>
+                    <div className="checkout-total-section">
+                        <p className="checkout-total-label">Order Total</p>
+                        <p className="checkout-total-amount">${calcTotal().toFixed(2)}</p>
+                    </div>
+                </>
             )}
 
-            <div style={{ marginTop: 16 }}>
-                <Link to="/customerMenu" state={{ order, orderItems }} style={{ marginRight: 12 }}>
-                    Back To Order
+            <div className="checkout-actions">
+                <Link to="/customerMenu" state={{ order, orderItems }} className="back-link">
+                    Back To Menu
                 </Link>
-
-                <button onClick={handleCheckout}>
+                <button onClick={handleCheckout} className="place-order-btn">
                     Place Order
                 </button>
             </div>
 
-            <button className='rewards-button' onClick={() => setFeedbackOpen(true)}>Feedback</button>
+            <button className='rewards-button' onClick={() => setFeedbackOpen(true)}>📝 Feedback</button>
 
             {feedbackOpen && <Blur />}
             {feedbackOpen && <FeedbackForm />}
-        </>
+        </div>
     )
 }
