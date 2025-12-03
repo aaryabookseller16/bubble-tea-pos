@@ -245,3 +245,260 @@ Feedback Form Styles
 
     border-radius: 15px;
 }
+
+/* Customer Checkout Styles */
+.checkout-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 2rem;
+    background: var(--bg);
+    min-height: 100vh;
+}
+
+.checkout-header {
+    text-align: center;
+    margin-bottom: 2rem;
+    border-bottom: 2px solid rgba(100,100,255,0.1);
+    padding-bottom: 1.5rem;
+}
+
+.checkout-header h2 {
+    font-size: 2rem;
+    color: #1f2350;
+    margin: 0 0 0.5rem 0;
+}
+
+.checkout-header p {
+    color: #666;
+    font-size: 0.95rem;
+    margin: 0;
+}
+
+.order-items-list {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 2rem 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.checkout-item {
+    background: white;
+    border: 2px solid rgba(100,100,255,0.1);
+    border-radius: 12px;
+    padding: 1.25rem;
+    transition: all 0.2s;
+}
+
+.checkout-item:hover {
+    border-color: rgba(100,100,255,0.2);
+    box-shadow: 0 4px 12px rgba(100,100,255,0.08);
+}
+
+.checkout-item-name {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #1f2350;
+    margin: 0 0 0.75rem 0;
+}
+
+.checkout-item-details {
+    font-size: 0.9rem;
+    color: #666;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.checkout-item-details span {
+    display: inline;
+    margin-right: 0.5rem;
+}
+
+.checkout-item-price {
+    font-size: 0.95rem;
+    color: var(--accent);
+    font-weight: 600;
+    margin-top: 0.75rem;
+}
+
+.checkout-total-section {
+    background: linear-gradient(135deg, rgba(100,100,255,0.05), rgba(122,122,255,0.03));
+    border: 2px solid rgba(100,100,255,0.1);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    text-align: center;
+}
+
+.checkout-total-label {
+    font-size: 0.95rem;
+    color: #666;
+    margin: 0 0 0.5rem 0;
+}
+
+.checkout-total-amount {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin: 0;
+}
+
+.checkout-actions {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.checkout-actions a,
+.checkout-actions button {
+    flex: 1;
+    padding: 0.875rem 1.5rem;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    transition: all 0.2s;
+    cursor: pointer;
+    text-decoration: none;
+    text-align: center;
+    border: none;
+}
+
+.back-link {
+    background: #f5f6ff;
+    color: #6464ff;
+    border: 2px solid #6464ff;
+}
+
+.back-link:hover {
+    background: #6464ff;
+    color: white;
+    transform: translateY(-2px);
+}
+
+.place-order-btn {
+    background: linear-gradient(135deg, #6464ff, #7a7aff);
+    color: white;
+    box-shadow: 0 6px 20px rgba(100,100,255,0.3);
+}
+
+.place-order-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 28px rgba(100,100,255,0.4);
+}
+
+.rewards-button {
+    position: fixed;
+    right: 2rem;
+    bottom: 2rem;
+    padding: 0.875rem 1.5rem;
+    background: linear-gradient(135deg, #f59e0b, #f97316);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(245,158,11,0.3);
+    transition: all 0.2s;
+    z-index: 500;
+}
+
+.rewards-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(245,158,11,0.4);
+}
+
+/* High Contrast Checkout Styles */
+html.high-contrast-theme .checkout-container {
+    background: #000000;
+    color: #ffff00;
+}
+
+html.high-contrast-theme .checkout-header {
+    border-bottom: 3px solid #ffff00;
+}
+
+html.high-contrast-theme .checkout-header h2 {
+    color: #ffff00;
+    text-shadow: 0 0 10px #ffff00;
+}
+
+html.high-contrast-theme .checkout-header p {
+    color: #ffff00;
+}
+
+html.high-contrast-theme .checkout-item {
+    background: #ffffff;
+    border: 3px solid #ffff00;
+    color: #000;
+}
+
+html.high-contrast-theme .checkout-item:hover {
+    border-color: #ffff00;
+    box-shadow: 0 0 20px #ffff00;
+}
+
+html.high-contrast-theme .checkout-item-name {
+    color: #000;
+}
+
+html.high-contrast-theme .checkout-item-details {
+    color: #000;
+}
+
+html.high-contrast-theme .checkout-item-price {
+    color: #000;
+    font-weight: 700;
+}
+
+html.high-contrast-theme .checkout-total-section {
+    background: #000000;
+    border: 3px solid #ffff00;
+}
+
+html.high-contrast-theme .checkout-total-label {
+    color: #ffff00;
+}
+
+html.high-contrast-theme .checkout-total-amount {
+    color: #ffff00;
+    text-shadow: 0 0 10px #ffff00;
+}
+
+html.high-contrast-theme .back-link {
+    background: #000;
+    color: #ffff00;
+    border: 3px solid #ffff00;
+    font-weight: 700;
+}
+
+html.high-contrast-theme .back-link:hover {
+    background: #ffff00;
+    color: #000;
+    box-shadow: 0 0 20px #ffff00;
+}
+
+html.high-contrast-theme .place-order-btn {
+    background: #ffff00;
+    color: #000;
+    border: 3px solid #000;
+    font-weight: 700;
+    box-shadow: 0 0 20px #ffff00;
+}
+
+html.high-contrast-theme .place-order-btn:hover {
+    box-shadow: 0 0 25px #ffff00;
+}
+
+html.high-contrast-theme .rewards-button {
+    background: #ffff00;
+    color: #000;
+    border: 3px solid #000;
+    font-weight: 700;
+    box-shadow: 0 0 20px #ffff00;
+}
+
+html.high-contrast-theme .rewards-button:hover {
+    box-shadow: 0 0 25px #ffff00;
+}
