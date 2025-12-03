@@ -90,7 +90,7 @@ export default function ItemCustomization({item, orderId, orderItemId, onExit, o
                 tea: teaIndex,
             });
             
-            setNotes(existingItem.notes);
+            setNotes(existingItem.notes && existingItem.notes !== 'None' ? existingItem.notes : '');
         }
         
     }, [existingItem]);
@@ -146,13 +146,15 @@ export default function ItemCustomization({item, orderId, orderItemId, onExit, o
 
         <div className="customization-section size">
             <p className="customization-label">Size</p>
-            <div>
-                <p className="customization-price">
+            <div className="size-options">
+                <div className="size-button-group">
+                    <ToggleButtonGrid labels={["Small", "Medium", "Large"]} start={startingIndices.size} style="size" onChange={handleSizeChange} />
+                </div>
+                <div className="size-prices">
                     <span>${Number(0.8*Number(item.price)).toFixed(2)}</span>
                     <span>${Number(1.0*Number(item.price)).toFixed(2)}</span>
                     <span>${Number(1.15*Number(item.price)).toFixed(2)}</span>
-                </p>
-                <ToggleButtonGrid labels={["Small", "Medium", "Large"]} start={startingIndices.size} style="size" onChange={handleSizeChange} />
+                </div>
             </div>
         </div>
 
