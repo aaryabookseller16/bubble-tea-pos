@@ -21,6 +21,7 @@ export default function CashierMenu() {
   const [menuItems, setMenuItems] = useState([]);
   const [itemOpen, setItemOpen] = useState(false);
   const [itemListOpen, setItemListOpen] = useState(false);  
+  const [editingExistingItem, setEditingExistingItem] = useState(null);
   const [order, setOrder] = useState({
     orderId: location.state?.orderId || -1,
     employeeId: location.state?.employeeId || -1,
@@ -121,19 +122,29 @@ export default function CashierMenu() {
 
       {(itemOpen || itemListOpen) && <Blur />}
       {itemOpen && <ItemCustomization 
-          item={itemOpen} 
+          item={editingExistingItem ? itemOpen : itemOpen} 
           orderId={order.orderId} 
-          orderItemId={nextOrderItemId} 
-          onExit={setItemOpen} 
+          orderItemId={editingExistingItem ? editingExistingItem.id : nextOrderItemId} 
+          onExit={(v) => { setItemOpen(false); setEditingExistingItem(null); }} 
           onSuccess={(newItem) => {
-            setOrderItems([...orderItems, newItem]); 
-            setNextOrderItemId(prev => prev + 1);
-          }}/>}
+            if (editingExistingItem) {
+              setOrderItems(prev => prev.map(oi => oi.id === newItem.id ? newItem : oi));
+              setEditingExistingItem(null);
+            } else {
+              setOrderItems(prev => [...prev, newItem]);
+              setNextOrderItemId(prev => prev + 1);
+            }
+            setItemOpen(false);
+          }}
+          existingItem={editingExistingItem}
+      />}
 
       {itemListOpen && <OrderItemList 
         orderItems={orderItems} 
         onExit={setItemListOpen}
-        setOrderItems={setOrderItems}/>}
+        setOrderItems={setOrderItems}
+        onRequestEdit={(orderItem) => { setItemListOpen(false); setEditingExistingItem(orderItem); setItemOpen(orderItem.menuItem); }}
+      />} 
     </div>
   );
 }

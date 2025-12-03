@@ -2,15 +2,13 @@
  * Given a list of order items, displays them and provides functionality to 
  * edit and delete drinks on the order.
  * 
- * Author: Henry Hoover
+ * Author: Henry Hoover, Suhas Guddeti
  */
 
 import { useState } from 'react';
-import ItemCustomization from './ItemCustomization';
 
-export default function OrderItemList({orderItems, onExit, setOrderItems}) {
-
-    const [itemOpen, setItemOpen] = useState(null);
+// onRequestEdit(orderItem) should be provided by the parent to open the global ItemCustomization
+export default function OrderItemList({orderItems, onExit, setOrderItems, onRequestEdit}) {
 
     //removes a drink from the list of order items
     const handleDeleteItem = (id) => {
@@ -39,26 +37,13 @@ export default function OrderItemList({orderItems, onExit, setOrderItems}) {
                         <p><i>Notes</i>: {orderItem.notes || ""}</p>
                         ${Number(orderItem.totalPrice).toFixed(2)}
                     </div>
-                    <button className='edit-item-button' onClick={() => setItemOpen(orderItem)}>Edit</button>
+                    <button className='edit-item-button' onClick={() => { if (onRequestEdit) { onRequestEdit(orderItem); } }}>Edit</button>
                     <button className='delete-item-button' onClick={() => handleDeleteItem(orderItem.id)}>Delete</button>
                 </div>
             })}
         </div>
         
-        {/*pull up item customization pane if an item is being edited
-           uses the existingItem prop to load in specific drink info*/}
-        {itemOpen && <ItemCustomization 
-            item={itemOpen.menuItem}
-            orderId={itemOpen.orderId}
-            orderItemId={itemOpen.id}
-            onExit={setItemOpen}
-            //finds the item with matching id and replaces it with the new item
-            onSuccess={(updatedItem) => {
-                setOrderItems(prev => prev.map(oi => oi.id === updatedItem.id ? updatedItem : oi));
-                setItemOpen(null);
-            }}
-            existingItem={itemOpen}
-        />}
+        {/* Editing is delegated to the parent via onRequestEdit to open the global ItemCustomization popup */}
     </div>
     );
 }

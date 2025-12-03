@@ -21,6 +21,7 @@ export default function CustomerMenu() {
   const [menuItems, setMenuItems] = useState([]);
   const [itemOpen, setItemOpen] = useState(false);
   const [itemListOpen, setItemListOpen] = useState(false);  
+  const [editingExistingItem, setEditingExistingItem] = useState(null);
 
   //obtain information from location if returning from checkout page
   const [order, setOrder] = useState({
@@ -126,21 +127,32 @@ export default function CustomerMenu() {
       }
       {(itemOpen || itemListOpen) && <Blur />}
       {itemOpen && <ItemCustomization 
-          item={itemOpen} 
+          item={editingExistingItem ? itemOpen : itemOpen} 
           orderId={order.orderId} 
-          orderItemId={nextOrderItemId} 
-          onExit={setItemOpen} 
+          orderItemId={editingExistingItem ? editingExistingItem.id : nextOrderItemId} 
+          onExit={(v) => { setItemOpen(false); setEditingExistingItem(null); }} 
           onSuccess={(newItem) => {
-            setOrderItems([...orderItems, newItem]); 
-            setNextOrderItemId(prev => prev + 1);
-          }}/>}
+            if (editingExistingItem) {
+              // replace existing item
+              setOrderItems(prev => prev.map(oi => oi.id === newItem.id ? newItem : oi));
+              setEditingExistingItem(null);
+            } else {
+              setOrderItems(prev => [...prev, newItem]);
+              setNextOrderItemId(prev => prev + 1);
+            }
+            setItemOpen(false);
+          }}
+          existingItem={editingExistingItem}
+      />}
 
       {//open edit order view if the edit order button is clicked
       }
       {itemListOpen && <OrderItemList 
         orderItems={orderItems} 
         onExit={setItemListOpen}
-        setOrderItems={setOrderItems}/>}
+        setOrderItems={setOrderItems}
+        onRequestEdit={(orderItem) => { setItemListOpen(false); setEditingExistingItem(orderItem); setItemOpen(orderItem.menuItem); }}
+      />}    
     </div>
   );
 }
