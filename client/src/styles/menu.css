@@ -102,8 +102,8 @@ html, body {
 .summary-list { max-height: 220px; overflow-y: auto; margin-bottom: 0.6rem; }
 .summary-item { display:flex; justify-content:space-between; align-items:center; padding:0.45rem; border-radius:8px; background: #fbfbfb; margin-bottom:0.45rem; border:1px solid rgba(0,0,0,0.03); }
 .summary-item-detailed { padding:0.6rem; border-radius:8px; background: #fbfbfb; margin-bottom:0.5rem; border:1px solid rgba(0,0,0,0.03); }
-.summary-item-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:0.3rem; }
-.summary-item-details { display:flex; flex-direction:column; gap:0.2rem; }
+.summary-item-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem; }
+.summary-item-details { display:flex; flex-direction:column; gap:0.6rem; }
 .summary-item-details small { color: var(--muted); font-size:0.8rem; line-height:1.2; }
 .summary-price { color: var(--muted); font-size:0.95rem; }
 .summary-empty { color: var(--muted); padding: 0.5rem 0; }
@@ -380,25 +380,49 @@ html, body {
 
 .order-item-list {
   position: fixed;
-  top: 5%;
-  left: 5%;
-  background-color: #e0e0b0;
-  border-radius: 15px;
-
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: linear-gradient(135deg, #ffffff 0%, #f9fafc 100%);
+  border-radius: 16px;
+  box-shadow: 0 20px 60px rgba(15,23,42,0.15);
+  border: 1px solid rgba(100,100,255,0.1);
   height: 90%;
-  width: 90%;
+  width: 85%;
+  max-width: 600px;
   display: flex;
   flex-direction: column;
-
   z-index: 900;
+  padding: 0;
+  overflow: hidden;
+}
+
+.order-item-list > p {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #111;
+  padding: 1.5rem 1.5rem 0;
+  margin: 0;
 }
 
 .list-back-button {
   position: absolute;
-  left: 1%;
-  top: 1%;
-  background-color: red;
+  top: 1rem;
+  right: 1rem;
+  background-color: #ff6060;
   color: white;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s, transform 0.1s;
+  z-index: 901;
+}
+
+.list-back-button:hover {
+  background-color: #ff4444;
+  transform: translateY(-2px);
 }
 
 .item-list {
@@ -410,30 +434,108 @@ html, body {
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  
-  gap: 10px;
-  padding: 5px;
-  align-items: center;
+  gap: 0.75rem;
+  padding: 1.5rem;
+  align-items: stretch;
+}
+
+.order-items::-webkit-scrollbar {
+  width: 6px;
+}
+
+.order-items::-webkit-scrollbar-track {
+  background: rgba(0,0,0,0.03);
+  border-radius: 10px;
+}
+
+.order-items::-webkit-scrollbar-thumb {
+  background: rgba(100,100,255,0.2);
+  border-radius: 10px;
+}
+
+.order-items::-webkit-scrollbar-thumb:hover {
+  background: rgba(100,100,255,0.4);
 }
 
 .order-item {
   display: flex;
   align-items: center;
-  padding: 10px;
+  justify-content: space-between;
+  padding: 1rem;
   text-align: left;
-  background-color: white;
-  border-radius: 15px;
-  width: 90%;
+  background-color: #fbfbfb;
+  border-radius: 12px;
+  border: 1px solid rgba(0,0,0,0.04);
+  gap: 1rem;
+  transition: box-shadow 0.2s, background-color 0.2s;
+}
+
+.order-item:hover {
+  background-color: #fafbff;
+  box-shadow: 0 4px 12px rgba(100,100,255,0.08);
+}
+
+.order-item > div {
+  flex: 1;
+}
+
+.order-item > div > b {
+  display: block;
+  font-size: 1.05rem;
+  color: #111;
+  margin-bottom: 0.5rem;
+}
+
+.order-item > div > p {
+  margin: 0.3rem 0;
+  font-size: 0.9rem;
+  color: #666;
+  line-height: 1.4;
+}
+
+.order-item > div > p > i {
+  font-weight: 600;
+  color: #333;
+}
+
+.order-item > div:last-child {
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: var(--accent);
 }
 
 .edit-item-button {
-  background-color: #fd0;
-  margin-left: auto;
-  margin-right: 5px;
+  background-color: #f59e0b;
+  color: white;
+  border: none;
+  padding: 0.6rem 1.2rem;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s, transform 0.1s;
+  white-space: nowrap;
+}
+
+.edit-item-button:hover {
+  background-color: #d97706;
+  transform: translateY(-2px);
 }
 
 .delete-item-button {
   background-color: #ff6060;
+  color: white;
+  border: none;
+  padding: 0.6rem 1.2rem;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s, transform 0.1s;
+  white-space: nowrap;
+}
+
+.delete-item-button:hover {
+  background-color: #ff4444;
+  transform: translateY(-2px);
 }
 
 .menu-board-list {
