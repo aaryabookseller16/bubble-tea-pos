@@ -8,15 +8,15 @@ import { pool } from '../db/pool.js';
 export function handleCustomer(req, res) {
   const { url } = req;
 
-  if (url.endsWith('/id')) return getCustomerId(req, res);
+  if (url.endsWith('/id')) return getCustomerInfo(req, res);
   if (url.endsWith('/register')) return registerCustomer(req, res);
 
   res.writeHead(404, { 'Content-Type': 'application/json' });
   res.end(JSON.stringify({ error: 'URL not Found' }));
 }
 
-//given a phone number, return customer id, -1 if no customer exists
-export async function getCustomerId(req, res) {
+//given a phone number, return customer id and name, -1 if no customer exists
+export async function getCustomerInfo(req, res) {
     //manually parse phone number
     let body = '';
   
@@ -37,7 +37,8 @@ export async function getCustomerId(req, res) {
         res.writeHead(200, { 'Content-Type': 'application/json' });
         res.end(
           JSON.stringify({
-            id: customer ? customer.id : -1   // return -1 if not found
+            id: customer ? customer.id : -1,   // return -1 if not found
+            name: customer ? customer.name : 'Customer'
           })
         );
       } catch (err) {

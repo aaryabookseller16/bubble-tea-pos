@@ -36,6 +36,7 @@ export default function CustomerStart() {
             navigate("/customerMenu", {
                 state: {
                     customerId: customer.id,
+                    customerName: customer.name
                 }
             });
             return;
@@ -56,6 +57,7 @@ export default function CustomerStart() {
         navigate("/customerMenu", {
             state: {
                 customerId: customer.id,
+                customerName: name
             }
         });
     };

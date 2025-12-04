@@ -25,12 +25,14 @@ export default function CustomerMenu() {
 
   //obtain information from location if returning from checkout page
   const [order, setOrder] = useState({
-    orderId: location.state?.orderId || -1,
-    employeeId: location.state?.employeeId || location.state?.order?.employeeId || -1,
-    customerId: location.state?.customerId || location.state?.order?.customerId || 1
+    orderId: location.state?.orderId ?? -1,
+    employeeId: location.state?.employeeId ?? location.state?.order?.employeeId ?? -1,
+    customerId: location.state?.customerId ?? location.state?.order?.customerId ?? 1
   });
-  const [orderItems, setOrderItems] = useState(location.state?.orderItems || []);
+  const [orderItems, setOrderItems] = useState(location.state?.orderItems ?? []);
   const [nextOrderItemId, setNextOrderItemId] = useState(0); 
+
+  const [customerName, setCustomerName] = useState(location.state?.customerName ?? 'Customer');
 
   //load full menu and orderId once on mount
   useEffect(() => {
@@ -57,9 +59,9 @@ export default function CustomerMenu() {
           <div className="hp-logo">T21</div>
           <div className="hp-title">Team 21 Tea</div>
         </div>
+        <h1 className="hp-greeting">Hello, {customerName}!</h1>
         <nav className="hp-nav">
-          <Link to="/" className="hp-nav-link">Home</Link>
-          <Link to="/customerCheckout" className="hp-nav-link">Checkout</Link>
+          <Link to="/" className="hp-nav-link">Home </Link>
         </nav>
       </header>
 
@@ -113,7 +115,7 @@ export default function CustomerMenu() {
               ) : (
                 <Link 
                   to="/customerCheckout" 
-                  state={{ order: order, orderItems: orderItems }}
+                  state={{ order: order, orderItems: orderItems, customerName: customerName }}
                   className="checkout-button">
                   Checkout ${Number(orderItems.reduce((sum, oi) => sum + oi.totalPrice, 0)).toFixed(2)}
                 </Link>

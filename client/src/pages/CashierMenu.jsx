@@ -63,7 +63,6 @@ export default function CashierMenu() {
         </div>
         <nav className="hp-nav">
           <Link to="/" className="hp-nav-link">Home</Link>
-          <Link to="/cashierCheckout" className="hp-nav-link">Checkout</Link>
         </nav>
       </header>
 
