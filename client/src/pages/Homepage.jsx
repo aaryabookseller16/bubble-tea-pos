@@ -12,7 +12,7 @@ export default function Homepage() {
     const navigate = useNavigate();
     const [loginError, setLoginError] = useState('');
 
-    const handleGoogleSuccess = async (credResponse) => {
+    const handleGoogleSuccess = async (credResponse, target) => {
         try {
             setLoginError('');
             const { data } = await axios.post(`${API_URL}/auth/google`, {
@@ -24,11 +24,18 @@ export default function Homepage() {
             localStorage.setItem('name', data.name || '');
             localStorage.setItem('email', data.email || '');
 
-            // Route based on role
-            if (data.role === 'manager') {
-                navigate('/managerMenu');
-            } else {
-                navigate('/cashierMenu');
+            if (target === "cashier") {
+                if (data.role === "manager" || data.role === "cashier") {
+                    navigate("/cashierMenu");
+                    return;
+                }
+            }
+    
+            if (target === "manager") {
+                if (data.role === "manager") {
+                    navigate("/managerMenu");
+                    return;
+                }
             }
         } catch (err) {
             setLoginError('Google login failed or you are not authorized as an employee.');
@@ -47,12 +54,6 @@ export default function Homepage() {
                     <div className="hp-logo">T21</div>
                     <div className="hp-title">Team 21 Tea</div>
                 </div>
-
-                <nav className="hp-nav">
-                    <Link to="/customerStart" className="hp-nav-link">Customer</Link>
-                    <Link to="/cashierMenu" className="hp-nav-link">Cashier</Link>
-                    <Link to="/managerMenu" className="hp-nav-link">Manager</Link>
-                </nav>
             </header>
 
             <main className="hp-hero">
@@ -60,14 +61,18 @@ export default function Homepage() {
                     <h1 className="hp-hero-title">Fresh bubble tea made your way</h1>
                     <p className="hp-hero-sub">Fast ordering, simple customization, and a cashier flow built for teamwork.</p>
 
-                    <div className="hp-cta-row">
-                        <Link to="/customerStart" className="cta-button primary">Order as Customer</Link>
-                        <Link to="/cashierMenu" className="cta-button secondary">Open Cashier</Link>
-                        {/*<Link to="managerMenu"></Link>*/}
-                    </div>
-                    <div className="hp-auth-row" style={{ marginTop: '1rem' }}>
+                    <Link to="/customerStart" className="cta-button primary">Start your Order</Link>
+
+                    <div className="hp-auth-row" style={{ marginTop: '5rem' }}>
+                        <p>Or, for cashiers: </p>
                         <GoogleLogin
-                            onSuccess={handleGoogleSuccess}
+                            onSuccess={(res) => handleGoogleSuccess(res, "cashier")}
+                            onError={handleGoogleError}
+                        />
+
+                        <p>For store managers: </p>
+                        <GoogleLogin
+                            onSuccess={(res) => handleGoogleSuccess(res, "manager")}
                             onError={handleGoogleError}
                         />
                         {loginError && (
