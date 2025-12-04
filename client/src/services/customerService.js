@@ -6,7 +6,7 @@
  */
 const API_URL = import.meta.env.VITE_API_URL;
 
-//returns the customer id given a phone number, -1 if none exists
+//returns the customer id and name given a phone number, -1 if none exists
 export async function findCustomer({ phoneNumber }) {
     const res = await fetch(`${API_URL}/api/customer/id`, {
         method: 'POST',

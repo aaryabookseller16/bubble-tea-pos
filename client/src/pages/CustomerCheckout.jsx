@@ -9,6 +9,7 @@ export default function CustomerCheckout() {
     const location = useLocation()
     const order = location.state.order;
     const orderItems = location.state.orderItems;
+    const customerName = location.state.customerName;
 
     const [rewardsOpen, setRewardsOpen] = useState(false);
     const [feedbackOpen, setFeedbackOpen] = useState(false);
@@ -70,7 +71,7 @@ export default function CustomerCheckout() {
             )}
 
             <div className="checkout-actions">
-                <Link to="/customerMenu" state={{ order, orderItems }} className="back-link">
+                <Link to="/customerMenu" state={{ order, orderItems, customerName }} className="back-link">
                     Back To Menu
                 </Link>
                 <button onClick={handleCheckout} className="place-order-btn">

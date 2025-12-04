@@ -25,7 +25,7 @@ export default function TeaSeriesGrid({menuItems, teaId, onClick, style=""}) {
                   alt={item.name}
                   className={style !== "" ? `${style}-icon` : style}
                 />
-                <h4>{item.name}</h4>
+                <p>{item.name}</p>
                 ${Number(item.price).toFixed(2)}
               </button>
             </Grid>

@@ -125,6 +125,13 @@ html, body {
   font-size: 15px;
 }
 
+.menu-card p {
+  margin-top: auto;
+  margin-bottom: 0px;
+  font-size: 15px;
+  font-weight: bold;
+}
+
 .menu-card.cashier {
   min-height: 150px;
   align-items: center;
@@ -171,7 +178,7 @@ html, body {
 .exit-button {
   position: absolute;
   top: 1.5rem;
-  right: 1.5rem;
+  left: 1.5rem;
   background: linear-gradient(135deg, #ff6060, #ff7a7a);
   color: white;
   border: none;
@@ -225,7 +232,7 @@ html, body {
 }
 
 .customization-section.size {
-  align-items: flex-start;
+  align-items: center;
 }
 
 .customization-section:hover {
@@ -250,7 +257,7 @@ html, body {
   gap: 0.5rem;
   font-size: 0.85rem;
   font-weight: 600;
-  color: #6464ff;
+  color: #3434af;
 }
 
 .size-prices span {

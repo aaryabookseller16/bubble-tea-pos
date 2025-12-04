@@ -135,17 +135,17 @@ export default function ItemCustomization({item, orderId, orderItemId, onExit, o
         <div className="customization-container">
         {/*functionality for each customizable feature of the drink*/}
         <div className="customization-section ice">
-            <div><p className="customization-label">Ice %</p></div>
+            <div><p className="customization-label">Ice % 🧊</p></div>
             <div><ToggleButtonGrid labels={["0", "50", "100"]} start={startingIndices.ice} style="ice" onChange={handleIceChange} /></div>
         </div>
 
         <div className="customization-section sugar">
-            <p className="customization-label">Sugar %</p>
+            <p className="customization-label">Sugar % 🍚</p>
             <ToggleButtonGrid labels={["0", "50", "100"]} start={startingIndices.sugar} style="sugar" onChange={handleSugarChange} />
         </div>
 
         <div className="customization-section size">
-            <p className="customization-label">Size</p>
+            <p className="customization-label">Size 📏</p>
             <div className="size-options">
                 <div className="size-button-group">
                     <ToggleButtonGrid labels={["Small", "Medium", "Large"]} start={startingIndices.size} style="size" onChange={handleSizeChange} />
@@ -159,7 +159,7 @@ export default function ItemCustomization({item, orderId, orderItemId, onExit, o
         </div>
 
         <div className="customization-section tea">
-            <p className="customization-label">Tea</p>
+            <p className="customization-label">Tea 🍵</p>
             <ToggleButtonGrid labels={["Black", "Green", "Oolong"]} start={startingIndices.tea} style="tea" onChange={handleTeaChange} />
         </div>
 

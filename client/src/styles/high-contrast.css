@@ -368,6 +368,14 @@ html.high-contrast-theme .cta-button {
   font-size: 1rem;
 }
 
+html.high-contrast-theme .hp-title {
+  color: #ffff00;
+}
+
+html.high-contrast-theme .hp-greeting {
+  color: #ffff00;
+}
+
 html.high-contrast-theme .cta-button.primary {
   background: #ffff00;
   color: #000;
