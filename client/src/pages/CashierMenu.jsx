@@ -1,7 +1,7 @@
 /**
  * This file creates the menu view for cashiers.
  * 
- * Author: Henry Hoover, Suhas Guddeti
+ * Author: Henry Hoover, Suhas Guddeti, Jack Lao
  */
 
 import { useEffect, useState } from 'react';
@@ -61,9 +61,11 @@ export default function CashierMenu() {
           <div className="hp-logo">T21</div>
           <div className="hp-title">Team 21 Tea — Cashier</div>
         </div>
+        {/* 
         <nav className="hp-nav">
           <Link to="/" className="hp-nav-link">Home</Link>
         </nav>
+        */}
       </header>
 
       <main className="cashier-layout">

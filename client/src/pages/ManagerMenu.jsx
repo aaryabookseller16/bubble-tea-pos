@@ -27,11 +27,6 @@ export default function ManagerMenu() {
           <p>Review and manage inventory levels.</p>
         </Link>
 
-        <Link to="/manager/lowInventory" className="manager-menu-card">
-          <h2>Low Inventory</h2>
-          <p>Quickly view items below threshold and restock needs.</p>
-        </Link>
-
         <Link to="/manageMenu" className="manager-menu-card">
           <h2>Menu Items</h2>
           <p>Add, edit, or remove menu items and their ingredients.</p>
