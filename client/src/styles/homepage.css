@@ -246,6 +246,94 @@
   background: #e0e7ff;
 }
 
+/* ===== MenuBoard content ===== */
+.hp-menuboard { padding: 1.25rem 1.5rem; }
+.hp-menuboard-title { margin-top: 0; }
+.hp-menuboard-drinks { flex: 2; }
+.hp-menuboard-section { margin-bottom: 1.25rem; }
+.hp-menuboard-section-title {
+  margin: 0 0 0.5rem 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #1f2350;
+}
+
+.hp-menuboard-header {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  margin: 0 2rem 0.5rem 0;
+}
+
+.hp-menuboard-box {
+  background: #ffffff;
+  border: 1px solid rgba(0,0,0,0.06);
+  border-radius: 12px;
+  padding: 2rem 2rem;
+  box-shadow: 0 6px 18px rgba(15,23,42,0.06);
+}
+
+.hp-menuboard-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+
+.hp-menuboard-card {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  background: #fff;
+  border: 1px solid #eee;
+  border-radius: 10px;
+  padding: 0.6rem 0.75rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+}
+
+.hp-menuboard-close {
+  position: sticky;       
+  top: 0;                 
+  z-index: 5;             
+  align-self: flex-end;   
+  margin: 0 0 0.75rem 0; 
+  background: crimson;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 0.5rem 0.75rem;
+  cursor: pointer;
+}
+
+.hp-menuboard-row {
+  display: flex;
+  gap: 2rem;
+  align-items: flex-start;
+}
+
+.hp-menuboard-list { flex: 1; }
+.hp-menuboard-list.drinks { flex: 2; }
+.hp-menuboard-item {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid #eee;
+}
+
+.hp-menuboard-image.drink {
+  width: 56px; height: 56px; object-fit: contain;
+}
+.hp-menuboard-image.topping {
+  width: 48px; height: 48px; object-fit: contain;
+}
+
+.hp-menuboard-info { display: flex; flex-direction: column; gap: 0.2rem; }
+.hp-menuboard-name { margin: 0; font-weight: 600; }
+.hp-menuboard-sizes { display: flex; gap: 0.6rem; font-family: monospace; flex-wrap: wrap; }
+.hp-menuboard-price { margin: 0; font-family: monospace; }
+
+/* Ensure secondary CTA looks like a button */
+
 /* =========================
    FEATURE CARDS
    ========================= */
