@@ -40,7 +40,7 @@ export default function CustomerMenu() {
     location.state?.customerName ?? "Customer"
   );
 
-  const teaSeries = ["black tea", "green tea", "oolong tea", "lava"]; //lava is just kidding
+  const teaSeries = ["black tea", "green tea", "oolong tea", "lava"]; //lava is just kidding 
   const [tempMax, setTempMax] = useState(null);
   const [tempMin, setTempMin] = useState(null);
   const [description, setDescription] = useState("");
