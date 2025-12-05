@@ -1,0 +1,5 @@
+manager.js
+router.js
+managerService.js
+Manager_Reports.jsx
+Manager_AnalyzeSales.jsx

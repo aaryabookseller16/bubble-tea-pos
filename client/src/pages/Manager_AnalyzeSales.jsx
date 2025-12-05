@@ -35,15 +35,7 @@ function downloadCSV(filename, csv) {
   URL.revokeObjectURL(url);
 }
 
-/**
- * ManagerAnalyzeSales (combined view)
- *
- * Displays two analytics views for managers over a selected date range:
- *  1) Product Usage (aggregated ingredient consumption)
- *  2) Sales Summary (menu items, quantity sold, revenue) with pagination
- *
- * This is now styled using Manager_AnalyzeSales.css and laid out in two columns.
- */
+// Manager analytics for product usage and sales summary over a date range.
 export default function ManagerAnalyzeSales() {
   // Date range state (YYYY-MM-DD)
   const [from, setFrom] = useState("");
