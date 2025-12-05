@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { getSalesSummary } from "../services/managerService";
-import "../styles/Manager_AnalyzeSales.css";
+import "../styles/manager-analyze-sales.css";
 
 function fmtCurrency(v) {
   const n = Number(v || 0);

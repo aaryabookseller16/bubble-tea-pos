@@ -19,9 +19,9 @@ export default function CustomerCheckout() {
 
     const handleCheckout = () => {
         console.log('Place order', { order, orderItems })
-        //TODO: Modify to reflect send order status, include success/failure behavior.
+        //modify to reflect send order status, include success/failure behavior.
         sendOrder({order, orderItems});
-        alert('Order placed (simulated). Check console for details.');
+        alert('Order placed successfully! Thank you.');
         setFeedbackOpen(true);
     }
 
@@ -85,8 +85,6 @@ export default function CustomerCheckout() {
                     Place Order
                 </button>
             </div>
-
-            <button className='rewards-button' onClick={() => setFeedbackOpen(true)}>📝 Feedback</button>
 
             {feedbackOpen && <Blur />}
             {feedbackOpen && <FeedbackForm />}

@@ -1,0 +1,41 @@
+SCRUM Meeting 9 for TwenTea One
+Prepared by: Henry Hoover
+Meeting Date: 12/5/25
+
+Meeting Attendees
+-----------------------
+Henry Hoover
+Aarya Bookseller
+Jack Lao
+Aldo Avila
+Suhas Guddeti
+
+Meeting Agenda Items
+    - Product finalization
+    - Deliverable internal deadlines
+    - Missing features
+
+
+Status Update Since Last Meeting
+------------------------------------
+Accomplishments:
+    - Menu board completed
+    - Weather API added
+    - Manager UI update, other UI fixes
+
+
+Tasks Completed:
+    - Non-interactive menu board that shows all menu items, prices, and toppings (Aldo)
+    - Integrate weather API to customer interface (Jack)
+    - Manager UI should be appealing, interfaces should be isolated (Henry)
+
+Before The Next Meeting:
+    - Fix broken manager functionality in menu and inventory pages
+    - Implement customer rewards at check out
+
+Task Assignments:
+    - Restore manager functionality in menu and inventory pages (Aarya)
+    - Implement customer rewards at check out (Jack)
+
+Minutes
+The ninth SCRUM meeting for TwenTea One was held on 12/5/25, focusing on product finalization, internal deadlines, and remaining missing features. The team reported several key accomplishments since the previous meeting, including completion of the non-interactive menu board, integration of the weather API, and updates to the manager UI. Upcoming work includes repairing broken manager functionality on the menu and inventory pages and implementing customer rewards at checkout. Aarya was assigned to restore manager functionality, while Jack will develop the rewards feature. The team plans to finalize all code by Sunday morning, giving time for any last-minute bug fixes before the final demo on 12/11.

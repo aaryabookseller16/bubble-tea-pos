@@ -1,0 +1,42 @@
+SCRUM Meeting 8 for TwenTea One
+Prepared by: Henry Hoover
+Meeting Date: 12/3/25
+
+Meeting Attendees
+-----------------------
+Henry Hoover
+Aarya Bookseller
+Jack Lao
+Aldo Avila
+Suhas Guddeti
+
+Meeting Agenda Items
+    - Rewards program implementation
+    - Product requirements
+    - Weather API
+
+Status Update Since Last Meeting
+------------------------------------
+Accomplishments:
+    - UI facelift across entire site
+    - User Pain fixes
+
+Tasks Completed:
+    - Ensure the site uses accessible design and is visually appealing to customers (Suhas)
+    - Fix various bugs discovered while collecting feedback and improve UX (Henry)
+
+Before The Next Meeting:
+    - Integrate weather API
+    - Add a menu board
+    - Update checkout screen
+
+
+Task Assignments:
+    - Integrate weather API to customer interface (Jack)
+    - Create non-interactive menu board (Aldo)
+    - Update checkout screen’s visuals and functionality (Aldo)
+
+Minutes
+The TwenTea One team held SCRUM Meeting 8 on 12/3/25 to review progress and plan upcoming work. Since the last meeting, the team has completed a full UI facelift and addressed user pain points, including accessibility improvements and various UX-related bug fixes. Key discussion topics included the rewards program, product requirements, and integration of a weather API. Before the next meeting, the team will focus on integrating the weather API, adding a non-interactive menu board, and updating the checkout screen. Task assignments were confirmed: Jack will integrate the weather API, while Aldo will handle both the menu board and checkout screen updates.
+
+

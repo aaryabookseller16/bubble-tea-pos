@@ -7,7 +7,7 @@ import {
   getXReport,
   runZReport,
 } from "../services/managerService";
-import "../styles/Manager_AnalyzeSales.css";
+import "../styles/manager-analyze-sales.css";
 
 const fmtCurrency = (n) => `$${Number(n || 0).toFixed(2)}`;
 
@@ -452,7 +452,7 @@ export default function Manager_Reports() {
       )}
 
       {/* Back */}
-      <Link to="/manager" className="back-button">
+      <Link to="/managerMenu" className="back-button">
         ⬅ Back to Manager Menu
       </Link>
     </div>

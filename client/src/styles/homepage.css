@@ -186,6 +186,12 @@
   width: 16.5%;
 }
 
+.hp-weather.customer {
+  top: 550px;
+  margin-left: auto;
+  right: 100px;
+}
+
 
 .hp-hero-title {
   font-size: 2.1rem;

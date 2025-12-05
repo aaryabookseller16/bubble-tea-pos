@@ -40,7 +40,7 @@ export default function CustomerMenu() {
     location.state?.customerName ?? "Customer"
   );
 
-  const teaSeries = ["black tea", "green tea", "oolong tea", "lava"]; //lava is just kidding 
+  const teaSeries = ["black tea", "green tea", "oolong tea", "something sweet"]; //lava is just kidding 
   const [tempMax, setTempMax] = useState(null);
   const [tempMin, setTempMin] = useState(null);
   const [description, setDescription] = useState("");
@@ -86,7 +86,7 @@ export default function CustomerMenu() {
   return (
     <div className="hp-root">
       
-      <div className="hp-weather" style={{ width: "10%" }}>
+      <div className="hp-weather customer" style={{ width: "20%" }}>
         {tempMax !== null && tempMin !== null ? (
           <div>
             <div>Today's Weather:</div>
