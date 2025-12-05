@@ -14,7 +14,7 @@ export default function Homepage() {
   const [tempMax, setTempMax] = useState(null);
   const [tempMin, setTempMin] = useState(null);
   const [description, setDescription] = useState("");
-  const teaSeries = ["Black Tea", "Green Tea", "Oolong Tea", "cup of lava"]; //lava is just kidding
+  const teaSeries = ["black tea", "green tea", "oolong tea", "lava"]; //lava is just kidding
 
   const handleGoogleSuccess = async (credResponse, target) => {
     try {
@@ -95,7 +95,7 @@ export default function Homepage() {
             {description && <div>{description}</div>}
             <br />
             <div>
-              It's a good day for a(n) {teaSeries[Math.floor(Math.random() * teaSeries.length)]}
+              It's a good day for a cup of {teaSeries[Math.floor(Math.random() * teaSeries.length)]}.
             </div>
           </div>
         ) : (
