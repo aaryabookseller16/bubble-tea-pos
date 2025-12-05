@@ -111,9 +111,15 @@ export default function Homepage() {
             teamwork.
           </p>
 
-          <Link to="/customerStart" className="cta-button primary">
-            Start your Order
-          </Link>
+          <div className="hp-cta-row">
+            <Link to="/customerStart" className="cta-button primary">
+              Start your Order
+            </Link>
+
+            <Link to="/menuBoard" className="cta-button primary">
+              View Full Menu
+            </Link>
+          </div>
 
           <div className="hp-auth-row" style={{ marginTop: "5rem" }}>
             <p>

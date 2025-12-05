@@ -43,6 +43,7 @@ export default function App() {
         {/* Cashier flows */}
         <Route path="/cashierMenu" element={<CashierMenu />} />
         <Route path="/cashierCheckout" element={<CashierCheckout />} />
+        <Route path="/menuBoard" element={<MenuBoard />} />
 
         {/* Manager flows */}
         <Route

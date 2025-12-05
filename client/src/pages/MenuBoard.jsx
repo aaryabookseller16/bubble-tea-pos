@@ -1,12 +1,12 @@
 import { useState, useEffect } from 'react'
+import { Link } from 'react-router-dom'
 import { getMenuItems, getToppings } from '../services/menuService'
-
+import '../styles/menu.css'
 
 export default function MenuBoard() {
     const [menuItems, setMenuItems] = useState([]);
     const [toppings, setToppings] = useState([]);
 
-    //load menu and toppings once on mount
     useEffect(() => {
         async function loadMenuAndToppings() {
             const items = await getMenuItems();
@@ -14,37 +14,107 @@ export default function MenuBoard() {
             setMenuItems(items);
             setToppings(tops);
         }
-
         loadMenuAndToppings();
     }, []);
 
+    const series = [
+      { id: 1, title: 'Black Tea Series', className: 'series series-black' },
+      { id: 2, title: 'Green Tea Series', className: 'series series-green' },
+      { id: 3, title: 'Oolong Tea Series', className: 'series series-oolong' },
+      { id: 4, title: 'Lava Series', className: 'series series-black' }, 
+    ];
 
-    //preliminary display, lists all menu items, toppings, and prices
+    const sectionItems = (sid) => menuItems.filter(mi => mi.baseteaid === sid);
+    const otherItems = menuItems.filter(mi => !series.some(s => s.id === mi.baseteaid));
+
+    const priceBlock = (price) => (
+      <div className="hp-menuboard-sizes">
+        <span>Small: ${Number(0.8 * Number(price)).toFixed(2)}</span>
+        <span>Medium: ${Number(price).toFixed(2)}</span>
+        <span>Large: ${Number(1.15 * Number(price)).toFixed(2)}</span>
+      </div>
+    );
+
     return (
-    <>
-        <h1 className='title'>Menu</h1>
-        <div className='row'>
-            <div className='menu-board-list'>
-                {menuItems.map(item => (
-                    <div className='menu-board-item'>
-                        <p>
-                            {item.name} <br/>
-                            ${Number(item.price).toFixed(2)}
-                        </p>
+      <div className="hp-root">
+        <div className="hp-menuboard">
+          <h1 className="hp-menuboard-title">Full Menu</h1>
+          <div className="hp-menuboard-header">
+            <Link to="/" className="hp-menuboard-close">Close</Link>
+          </div>
+
+          <div className="hp-menuboard-row">
+            {/* Drinks grouped by base; each section boxed; grid with 3 columns */}
+            <div className="hp-menuboard-drinks">
+              {series.map(s => {
+                const items = sectionItems(s.id);
+                if (!items.length) return null;
+                return (
+                  <section key={s.id} className="hp-menuboard-section hp-menuboard-box">
+                    <h2 className={s.className}>{s.title}</h2>
+                    <div className="hp-menuboard-grid">
+                      {items.map(item => (
+                        <div className="hp-menuboard-card" key={item.id}>
+                          <img
+                            src={`/drink${item.id}.png`}
+                            onError={(e) => { e.target.src = '/drink0.png'; }}
+                            alt={item.name}
+                            className="hp-menuboard-image drink"
+                          />
+                          <div className="hp-menuboard-info">
+                            <p className="hp-menuboard-name">{item.name}</p>
+                            {priceBlock(item.price)}
+                          </div>
+                        </div>
+                      ))}
                     </div>
-                ))}
+                  </section>
+                );
+              })}
+
+              {otherItems.length > 0 && (
+                <section className="hp-menuboard-section hp-menuboard-box">
+                  <h2 className="series">Other</h2>
+                  <div className="hp-menuboard-grid">
+                    {otherItems.map(item => (
+                      <div className="hp-menuboard-card" key={item.id}>
+                        <img
+                          src={`/drink${item.id}.png`}
+                          onError={(e) => { e.target.src = '/drink0.png'; }}
+                          alt={item.name}
+                          className="hp-menuboard-image drink"
+                        />
+                        <div className="hp-menuboard-info">
+                          <p className="hp-menuboard-name">{item.name}</p>
+                          {priceBlock(item.price)}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              )}
             </div>
 
-            <div className='menu-board-list'>
-                {toppings.map(t => (
-                    <div className='menu-board-item'>
-                        {t.name}
-                        <br />
-                        ${Number(t.price).toFixed(2)}
-                    </div>
-                ))}
-            </div>
+            {/* Toppings with images and prices, boxed */}
+            <section className="hp-menuboard-list toppings hp-menuboard-box">
+              <h2 className="series series-green">Toppings</h2>
+              {toppings.map(t => (
+                <div className="hp-menuboard-item" key={t.id}>
+                  <img
+                    src={`/topping${t.id}.webp`}
+                    alt={t.name}
+                    className="hp-menuboard-image topping"
+                    onError={(e) => { e.target.style.visibility = 'hidden'; }}
+                  />
+                  <div className="hp-menuboard-info">
+                    <p className="hp-menuboard-name">{t.name}</p>
+                    <p className="hp-menuboard-price">+${Number(t.price).toFixed(2)}</p>
+                  </div>
+                </div>
+              ))}
+            </section>
+          </div>
         </div>
-    </>
+      </div>
     );
 }
