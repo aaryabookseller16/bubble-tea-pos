@@ -21,6 +21,18 @@ async function ensureMenuAuditTable() {
   `);
 }
 
+// Create z_report_log table if it doesn't exist
+async function ensureZReportTable() {
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS z_report_log (
+      id SERIAL PRIMARY KEY,
+      biz_date DATE NOT NULL UNIQUE,
+      run_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      totals JSONB
+    );
+  `);
+}
+
 async function logMenuChange({ action, menuItemId, beforeData, afterData, user }) {
   try {
     await ensureMenuAuditTable();
@@ -688,46 +700,92 @@ export async function getXReport(req, res) {
   res.end(JSON.stringify({ error: 'Method Not Allowed' }));
 }
 
-// Z-Report: current business day summary; treated same window as X-Report.
+// Z-Report: business day summary with logging and one-run-per-date enforcement.
 export async function runZReport(req, res) {
   if (req.method !== 'POST') {
     res.writeHead(405, { 'Content-Type': 'application/json' });
     return res.end(JSON.stringify({ error: 'Method Not Allowed' }));
   }
 
-  try {
-    const sql = `
-      SELECT
-        COUNT(*)::int                    AS order_count,
-        COALESCE(SUM(price), 0)::numeric AS total_sales
-      FROM "Order"
-      WHERE date >= date_trunc('day', CURRENT_TIMESTAMP)
-        AND date <= CURRENT_TIMESTAMP;
-    `;
-
-    const { rows } = await pool.query(sql);
-    const row = rows[0] || {};
-
-    const to = new Date();
-    const from = new Date(to);
-    from.setHours(0, 0, 0, 0);
-
-    res.writeHead(200, { 'Content-Type': 'application/json' });
-    res.end(
-      JSON.stringify({
+  let body = '';
+  req.on('data', chunk => { body += chunk.toString(); });
+  req.on('end', async () => {
+    let payload = {};
+    try { payload = JSON.parse(body || '{}'); } catch { payload = {}; }
+    const { date, day, reportDate } = payload;
+    const rawDate = date || day || reportDate || new Date().toISOString();
+    const bizDate = normalizeDateString(rawDate);
+    if (!bizDate) {
+      res.writeHead(400, { 'Content-Type': 'application/json' });
+      return res.end(JSON.stringify({ error: 'Invalid date for Z-Report' }));
+    }
+    try {
+      await ensureZReportTable();
+      // Check if Z-report already run for this date
+      const checkRes = await pool.query(
+        'SELECT 1 FROM z_report_log WHERE biz_date = $1 LIMIT 1;',
+        [bizDate]
+      );
+      if (checkRes.rows.length > 0) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ error: 'Z-Report already run for this date', date: bizDate }));
+      }
+      // Compute summary for this business date
+      const summarySql = `
+        SELECT
+          COUNT(*)::int                    AS order_count,
+          COALESCE(SUM(price), 0)::numeric AS total_sales,
+          COALESCE(AVG(price), 0)::numeric AS avg_ticket
+        FROM "Order"
+        WHERE date >= $1::date
+          AND date < ($1::date + INTERVAL '1 day');
+      `;
+      const hourlySql = `
+        SELECT
+          EXTRACT(HOUR FROM date)::int       AS hour,
+          COUNT(*)::int                      AS order_count,
+          COALESCE(SUM(price), 0)::numeric   AS total_sales,
+          COALESCE(AVG(price), 0)::numeric   AS avg_price
+        FROM "Order"
+        WHERE date >= $1::date
+          AND date < ($1::date + INTERVAL '1 day')
+        GROUP BY hour
+        ORDER BY hour ASC;
+      `;
+      const [summaryResult, hourlyResult] = await Promise.all([
+        pool.query(summarySql, [bizDate]),
+        pool.query(hourlySql, [bizDate])
+      ]);
+      const summaryRow = summaryResult.rows[0] || {};
+      const orderCount = summaryRow.order_count ?? 0;
+      const totalSales = Number(summaryRow.total_sales ?? 0);
+      const avgTicket = Number(summaryRow.avg_ticket ?? 0);
+      const hourly = hourlyResult.rows.map(row => ({
+        hour: typeof row.hour === 'number' ? row.hour : Number(row.hour),
         orderCount: row.order_count ?? 0,
-        totalSales: row.total_sales ?? 0,
-        range: {
-          from: from.toISOString(),
-          to: to.toISOString(),
-        },
-      }),
-    );
-  } catch (err) {
-    console.error('Error in runZReport:', err && err.stack ? err.stack : err);
-    res.writeHead(500, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ error: 'Database query failed' }));
-  }
+        totalSales: Number(row.total_sales ?? 0),
+        avgPrice: Number(row.avg_price ?? 0),
+      }));
+      const responseObj = {
+        date: bizDate,
+        orderCount,
+        totalSales,
+        avgTicket,
+        hourly,
+      };
+      // Write to z_report_log
+      await pool.query(
+        'INSERT INTO z_report_log (biz_date, totals) VALUES ($1, $2::jsonb);',
+        [bizDate, JSON.stringify(responseObj)]
+      );
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify(responseObj));
+    } catch (err) {
+      console.error('Error in runZReport:', err && err.stack ? err.stack : err);
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: 'Database query failed' }));
+    }
+  });
 }
 export async function editInventoryItem(req, res) {
     if (req.method === 'POST') {

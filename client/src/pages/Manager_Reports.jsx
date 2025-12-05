@@ -227,6 +227,29 @@ export default function Manager_Reports() {
 
   const xHourly = Array.isArray(xReport?.hourly) ? xReport.hourly : [];
 
+  const zTotals = zResult
+    ? (() => {
+        const totalOrders =
+          zResult.totalOrders ??
+          zResult.orderCount ??
+          zResult.orders ??
+          0;
+
+        const totalRevenue =
+          zResult.totalSales ??
+          zResult.sales ??
+          zResult.totalRevenue ??
+          0;
+
+        const avgTicket =
+          totalOrders && Number.isFinite(Number(totalRevenue))
+            ? Number(totalRevenue) / Number(totalOrders)
+            : 0;
+
+        return { totalOrders, totalRevenue, avgTicket };
+      })()
+    : null;
+
   return (
     <div className="manager-analyze-sales">
       <h1>Reports</h1>
@@ -375,12 +398,68 @@ export default function Manager_Reports() {
                 <div className="summary-card-value">Running…</div>
               ) : zResult ? (
                 <div className="summary-card-value">
-                  {zResult.closedAt
-                    ? `Closed at ${zResult.closedAt}`
-                    : "Closed."}
+                  <div style={{ fontSize: 18, fontWeight: 600 }}>
+                    {zResult.closedAt ? "Day Closed" : "Closed"}
+                  </div>
+                  <div style={{ fontSize: 13, opacity: 0.8, marginTop: 4 }}>
+                    {zResult.closedAt
+                      ? `Closed at ${zResult.closedAt}`
+                      : "Z-report successfully run for the current business day."}
+                  </div>
                 </div>
               ) : (
-                <div className="summary-card-value">No Z-report run yet.</div>
+                <div className="summary-card-value">
+                  <div style={{ fontSize: 18, fontWeight: 600 }}>No Z-report</div>
+                  <div style={{ fontSize: 13, opacity: 0.8, marginTop: 4 }}>
+                    Run a Z-report when you are done serving customers for the day.
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="summary-card">
+              <div className="summary-card-label">Day Totals</div>
+              {zLoading ? (
+                <div className="summary-card-value">Calculating…</div>
+              ) : zTotals ? (
+                <div
+                  className="summary-card-value"
+                  style={{
+                    display: "flex",
+                    gap: 16,
+                    justifyContent: "space-between",
+                    alignItems: "stretch",
+                    fontSize: 13,
+                  }}
+                >
+                  <div style={{ textAlign: "center", flex: 1 }}>
+                    <div style={{ fontSize: 20, fontWeight: 600 }}>
+                      {zTotals.totalOrders}
+                    </div>
+                    <div style={{ opacity: 0.8, marginTop: 2 }}>Orders</div>
+                  </div>
+                  <div style={{ textAlign: "center", flex: 1 }}>
+                    <div style={{ fontSize: 20, fontWeight: 600 }}>
+                      {fmtCurrency(zTotals.totalRevenue)}
+                    </div>
+                    <div style={{ opacity: 0.8, marginTop: 2 }}>Total Sales</div>
+                  </div>
+                  <div style={{ textAlign: "center", flex: 1 }}>
+                    <div style={{ fontSize: 20, fontWeight: 600 }}>
+                      {fmtCurrency(zTotals.avgTicket)}
+                    </div>
+                    <div style={{ opacity: 0.8, marginTop: 2 }}>Avg Ticket</div>
+                  </div>
+                </div>
+              ) : (
+                <div className="summary-card-value">
+                  <div style={{ fontSize: 18, fontWeight: 600 }}>
+                    No totals yet
+                  </div>
+                  <div style={{ fontSize: 13, opacity: 0.8, marginTop: 4 }}>
+                    Run a Z-report to calculate daily revenue and ticket metrics.
+                  </div>
+                </div>
               )}
             </div>
           </div>
