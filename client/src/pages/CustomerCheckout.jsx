@@ -39,6 +39,13 @@ export default function CustomerCheckout() {
                     <ul className="order-items-list">
                         {orderItems.map((it, idx) => (
                             <li key={idx} className="checkout-item">
+                                <img
+                                  src={`/drink${it.menuItem?.id ?? it.id ?? 0}.png`}
+                                  onError={(e) => { e.target.src = '/drink0.png'; }}
+                                  alt={it.menuItem?.name ?? it.name ?? 'Item'}
+                                  className="checkout-item-image"
+                                  style={{ width: 64, height: 64, objectFit: 'contain', marginRight: '0.75rem' }}
+                                />
                                 <div className="checkout-item-name">{it.menuItem.name}</div>
                                 <div className="checkout-item-details">
                                     <span>{Number(it.quantity ?? it.qty ?? 1)} × ${Number(it.menuItem.price).toFixed(2)}</span>
