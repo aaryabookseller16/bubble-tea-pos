@@ -35,6 +35,11 @@ export default function MenuBoard() {
       </div>
     );
 
+    useEffect(() => {
+      document.body.classList.add('hide-widgets');
+      return () => document.body.classList.remove('hide-widgets');
+    }, []);
+
     return (
       <div className="hp-root">
         <div className="hp-menuboard">
@@ -95,7 +100,7 @@ export default function MenuBoard() {
             </div>
 
             {/* Toppings with images and prices, boxed */}
-            <section className="hp-menuboard-list toppings hp-menuboard-box">
+            <section className="hp-menuboard-list toppings hp-menuboard-section hp-menuboard-box">
               <h2 className="series series-green">Toppings</h2>
               {toppings.map(t => (
                 <div className="hp-menuboard-item" key={t.id}>

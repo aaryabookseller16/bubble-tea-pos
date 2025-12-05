@@ -253,22 +253,38 @@
 }
 
 /* ===== MenuBoard content ===== */
-.hp-menuboard { padding: 1.25rem 1.5rem; }
+
+body.hide-widgets .theme-toggle-button { display: none !important; }
+body.hide-widgets #google_translate_element,
+body.hide-widgets .skiptranslate,
+body.hide-widgets .goog-te-gadget,
+body.hide-widgets .goog-te-banner-frame { display: none !important; }
+
+.hp-menuboard { padding: relative; }
 .hp-menuboard-title { margin-top: 0; }
 .hp-menuboard-drinks { flex: 2; }
 .hp-menuboard-section { margin-bottom: 1.25rem; }
 .hp-menuboard-section-title {
-  margin: 0 0 0.5rem 0;
+  margin: 0 auto 0.75rem;
   font-size: 1.1rem;
   font-weight: 700;
   color: #1f2350;
+}
+.hp-menuboard-section .series {
+  display: inline-block;
+  margin: 0 -2rem 0.75rem;   
+  text-align: center;
+  max-width: 100%;          
+  font-size: 1rem;          
+  line-height: 1.2;
+  padding: 0.5rem 0px;  
 }
 
 .hp-menuboard-header {
   display: flex;
   justify-content: flex-end;
   align-items: center;
-  margin: 0 2rem 0.5rem 0;
+  margin: 0 0 0.5rem 0;
 }
 
 .hp-menuboard-box {
@@ -277,12 +293,13 @@
   border-radius: 12px;
   padding: 2rem 2rem;
   box-shadow: 0 6px 18px rgba(15,23,42,0.06);
+  text-align: center;
 }
 
 .hp-menuboard-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.9rem;
+  gap: 0.5rem;
 }
 
 .hp-menuboard-card {
