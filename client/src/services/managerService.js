@@ -336,9 +336,14 @@ export async function getMonthlySummary() {
 
 export async function getXReport(date) {
   try {
-    const dateStr =
-      date ||
-      new Date().toISOString().slice(0, 10); // YYYY-MM-DD
+    let dateStr;
+    if (date instanceof Date) {
+      dateStr = date.toISOString().slice(0, 10);
+    } else if (typeof date === "string" && date.trim() !== "") {
+      dateStr = date.trim();
+    } else {
+      dateStr = new Date().toISOString().slice(0, 10);
+    }
 
     const params = new URLSearchParams({
       reportDate: dateStr,
@@ -356,15 +361,35 @@ export async function getXReport(date) {
   }
 }
 
-export async function runZReport() {
+export async function runZReport(date) {
   try {
+    let dateStr = null;
+    if (date instanceof Date) {
+      dateStr = date.toISOString().slice(0, 10);
+    } else if (typeof date === "string" && date.trim() !== "") {
+      dateStr = date.trim();
+    }
+
+    const body = dateStr ? { reportDate: dateStr } : {};
+
     const res = await fetch(buildUrl("/api/manager/runZReport"), {
       method: "POST",
       headers: authHeaders({ "Content-Type": "application/json" }),
-      body: JSON.stringify({}),
+      body: JSON.stringify(body),
     });
-    if (!res.ok) throw new Error("Failed to run Z report");
-    return await parseJsonSafe(res);
+
+    const data = await parseJsonSafe(res).catch(() => null);
+
+    if (!res.ok) {
+      const err = new Error("Failed to run Z report");
+      if (data && typeof data === "object") {
+        err.details = data;
+      }
+      console.error(err);
+      return data || null;
+    }
+
+    return data;
   } catch (err) {
     console.error(err);
     return null;
