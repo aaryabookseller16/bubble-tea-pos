@@ -291,11 +291,7 @@ export async function getMenuAudit(req, res) {
   }
 }
 
-/**
- * Utility: safely parse query params from the incoming request URL
- * without introducing any framework (keeps this file "manual router" style).
- * Example: /api/manager/getProductUsage?from=2025-11-01&amp;to=2025-11-30
- */
+// Parse query parameters from the request URL without extra frameworks.
 function parseQueryParams(req) {
     try {
         // Use the request host as base so URL can be resolved on localhost
@@ -306,7 +302,7 @@ function parseQueryParams(req) {
     }
 }
 
-// Normalize incoming date strings. Accepts YYYY-MM-DD or full ISO timestamps.
+// Normalize a date-like string to YYYY-MM-DD when possible.
 function normalizeDateString(s) {
   if (!s) return null;
   const str = String(s).trim();
@@ -319,22 +315,7 @@ function normalizeDateString(s) {
   return null;
 }
 
-/**
- * POST /api/manager/getSalesSummary
- * Body: { "startDate": "YYYY-MM-DD", "endDate": "YYYY-MM-DD" }
- *
- * Purpose:
- *  - Returns a summarized sales report grouped by menu item within a date range.
- *  - This is distinct from getSales (which returns raw order rows).
- *
- * Notes on schema assumptions (adjust SQL to your actual schema):
- *  - orders(id, created_at)
- *  - order_items(id, order_id, menu_item_id, qty, unit_price)
- *  - menu_items(id, name)
- *
- * If your schema differs (e.g., capitalized "Order", "OrderItem", etc.),
- * update the table/column names in the SQL below accordingly.
- */
+// Return a paginated sales summary grouped by menu item for a date range.
 export async function getSalesSummary(req, res) {
     if (req.method !== 'POST' && req.method !== 'GET') {
         res.writeHead(405, { 'Content-Type': 'application/json' });
@@ -423,21 +404,7 @@ export async function getSalesSummary(req, res) {
     });
 }
 
-/**
- * GET /api/manager/getProductUsage?from=YYYY-MM-DD&amp;to=YYYY-MM-DD
- *
- * Purpose:
- *  - Returns total ingredient usage over a date range, useful for an inventory/product usage chart.
- *
- * Notes on schema assumptions (adjust SQL to your actual schema):
- *  - orders(id, created_at)
- *  - order_items(id, order_id, menu_item_id, qty)
- *  - menu_item_ingredients(menu_item_id, ingredient_id, units_per_item)
- *  - ingredients(id, name, unit)
- *
- * Fallback behavior:
- *  - If your schema doesn’t have recipe mapping tables yet, this endpoint will 500 with a helpful hint.
- */
+// Return total ingredient usage over a date range for product usage charts.
 export async function getProductUsage(req, res) {
   if (req.method !== 'GET') {
     res.writeHead(405, { 'Content-Type': 'application/json' });
@@ -492,26 +459,7 @@ export async function getProductUsage(req, res) {
   }
 }
 
-/**
- * GET /api/manager/getInventoryMovement?from=YYYY-MM-DD&to=YYYY-MM-DD
- *
- * Purpose:
- *  - Inventory movement (shrinkage/usage) report over a timeframe.
- *  - Because we don't store historical inventory snapshots or restock logs,
- *    this report calculates *outflow* from sales only, using recipe quantities.
- *
- * Returns array of:
- *  {
- *    inventoryId,
- *    inventoryName,
- *    unit,
- *    totalUsed,          // total quantity used in timeframe
- *    movement,           // negative outflow
- *    currentQuantity,    // current on-hand quantity
- *    from,
- *    to
- *  }
- */
+// Return inventory movement based on recipe usage between two dates.
 export async function getInventoryMovement(req, res) {
   if (req.method !== 'GET') {
     res.writeHead(405, { 'Content-Type': 'application/json' });
@@ -583,22 +531,7 @@ export async function getInventoryMovement(req, res) {
   }
 }
 
-/**
- * GET /api/manager/getMonthlySummary
- *
- * Purpose:
- *  - Returns a high-level summary for the current calendar month:
- *      * totalOrders    – count of orders this month
- *      * totalRevenue   – sum of Order.price
- *      * avgTicket      – average Order.price
- *      * topItems       – top 5 menu items by times ordered this month
- *
- * Notes on schema:
- *  - Uses your existing tables:
- *      "Order"(id, date, price, ...)
- *      orderitem(id, "orderId", "menuItemId", ...)
- *      menuitem(id, name, ...)
- */
+// Return a high-level monthly summary of orders, revenue, and top items.
 export async function getMonthlySummary(req, res) {
   if (req.method !== 'GET') {
     res.writeHead(405, { 'Content-Type': 'application/json' });
@@ -655,60 +588,107 @@ export async function getMonthlySummary(req, res) {
   }
 }
 
-/**
- * GET /api/manager/getXReport
- *
- * X-Report: summary from beginning of the current day up to now.
- * Returns:
- *  - orderCount
- *  - totalSales
- */
+// X-Report: current-day totals and hourly breakdown with no side effects.
+// X-Report: per-day totals and hourly breakdown with no side effects.
 export async function getXReport(req, res) {
-  if (req.method !== 'GET') {
-    res.writeHead(405, { 'Content-Type': 'application/json' });
-    return res.end(JSON.stringify({ error: 'Method Not Allowed' }));
-  }
+  const generateReportFor = async (rawDate) => {
+    try {
+      const normalized = normalizeDateString(rawDate || new Date().toISOString());
 
-  try {
-    const sql = `
-      SELECT
-        COUNT(*)::int                    AS order_count,
-        COALESCE(SUM(price), 0)::numeric AS total_sales
-      FROM "Order"
-      WHERE date >= date_trunc('day', CURRENT_TIMESTAMP)
-        AND date <= CURRENT_TIMESTAMP;
-    `;
+      if (!normalized) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ error: 'Invalid date for X-Report' }));
+      }
 
-    const { rows } = await pool.query(sql);
-    const row = rows[0] || {};
+      console.log('getXReport for date:', {
+        rawDate,
+        normalized,
+      });
 
-    res.writeHead(200, { 'Content-Type': 'application/json' });
-    res.end(
-      JSON.stringify({
+      const summarySql = `
+        SELECT
+          COUNT(*)::int                    AS order_count,
+          COALESCE(SUM(price), 0)::numeric AS total_sales
+        FROM "Order"
+        WHERE date >= $1::date
+          AND date < ($1::date + INTERVAL '1 day');
+      `;
+
+      const hourlySql = `
+        SELECT
+          EXTRACT(HOUR FROM date)::int       AS hour,
+          COUNT(*)::int                      AS order_count,
+          COALESCE(SUM(price), 0)::numeric   AS total_sales
+        FROM "Order"
+        WHERE date >= $1::date
+          AND date < ($1::date + INTERVAL '1 day')
+        GROUP BY hour
+        ORDER BY hour ASC;
+      `;
+
+      const [summaryResult, hourlyResult] = await Promise.all([
+        pool.query(summarySql, [normalized]),
+        pool.query(hourlySql, [normalized]),
+      ]);
+
+      const summaryRow = summaryResult.rows[0] || {};
+
+      const hourly = hourlyResult.rows.map((row) => ({
+        // hour 0–23 so the client can render labels like "13:00–14:00"
+        hour: typeof row.hour === 'number' ? row.hour : Number(row.hour),
         orderCount: row.order_count ?? 0,
-        totalSales: row.total_sales ?? 0,
-      }),
-    );
-  } catch (err) {
-    console.error('Error in getXReport:', err && err.stack ? err.stack : err);
-    res.writeHead(500, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ error: 'Database query failed' }));
+        totalSales: Number(row.total_sales ?? 0),
+      }));
+
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(
+        JSON.stringify({
+          date: normalized,
+          orderCount: summaryRow.order_count ?? 0,
+          totalSales: Number(summaryRow.total_sales ?? 0),
+          hourly,
+        }),
+      );
+    } catch (err) {
+      console.error('Error in getXReport:', err && err.stack ? err.stack : err);
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: 'Database query failed' }));
+    }
+  };
+
+  if (req.method === 'GET') {
+    const { date, day, reportDate, from, to } = parseQueryParams(req);
+    const rawDate = date || day || reportDate || from || to || new Date().toISOString();
+    console.log('getXReport GET params:', { date, day, reportDate, from, to, rawDate });
+    return generateReportFor(rawDate);
   }
+
+  if (req.method === 'POST') {
+    let body = '';
+    req.on('data', (chunk) => {
+      body += chunk.toString();
+    });
+    req.on('end', async () => {
+      let payload = {};
+      try {
+        payload = JSON.parse(body || '{}');
+      } catch {
+        payload = {};
+      }
+
+      const { date, day, reportDate, from, to } = payload;
+      const rawDate = date || day || reportDate || from || to || new Date().toISOString();
+      console.log('getXReport POST payload:', { date, day, reportDate, from, to, rawDate });
+      return generateReportFor(rawDate);
+    });
+    return;
+  }
+
+  res.writeHead(405, { 'Content-Type': 'application/json' });
+  res.end(JSON.stringify({ error: 'Method Not Allowed' }));
 }
 
-/**
- * POST /api/manager/runZReport
- *
- * Z-Report: summary for the current business day.
- * For this implementation we treat it as the same window as X-Report
- * (beginning of day to now). If you later want it to "reset" based
- * on a lastZReport table, the date window can be adjusted.
- *
- * Returns:
- *  - orderCount
- *  - totalSales
- *  - range: { from, to }
- */
+// Z-Report: current business day summary; treated same window as X-Report.
 export async function runZReport(req, res) {
   if (req.method !== 'POST') {
     res.writeHead(405, { 'Content-Type': 'application/json' });

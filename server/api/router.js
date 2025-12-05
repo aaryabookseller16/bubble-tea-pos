@@ -1,8 +1,4 @@
-/****
- * This file routes API calls into the correct handler function.
- * 
- * Author: Henry Hoover
- */
+// Route API calls to the appropriate domain handler.
 
 import { handleCustomer } from './customer.js';
 import { handleMenu } from './menu.js';

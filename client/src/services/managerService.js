@@ -334,9 +334,17 @@ export async function getMonthlySummary() {
   }
 }
 
-export async function getXReport() {
+export async function getXReport(date) {
   try {
-    const res = await fetch(buildUrl("/api/manager/getXReport"), {
+    const dateStr =
+      date ||
+      new Date().toISOString().slice(0, 10); // YYYY-MM-DD
+
+    const params = new URLSearchParams({
+      reportDate: dateStr,
+    });
+
+    const res = await fetch(buildUrl(`/api/manager/getXReport?${params.toString()}`), {
       method: "GET",
       headers: authHeaders(),
     });
