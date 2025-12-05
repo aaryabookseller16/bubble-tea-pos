@@ -40,7 +40,6 @@ export default function MenuBoard() {
         <div className="hp-menuboard">
           <h1 className="hp-menuboard-title">Full Menu</h1>
           <div className="hp-menuboard-header">
-            <Link to="/" className="hp-menuboard-close">Close</Link>
           </div>
 
           <div className="hp-menuboard-row">

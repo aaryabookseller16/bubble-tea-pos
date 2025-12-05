@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { getProductUsage } from "../services/managerService";
-import "../styles/Manager_AnalyzeSales.css";
+import "../styles/manager-analyze-sales.css";
 
 function toCSV(headers, rows) {
   const clean = (val) =>

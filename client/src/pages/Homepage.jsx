@@ -14,7 +14,7 @@ export default function Homepage() {
   const [tempMax, setTempMax] = useState(null);
   const [tempMin, setTempMin] = useState(null);
   const [description, setDescription] = useState("");
-  const teaSeries = ["black tea", "green tea", "oolong tea", "lava"]; //lava is just kidding
+  const teaSeries = ["black tea", "green tea", "oolong tea", "your favorite drink"]; //lava is just kidding
 
   const handleGoogleSuccess = async (credResponse, target) => {
     try {
@@ -123,11 +123,7 @@ export default function Homepage() {
 
           <div className="hp-auth-row" style={{ marginTop: "5rem" }}>
             <p>
-              Or, for{" "}
-              <Link to="/cashierMenu" className="hp-inline-link">
-                cashiers
-              </Link>
-              :
+              <Link to="/cashierMenu">Cashiers</Link>, sign in below:
             </p>
             <GoogleLogin
               onSuccess={(res) => handleGoogleSuccess(res, "cashier")}
@@ -135,11 +131,7 @@ export default function Homepage() {
             />
 
             <p>
-              For store{" "}
-              <Link to="/managerMenu" className="hp-inline-link">
-                managers
-              </Link>
-              :
+              For store <Link to="/managerMenu">managers</Link>:
             </p>
             <GoogleLogin
               onSuccess={(res) => handleGoogleSuccess(res, "manager")}

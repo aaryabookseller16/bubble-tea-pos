@@ -22,9 +22,9 @@ export default function CashierCheckout() {
 
     const handleCheckout = () => {
         console.log('Place order', { order, orderItems })
-        //TODO: Modify to reflect send order status, include success/failure behavior.
+        //modify to reflect send order status, include success/failure behavior.
         sendOrder({order, orderItems});
-        alert('Order placed (simulated). Check console for details.')
+        alert('Order placed successfully.')
     }
 
     //helper functions for rewards functionality

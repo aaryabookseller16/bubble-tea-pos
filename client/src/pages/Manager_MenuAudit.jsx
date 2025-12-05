@@ -93,7 +93,7 @@ export default function Manager_MenuAudit() {
           Refresh
         </button>
         <div style={{ marginLeft: "auto" }}>
-          <Link to="/manager" className="secondary-btn">Back to Manager Menu</Link>
+          <Link to="/managerMenu" className="secondary-btn">Back to Manager Menu</Link>
         </div>
       </div>
 

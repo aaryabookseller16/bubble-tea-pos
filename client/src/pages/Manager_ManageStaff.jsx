@@ -11,6 +11,7 @@ import {
   updateEmployee,
   deleteEmployee,
 } from '../services/managerService';
+import "../styles/manager-manage-staff.css";
 
 export default function ManagerManageStaff() {
   const [staff, setStaff] = useState([]);

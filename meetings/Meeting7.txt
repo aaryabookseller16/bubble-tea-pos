@@ -1,0 +1,40 @@
+SCRUM Meeting 7 for TwenTea One
+Prepared by: Henry Hoover
+Meeting Date: 12/1/25
+
+Meeting Attendees
+-----------------------
+Henry Hoover
+Aarya Bookseller
+Jack Lao
+Aldo Avila
+Suhas Guddeti
+
+Meeting Agenda Items
+    - Above and Beyond Features
+    - Accessibility Implementation
+    - Bug fixing
+
+Status Update Since Last Meeting
+------------------------------------
+Accomplishments:
+    - Primitive feedback form complete
+    - Rewards sign-up for customers
+
+Tasks Completed:
+    - Add feedback form for customers after completing an order (Henry)
+    - Add way to input phone number and sign up for rewards, or continue as guest (Henry)
+
+Before The Next Meeting:
+    - Continue assigned tasks
+    - Focus on increasing accessibility and visual appeal
+
+Task Assignments:
+    - Complete functionality for check out screens (Aldo)
+    - Improve UI and begin high-contrast mode (Suhas)
+    - Add rewards program to check out screens (Jack)
+    - Weather API (Aarya)
+
+Minutes
+The meeting focused on above-and-beyond features, accessibility improvements, and ongoing bug fixes. The group reported completing a primitive feedback form and implementing a customer rewards sign-up option. Discussion centered on continuing current tasks while enhancing accessibility and visual appeal. Upcoming priorities include completing checkout functionality, improving UI and developing a high-contrast mode, integrating the rewards program into checkout, and progressing on the Weather API. Assignments for each task are outlined in the shared Product Backlog document.
+

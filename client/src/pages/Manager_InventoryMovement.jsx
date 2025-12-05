@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { getInventoryMovement } from "../services/managerService";
-import "../styles/Manager_InventoryMovement.css";
+import "../styles/manager-inventory-movement.css";
 
 // Inventory Movement Report Page
 // Shows inventory changes between a start/end date and allows CSV export.
@@ -148,7 +148,7 @@ export default function Manager_InventoryMovement() {
           Download CSV
         </button>
 
-        <Link className="link-btn" to="/manager">
+        <Link className="link-btn" to="/managerMenu">
           Back to Manager Menu
         </Link>
       </div>
