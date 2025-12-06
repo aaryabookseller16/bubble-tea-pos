@@ -878,6 +878,7 @@ async function getMenuItems(req, res) {
       SELECT mi.id,
              mi.name,
              mi.price,
+             mi.baseteaid,  -- include base tea id (1=Black,2=Green,3=Oolong)
              COALESCE(
                json_agg(
                  json_build_object(
@@ -919,12 +920,18 @@ async function createMenuItem(req, res) {
   let body = ''; req.on('data', c => body += c.toString());
   req.on('end', async () => {
     try {
-      const { name, price, ingredients = [] } = JSON.parse(body || '{}');
-      if (!name || price == null) { /* unchanged error */ }
+      const { name, price, baseteaid, ingredients = [] } = JSON.parse(body || '{}');
+      if (!name || price == null || baseteaid == null) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ error: 'name, price, and baseteaid are required' }));
+      }
 
       await pool.query('BEGIN');
       const menuId = await getNextId('menuitem');
-      await pool.query('INSERT INTO menuitem (id,name,price) VALUES ($1,$2,$3)', [menuId, name, price]);
+      await pool.query(
+        'INSERT INTO menuitem (id,name,price,baseteaid) VALUES ($1,$2,$3,$4)',
+        [menuId, name, price, baseteaid]
+      );
 
       let nextRecipeId = await getNextId('recipe');
       for (const ing of ingredients) {
@@ -939,15 +946,8 @@ async function createMenuItem(req, res) {
 
       await pool.query('COMMIT');
 
-      // Audit: create
       const afterData = await fetchMenuItemById(menuId);
-      await logMenuChange({
-        action: 'create',
-        menuItemId: menuId,
-        beforeData: null,
-        afterData,
-        user: req.user,
-      });
+      await logMenuChange({ action: 'create', menuItemId: menuId, beforeData: null, afterData, user: req.user });
 
       req.url = req.url.replace('/createMenuItem', '/getMenuItems');
       return getMenuItems(req, res);
@@ -968,13 +968,16 @@ async function updateMenuItem(req, res) {
   let body = ''; req.on('data', c => body += c.toString());
   req.on('end', async () => {
     try {
-      const { id, name, price, ingredients = [] } = JSON.parse(body || '{}');
-      if (!id || !name || price == null) { /* unchanged error */ }
+      const { id, name, price, baseteaid, ingredients = [] } = JSON.parse(body || '{}');
+      if (!id || !name || price == null || baseteaid == null) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ error: 'id, name, price, baseteaid are required' }));
+      }
 
       const beforeData = await fetchMenuItemById(id);
 
       await pool.query('BEGIN');
-      await pool.query('UPDATE menuitem SET name=$1, price=$2 WHERE id=$3', [name, price, id]);
+      await pool.query('UPDATE menuitem SET name=$1, price=$2, baseteaid=$3 WHERE id=$4', [name, price, baseteaid, id]);
       await pool.query('DELETE FROM recipe WHERE "menuItemId" = $1', [id]);
 
       let nextRecipeId = await getNextId('recipe');
@@ -990,15 +993,8 @@ async function updateMenuItem(req, res) {
 
       await pool.query('COMMIT');
 
-      // Audit: update
       const afterData = await fetchMenuItemById(id);
-      await logMenuChange({
-        action: 'update',
-        menuItemId: id,
-        beforeData,
-        afterData,
-        user: req.user,
-      });
+      await logMenuChange({ action: 'update', menuItemId: id, beforeData, afterData, user: req.user });
 
       req.url = req.url.replace('/updateMenuItem', '/getMenuItems');
       return getMenuItems(req, res);

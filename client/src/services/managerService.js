@@ -57,6 +57,7 @@ export async function fetchManagerMenuItems() {
       ? data.map((item) => ({
           ...item,
           price: Number(item.price),
+          baseteaid: item.baseteaid != null ? Number(item.baseteaid) : undefined, // include base tea id
           ingredients: Array.isArray(item.ingredients)
             ? item.ingredients.map((r) => ({
                 inventoryId: Number(r.inventoryId),
@@ -78,7 +79,7 @@ export async function createMenuItem(payload) {
     const res = await fetch(buildUrl("/api/manager/createMenuItem"), {
       method: "POST",
       headers: authHeaders({ "Content-Type": "application/json" }),
-      body: JSON.stringify(payload),
+      body: JSON.stringify(payload), // payload includes baseteaid
     });
     if (!res.ok) throw new Error("Failed to create menu item");
     return await parseJsonSafe(res);
@@ -93,7 +94,7 @@ export async function updateMenuItem(payload) {
     const res = await fetch(buildUrl("/api/manager/updateMenuItem"), {
       method: "POST",
       headers: authHeaders({ "Content-Type": "application/json" }),
-      body: JSON.stringify(payload),
+      body: JSON.stringify(payload), // must include { id, name, price, baseteaid, ingredients }
     });
     if (!res.ok) throw new Error("Failed to update menu item");
     return await parseJsonSafe(res);

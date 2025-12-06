@@ -53,13 +53,20 @@ export default function ManagerManageMenu() {
     return map;
   }, [editing]);
 
+  const baseTeaOptions = useMemo(() => {
+    const names = ['black tea leaves', 'green tea leaves', 'oolong tea leaves'];
+    return inventory.filter(inv =>
+      names.includes(String(inv.name).toLowerCase())
+    );
+  }, [inventory]);
+
   function openNew() {
     setIsNew(true);
     setEditing({
       id: null,
       name: '',
       price: 0,
-      baseteaid: null,
+      baseteaid: 0,
       ingredients: []
     });
   }
@@ -79,7 +86,7 @@ export default function ManagerManageMenu() {
       id: item.id,
       name: item.name,
       price: item.price,
-      baseteaid: item.baseteaid ?? item.baseTeaId ?? null,
+      baseteaid: item.baseteaid != null ? Number(item.baseteaid) : null, // ensure integer
       ingredients: ing
     });
   }
@@ -137,36 +144,32 @@ export default function ManagerManageMenu() {
       return;
     }
 
-    setSaving(true);
-    setError('');
-
     const baseTeaIdNum = Number(editing.baseteaid);
-    if (!Number.isFinite(baseTeaIdNum)) {
-      setError('Base tea required');
+    if (!Number.isFinite(baseTeaIdNum) || ![1,2,3].includes(baseTeaIdNum)) {
+      setError('Base tea required: choose Black (1), Green (2), or Oolong (3).');
       setSaving(false);
       return;
     }
 
+    setSaving(true);
+    setError('');
+
     const payload = {
       name: nameTrim,
       price: priceNum,
-      baseteaid: baseTeaIdNum,
+      baseteaid: baseTeaIdNum, // send integer
       ingredients: (editing.ingredients || [])
         .filter(i => Number(i.quantity) > 0)
-        .map(i => ({
-          inventoryId: i.inventoryId,
-          quantity: Number(i.quantity),
-          unit: i.unit || null
-        }))
+        .map(i => ({ inventoryId: i.inventoryId, quantity: Number(i.quantity), unit: i.unit || null }))
     };
 
     try {
       if (isNew) {
         await createMenuItem(payload);
       } else {
-        await updateMenuItem(editing.id, payload);
+        // send id inside payload, not as a separate arg
+        await updateMenuItem({ id: editing.id, ...payload });
       }
-
       // Refetch fresh list from server to ensure view is up to date
       const refreshed = await fetchManagerMenuItems();
       setMenuItems(Array.isArray(refreshed) ? refreshed : []);
@@ -196,6 +199,14 @@ export default function ManagerManageMenu() {
     }
   }
 
+  const baseTeaLabel = (id) => {
+    const n = Number(id);
+    if (n === 1) return 'Black Tea Leaves';
+    if (n === 2) return 'Green Tea Leaves';
+    if (n === 3) return 'Oolong Tea Leaves';
+    return '—';
+  };
+
   return (
     <div className="manager-manage-menu-page" style={{ padding: '1rem' }}>
       <h1>Manage Menu Items</h1>
@@ -219,7 +230,7 @@ export default function ManagerManageMenu() {
               <h3 style={{ margin: '0 0 0.25rem' }}>{item.name}</h3>
               <p style={{ margin: 0 }}>Price: ${Number(item.price).toFixed(2)}</p>
               <p style={{ margin: 0, opacity: 0.8 }}>
-                Base Tea: {inventory.find(i => i.id === (item.baseteaid ?? item.baseTeaId))?.name || '—'}
+                Base Tea: {baseTeaLabel(item.baseteaid)}
               </p>
               <small style={{ display: 'block', marginTop: '0.25rem', opacity: 0.7 }}>
                 Ingredients: {Array.isArray(item.ingredients) ? item.ingredients.filter(i => i.quantity > 0).length : 0}
@@ -261,14 +272,12 @@ export default function ManagerManageMenu() {
               <select
                 style={inputStyle}
                 value={editing.baseteaid ?? ''}
-                onChange={e => updateField('baseteaid', e.target.value)}
+                onChange={e => updateField('baseteaid', Number(e.target.value))} // keep integer
               >
-                <option value="" disabled>Select base tea inventory</option>
-                {inventory.map(inv => (
-                  <option key={inv.id} value={inv.id}>
-                    {inv.name} {inv.unit ? `(${inv.unit})` : ''}
-                  </option>
-                ))}
+                <option value="" disabled>Select base tea</option>
+                <option value={1}>Black Tea Leaves</option>
+                <option value={2}>Green Tea Leaves</option>
+                <option value={3}>Oolong Tea Leaves</option>
               </select>
             </div>
 
