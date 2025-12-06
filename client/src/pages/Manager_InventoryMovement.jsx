@@ -25,7 +25,19 @@ export default function Manager_InventoryMovement() {
     setError("");
     try {
       const data = await getInventoryMovement(from, to, limit);
-      setRows(Array.isArray(data) ? data : []);
+
+      let list = [];
+      if (Array.isArray(data)) {
+        list = data;
+      } else if (data && Array.isArray(data.rows)) {
+        list = data.rows;
+      } else if (data && Array.isArray(data.data)) {
+        list = data.data;
+      } else if (data && Array.isArray(data.movements)) {
+        list = data.movements;
+      }
+
+      setRows(list);
     } catch (e) {
       console.error(e);
       setError("Failed to load inventory movement.");
@@ -48,11 +60,32 @@ export default function Manager_InventoryMovement() {
       const inventoryId = r.inventory_id || r.inventoryId || r.id || null;
       const delta =
         r.delta ?? r.change ?? r.quantity_change ?? r.quantityChange ?? r.used ?? r.movement ?? null;
-      const beforeQty = r.before_quantity ?? r.beforeQty ?? r.before ?? null;
-      const afterQty = r.after_quantity ?? r.afterQty ?? r.after ?? null;
+      const currentQty = r.current_quantity ?? r.currentQty ?? r.quantity ?? null;
+      let beforeQty = r.before_quantity ?? r.beforeQty ?? r.before_qty ?? r.before ?? null;
+      let afterQty = r.after_quantity ?? r.afterQty ?? r.after_qty ?? r.after ?? null;
       const unit = r.unit || r.units || "";
       const reason = r.reason || r.source || r.type || r.action || "";
-      const orderId = r.order_id || r.orderId || "";
+
+      const deltaNumber = delta !== null && delta !== undefined ? Number(delta) : null;
+
+      if (
+        (beforeQty === null || beforeQty === undefined) &&
+        (afterQty === null || afterQty === undefined) &&
+        currentQty !== null &&
+        currentQty !== undefined &&
+        deltaNumber !== null &&
+        Number.isFinite(deltaNumber)
+      ) {
+        if (deltaNumber < 0) {
+          // Usage: stock went down
+          afterQty = currentQty;
+          beforeQty = currentQty - deltaNumber;
+        } else if (deltaNumber > 0) {
+          // Restock: stock went up
+          beforeQty = currentQty - deltaNumber;
+          afterQty = currentQty;
+        }
+      }
 
       return {
         changedAt,
@@ -63,7 +96,6 @@ export default function Manager_InventoryMovement() {
         afterQty,
         unit,
         reason,
-        orderId,
       };
     });
   }, [rows]);
@@ -87,7 +119,6 @@ export default function Manager_InventoryMovement() {
       "afterQty",
       "unit",
       "reason",
-      "orderId",
     ];
 
     const lines = [headers.join(",")];
@@ -165,13 +196,12 @@ export default function Manager_InventoryMovement() {
               <th>Before</th>
               <th>After</th>
               <th>Reason</th>
-              <th>Order</th>
             </tr>
           </thead>
           <tbody>
             {normalizedRows.length === 0 && !loading ? (
               <tr>
-                <td colSpan="7" style={{ textAlign: "center" }}>
+                <td colSpan="6" style={{ textAlign: "center" }}>
                   No movement records found.
                 </td>
               </tr>
@@ -197,7 +227,6 @@ export default function Manager_InventoryMovement() {
                     <td>{r.beforeQty ?? "—"}</td>
                     <td>{r.afterQty ?? "—"}</td>
                     <td>{r.reason || "—"}</td>
-                    <td>{r.orderId || "—"}</td>
                   </tr>
                 );
               })

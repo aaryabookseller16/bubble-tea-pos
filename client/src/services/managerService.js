@@ -223,36 +223,108 @@ export async function editInventoryItem(modificationIndex, itemIdOrData, newQuan
     return null;
   }
 }
+export async function getInventoryMovement(fromDate, toDate, limit = 500) {
+  // Normalize to YYYY-MM-DD for backend (date-range aggregation)
+  const normalize = (d) => {
+    if (!d) return null;
 
-// =============================
-// Inventory movement report
-// =============================
-export async function getInventoryMovement(startDate, endDate, limit = 500) {
-  try {
-    // Allow object-style call
-    if (startDate && typeof startDate === "object" && !(startDate instanceof Date)) {
-      const obj = startDate;
-      startDate = obj.startDate ?? obj.from ?? obj.fromDate;
-      endDate = obj.endDate ?? obj.to ?? obj.toDate;
-      limit = obj.limit ?? limit;
+    if (typeof d === "string") {
+      if (d.includes("T")) return d.split("T")[0];
+      return d.slice(0, 10); // already YYYY-MM-DD from <input type="date" />
     }
 
-    const fromStr = startDate ? `${startDate}T00:00:00.000Z` : null;
-    const toStr = endDate ? `${endDate}T23:59:59.999Z` : null;
-    if (!fromStr || !toStr) return [];
+    if (d instanceof Date) {
+      return d.toISOString().slice(0, 10);
+    }
 
-    const params = new URLSearchParams({ from: fromStr, to: toStr, limit: String(limit) });
-    const res = await fetch(buildUrl(`/api/manager/getInventoryMovement?${params}`), {
+    return String(d).slice(0, 10);
+  };
+
+  const from = normalize(fromDate);
+  const to = normalize(toDate);
+
+  const params = new URLSearchParams();
+  if (from) params.set("from", from);
+  if (to) params.set("to", to);
+  params.set("limit", String(limit || 500));
+
+  const res = await fetch(
+    buildUrl(`/api/manager/getInventoryMovement?${params.toString()}`),
+    {
       method: "GET",
-      headers: authHeaders(),
-    });
-    if (!res.ok) throw new Error("Failed to fetch inventory movement");
-    const data = await parseJsonSafe(res);
-    return Array.isArray(data) ? data : [];
-  } catch (err) {
-    console.error(err);
+      headers: authHeaders({ Accept: "application/json" }),
+    }
+  );
+
+  if (!res.ok) {
+    console.error(
+      "getInventoryMovement HTTP error:",
+      res.status,
+      res.statusText
+    );
+    throw new Error("Failed to fetch inventory movement");
+  }
+
+  const raw = await parseJsonSafe(res);
+  if (!Array.isArray(raw)) {
     return [];
   }
+
+  // Map backend rows (aggregated over the date range) into UI-friendly shape
+  return raw.map((row) => {
+    const inventoryId = Number(
+      row.inventory_id ?? row.inventoryId ?? row.id ?? 0
+    );
+
+    const inventoryName =
+      row.inventory_name ??
+      row.inventoryName ??
+      row.name ??
+      (inventoryId ? `Item ${inventoryId}` : "Unknown item");
+
+    const unit = row.inventory_unit ?? row.unit ?? "";
+
+    // Back-end script returns total_used and current_quantity
+    const totalUsed = Number(
+      row.total_used ?? row.totalUsed ?? row.used ?? 0
+    );
+
+    const currentQtyRaw =
+      row.current_quantity ?? row.currentQuantity ?? null;
+    const currentQty =
+      currentQtyRaw === null || currentQtyRaw === undefined
+        ? null
+        : Number(currentQtyRaw);
+
+    const beforeQty =
+      currentQty === null || Number.isNaN(currentQty)
+        ? null
+        : currentQty + totalUsed;
+
+    return {
+      inventoryId,
+      inventoryName,
+      itemName: inventoryName,
+      unit,
+
+      // Primary delta for the UI (negative means usage over the selected range)
+      movement: -totalUsed,
+      deltaQty: -totalUsed,
+      totalUsed,
+
+      // Before/after quantities (null will render as "—" in the UI)
+      beforeQuantity: beforeQty,
+      afterQuantity: currentQty,
+      before: beforeQty,
+      after: currentQty,
+      currentQuantity: currentQty,
+
+      // No per-order time granularity in this aggregated view
+      time: null,
+      reason: totalUsed === 0 ? "No usage" : "Sales (orders)",
+      orderId: null,
+    };
+  });
 }
 
 // Back-compat alias
