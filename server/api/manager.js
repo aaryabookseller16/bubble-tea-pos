@@ -471,7 +471,10 @@ export async function getProductUsage(req, res) {
   }
 }
 
-// Return inventory movement based on recipe usage between two dates.
+// server/api/manager.js
+
+// Return aggregated inventory usage over a date range based on orders.
+// Used by the Inventory Movement report in the manager UI.
 export async function getInventoryMovement(req, res) {
   if (req.method !== 'GET') {
     res.writeHead(405, { 'Content-Type': 'application/json' });
@@ -481,65 +484,109 @@ export async function getInventoryMovement(req, res) {
   try {
     const { from, to, limit } = parseQueryParams(req);
 
-    // Accept ISO timestamps OR plain YYYY-MM-DD
-    const normalizeDate = (s) => {
-      if (!s) return null;
-      const str = String(s);
-      // if "2025-11-17T00:00:00.000Z" -> "2025-11-17"
-      if (str.includes("T")) return str.split("T")[0];
-      return str;
-    };
+    // Default: last 7 days if params are not provided
+    const today = new Date();
+    const defaultTo = today.toISOString().slice(0, 10);
+    const defaultFrom = new Date(
+      today.getTime() - 7 * 24 * 60 * 60 * 1000
+    ).toISOString().slice(0, 10);
 
-    const fromDate = normalizeDate(from);
-    const toDate = normalizeDate(to);
+    const fromDate = normalizeDateString(from) || defaultFrom;
+    const toDate = normalizeDateString(to) || defaultTo;
+    const rowLimit = Math.min(1000, Math.max(1, parseInt(limit, 10) || 500));
 
-    if (!fromDate || !toDate) {
-      res.writeHead(400, { 'Content-Type': 'application/json' });
-      return res.end(JSON.stringify({
-        error: 'from and to are required query params (YYYY-MM-DD)'
-      }));
-    }
-
-    const l = Math.min(2000, Math.max(1, parseInt(limit, 10) || 500));
-
+    // This mirrors the manual psql script you ran, but parameterized for a date range:
+    // - "Order" (date), orderitem ("orderId","menuItemId")
+    // - recipe ("menuItemId","inventoryId",quantity,unit)
+    // - topping/toppingRecipe for topping usage
+    // - inventory (id,name,unit,quantity)
+    //
+    // We treat "to" as inclusive on the UI and implement it as [from, to+1day) here.
     const sql = `
+      WITH items AS (
+        SELECT
+          o.id          AS order_id,
+          o.date::date  AS day,
+          oi."menuItemId",
+          1             AS item_count
+        FROM "Order" o
+        JOIN orderitem oi ON oi."orderId" = o.id
+        WHERE o.date >= $1::date
+          AND o.date <  ($2::date + INTERVAL '1 day')
+      ),
+      base_usage AS (
+        SELECT
+          r."inventoryId" AS inventory_id,
+          SUM(r.quantity * items.item_count) AS used
+        FROM items
+        JOIN recipe r ON r."menuItemId" = items."menuItemId"
+        GROUP BY r."inventoryId"
+      ),
+      topping_items AS (
+        SELECT
+          o.id         AS order_id,
+          o.date::date AS day,
+          oit."toppingId"
+        FROM "Order" o
+        JOIN orderitem oi          ON oi."orderId" = o.id
+        JOIN orderitem_topping oit ON oit."orderItemId" = oi.id
+        WHERE o.date >= $1::date
+          AND o.date <  ($2::date + INTERVAL '1 day')
+      ),
+      topping_usage AS (
+        SELECT
+          tr."inventoryId" AS inventory_id,
+          SUM(tr.quantity) AS used
+        FROM topping_items ti
+        JOIN "ToppingRecipe" tr ON tr."toppingId" = ti."toppingId"
+        GROUP BY tr."inventoryId"
+      ),
+      combined AS (
+        SELECT
+          inv.id   AS inventory_id,
+          inv.name AS inventory_name,
+          inv.unit AS inventory_unit,
+          COALESCE(b.used, 0) + COALESCE(t.used, 0) AS total_used
+        FROM inventory inv
+        LEFT JOIN base_usage    b ON b.inventory_id = inv.id
+        LEFT JOIN topping_usage t ON t.inventory_id = inv.id
+      )
       SELECT
-        inv.id AS "inventoryId",
-        inv.name AS "inventoryName",
-        COALESCE(r.unit, inv.unit) AS unit,
-        COALESCE(SUM(r.quantity), 0)::float AS "totalUsed",
-        inv.quantity::float AS "currentQuantity"
-      FROM inventory inv
-      LEFT JOIN recipe r ON r."inventoryId" = inv.id
-      LEFT JOIN orderitem oi ON oi."menuItemId" = r."menuItemId"
-      LEFT JOIN "Order" o ON o.id = oi."orderId"
-        AND o.date >= $1::date
-        AND o.date < ($2::date + INTERVAL '1 day')
-      GROUP BY inv.id, inv.name, unit, inv.quantity
-      ORDER BY "totalUsed" DESC, inv.id ASC
+        c.inventory_id   AS "inventoryId",
+        c.inventory_name AS "inventoryName",
+        c.inventory_unit AS unit,
+        c.total_used     AS "totalUsed",
+        i.quantity       AS "currentQuantity"
+      FROM combined c
+      JOIN inventory i ON i.id = c.inventory_id
+      WHERE c.total_used <> 0
+      ORDER BY c.inventory_id
       LIMIT $3;
     `;
 
-    const { rows } = await pool.query(sql, [fromDate, toDate, l]);
+    const { rows } = await pool.query(sql, [fromDate, toDate, rowLimit]);
 
-    const data = rows.map(row => ({
-      ...row,
-      totalUsed: Number(row.totalUsed || 0),
-      movement: -Number(row.totalUsed || 0),
-      currentQuantity: Number(row.currentQuantity || 0),
-      from: fromDate,
-      to: toDate,
-    }));
+    // Normalize numeric fields and derive a "beforeQuantity" that represents
+    // the approximate stock level before this date range's usage.
+    const result = rows.map((r) => {
+      const totalUsed = Number(r.totalUsed ?? 0);
+      const currentQuantity = Number(r.currentQuantity ?? 0);
+      return {
+        inventoryId: r.inventoryId,
+        inventoryName: r.inventoryName,
+        unit: r.unit,
+        totalUsed,
+        currentQuantity,
+        beforeQuantity: currentQuantity + totalUsed,
+      };
+    });
 
     res.writeHead(200, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify(data));
+    res.end(JSON.stringify(result));
   } catch (err) {
     console.error('Error in getInventoryMovement:', err && err.stack ? err.stack : err);
     res.writeHead(500, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({
-      error: 'Database query failed',
-      details: err.message
-    }));
+    res.end(JSON.stringify({ error: 'Failed to fetch inventory movement' }));
   }
 }
 
