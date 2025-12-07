@@ -22,32 +22,34 @@ export default function ManagerManageStaff() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-  let mounted = true;
-  (async () => {
-    setLoading(true);
-    const data = getEmployees ? await getEmployees() : await fetchStaff();
-    if (mounted) {
-      setStaff(data);
-      setLoading(false);
-    }
-  })();
-  return () => { mounted = false; };
-}, []);
+    let mounted = true;
+    (async () => {
+      setLoading(true);
+      const data = getEmployees ? await getEmployees() : await fetchStaff();
+      if (mounted) {
+        setStaff(Array.isArray(data) ? data : []);
+        setLoading(false);
+      }
+    })();
+    return () => { mounted = false; };
+  }, []);
 
   function openNew() {
     setIsNew(true);
     setEditing({ id: null, name: '', email: '', is_manager: false });
+    setError('');
   }
 
   function openEdit(item) {
-  setIsNew(false);
-  setEditing({
-    id: item.id,
-    name: item.name,
-    email: item.email || '',
-    is_manager: item.is_manager !== undefined ? item.is_manager : !!item.isManager
-  });
-}
+    setIsNew(false);
+    setEditing({
+      id: item.id,
+      name: item.name,
+      email: item.email || '',
+      is_manager: item.is_manager !== undefined ? item.is_manager : !!item.isManager
+    });
+    setError('');
+  }
 
   function closeModal() {
     setEditing(null);
@@ -64,6 +66,7 @@ export default function ManagerManageStaff() {
     if (!editing) return;
     const nameTrim = String(editing.name || '').trim();
     const emailTrim = String(editing.email || '').trim();
+
     if (!nameTrim) {
       setError('Name required');
       return;
@@ -72,6 +75,7 @@ export default function ManagerManageStaff() {
       setError('Email required');
       return;
     }
+
     setSaving(true);
     setError('');
     try {
@@ -111,174 +115,186 @@ export default function ManagerManageStaff() {
     }
   }
 
-return (
-    <div style={{ padding: '1rem', color: '#000' }}> {/* text black */}
-      <h1>Manage Staff</h1>
-      <div style={{ marginBottom: '1rem' }}>
-        <Link to="/managerMenu" style={btnStyle}>Back</Link>
-        <button style={{ ...btnStyle, marginLeft: '0.5rem' }} onClick={openNew}>Add Staff</button>
+  return (
+    <div className="manager-staff-page">
+      <div className="manager-staff-card">
+        <header className="manager-staff-header">
+          <div>
+            <h1 className="manager-staff-title">Manage Staff</h1>
+            <p className="manager-staff-subtitle">
+              View, add, and edit employee accounts for this store.
+            </p>
+          </div>
+          <div className="manager-staff-actions">
+            <Link to="/managerMenu" className="mm-btn mm-btn-secondary">
+              Back to Manager Menu
+            </Link>
+            <button
+              type="button"
+              className="mm-btn mm-btn-primary"
+              onClick={openNew}
+            >
+              + Add Staff
+            </button>
+          </div>
+        </header>
+
+        {loading && (
+          <div className="manager-staff-status">
+            Loading staff…
+          </div>
+        )}
+
+        {!loading && error && (
+          <div className="manager-staff-status manager-staff-status-error">
+            {error}
+          </div>
+        )}
+
+        {!loading && !error && staff.length === 0 && (
+          <div className="manager-staff-status">
+            No staff yet. Click “Add Staff” to create the first employee.
+          </div>
+        )}
+
+        {!loading && !error && staff.length > 0 && (
+          <div className="manager-staff-table-wrapper">
+            <table className="manager-staff-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Role</th>
+                  <th style={{ width: '90px' }}>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {staff.map((s) => (
+                  <tr key={s.id}>
+                    <td>{s.id}</td>
+                    <td>{s.name}</td>
+                    <td className="manager-staff-email-cell">
+                      {s.email || '—'}
+                    </td>
+                    <td>
+                      <span
+                        className={
+                          s.is_manager
+                            ? 'manager-staff-role-chip manager-staff-role-manager'
+                            : 'manager-staff-role-chip manager-staff-role-employee'
+                        }
+                      >
+                        {s.is_manager ? 'Manager' : 'Staff'}
+                      </span>
+                    </td>
+                    <td>
+                      <button
+                        type="button"
+                        className="mm-btn mm-btn-small"
+                        onClick={() => openEdit(s)}
+                      >
+                        Edit
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
 
-      {loading && <p>Loading...</p>}
-      {error && <p style={{ color: 'red' }}>{error}</p>}
+      {editing && (
+        <div className="manager-staff-modal-overlay">
+          <div className="manager-staff-modal">
+            <h2 className="manager-staff-modal-title">
+              {isNew ? 'Add New Staff' : 'Edit Staff'}
+            </h2>
 
-      {!loading && staff.length === 0 && <p>No staff yet.</p>}
-
-      {!loading && staff.length > 0 && (
-        <div style={employeeGrid}>
-          {staff.map(s => (
-            <div
-              key={s.id}
-              style={employeeBtn}
-              onClick={() => openEdit(s)}
-            >
-              <div style={{ fontWeight: '600', fontSize: '0.95rem' }}>ID: { s.id }</div>
-              <div style={{ marginTop: '0.25rem' }}>
-                <span style={{ fontWeight: '600' }}>{s.name}</span>
-              </div>
-              {s.email && (
-                <div style={{ marginTop: '0.2rem', fontSize: '0.85rem', opacity: 0.9 }}>
-                  {s.email}
+            <div className="manager-staff-modal-body">
+              {error && (
+                <div className="manager-staff-status manager-staff-status-error">
+                  {error}
                 </div>
               )}
-              <div style={{ marginTop: '0.25rem', fontSize: '0.85rem', opacity: 0.8 }}>
-                Manager: {s.is_manager ? 'Yes' : 'No'}
+
+              <div className="manager-staff-form-row">
+                <label className="manager-staff-label">Name</label>
+                <input
+                  className="manager-staff-input"
+                  value={editing.name}
+                  onChange={(e) => updateField('name', e.target.value)}
+                  placeholder="Full name"
+                />
+              </div>
+
+              <div className="manager-staff-form-row">
+                <label className="manager-staff-label">Email</label>
+                <input
+                  className="manager-staff-input"
+                  value={editing.email || ''}
+                  onChange={(e) => updateField('email', e.target.value)}
+                  placeholder="name@tamu.edu"
+                />
+              </div>
+
+              <div className="manager-staff-form-row manager-staff-checkbox-row">
+                <label className="manager-staff-label">Role</label>
+                <label className="manager-staff-toggle">
+                  <input
+                    type="checkbox"
+                    checked={
+                      !!(
+                        editing.is_manager !== undefined
+                          ? editing.is_manager
+                          : editing.isManager
+                      )
+                    }
+                    onChange={(e) => updateField('is_manager', e.target.checked)}
+                  />
+                  <span className="manager-staff-toggle-slider" />
+                  <span className="manager-staff-toggle-text">
+                    {(
+                      editing.is_manager !== undefined
+                        ? editing.is_manager
+                        : editing.isManager
+                    )
+                      ? 'Manager'
+                      : 'Staff'}
+                  </span>
+                </label>
               </div>
             </div>
-          ))}
-        </div>
-      )}
 
-      {editing && (
-        <div style={overlayStyle}>
-          <div style={modalStyle}>
-            <h2>{isNew ? 'New Staff' : 'Edit Staff'}</h2>
-            <div style={formRow}>
-              <label style={labelStyle}>Name</label>
-              <input
-                style={inputStyle}
-                value={editing.name}
-                onChange={e => updateField('name', e.target.value)}
-                placeholder="Name"
-              />
-            </div>
-
-            <div style={formRow}>
-              <label style={labelStyle}>Email</label>
-              <input
-                style={inputStyle}
-                value={editing.email || ''}
-                onChange={e => updateField('email', e.target.value)}
-                placeholder="name@tamu.edu"
-              />
-            </div>
-
-            <div style={formRow}>
-              <label style={labelStyle}>Manager</label>
-              <input
-                type="checkbox"
-                checked={!!(editing.is_manager !== undefined ? editing.is_manager : editing.isManager)}
-                onChange={e => updateField('is_manager', e.target.checked)}
-              />
-              <span style={{ fontSize: '0.85rem', fontWeight: '600' }}>
-                { (editing.is_manager !== undefined ? editing.is_manager : editing.isManager) ? 'Yes' : 'No' }
-              </span>
-            </div>
-
-            <div style={{ marginTop: '1rem', display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+            <div className="manager-staff-modal-footer">
               <button
                 disabled={saving}
                 onClick={handleSave}
-                style={{ ...btnStyle, background: '#2d7', color: '#fff' }}
+                className="mm-btn mm-btn-primary"
               >
-                {saving ? 'Saving...' : 'Save'}
+                {saving ? 'Saving…' : 'Save'}
               </button>
               {!isNew && (
                 <button
                   disabled={saving}
                   onClick={handleDelete}
-                  style={{ ...btnStyle, background: '#d22', color: '#fff' }}
+                  className="mm-btn mm-btn-danger"
                 >
-                  {saving ? 'Deleting...' : 'Delete'}
-                </button>
+                  {saving ? 'Deleting…' : 'Delete'}
+              </button>
               )}
               <button
                 disabled={saving}
                 onClick={closeModal}
-                style={{ ...btnStyle, background: '#777', color: '#fff' }}
+                className="mm-btn mm-btn-muted"
               >
-                Back
+                Cancel
               </button>
             </div>
           </div>
         </div>
       )}
     </div>
-  );}
-
-
-const employeeGrid = {
-  display: 'grid',
-  gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))',
-  gap: '0.75rem'
-};
-
-const employeeBtn = {
-  background: '#f9f9f9',
-  border: '1px solid #ccc',
-  borderRadius: '6px',
-  padding: '0.75rem',
-  cursor: 'pointer',
-  boxShadow: '0 1px 3px rgba(0,0,0,0.15)',
-  transition: 'background .15s, box-shadow .15s',
-  color: '#000',
-  userSelect: 'none'
-};
-
-const btnStyle = {
-  padding: '0.5rem 0.75rem',
-  background: '#004b8d',
-  color: '#fff',
-  border: 'none',
-  borderRadius: '4px',
-  cursor: 'pointer',
-  textDecoration: 'none',
-  display: 'inline-block'
-};
-
-const overlayStyle = {
-  position: 'fixed',
-  inset: 0,
-  background: 'rgba(0,0,0,0.4)',
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  zIndex: 1000
-};
-
-const modalStyle = {
-  background: '#fff',
-  width: 'min(400px,90%)',
-  padding: '1rem',
-  borderRadius: '8px',
-  boxShadow: '0 2px 8px rgba(0,0,0,0.3)'
-};
-
-const formRow = {
-  display: 'flex',
-  alignItems: 'center',
-  gap: '0.5rem',
-  marginTop: '0.5rem'
-};
-
-const labelStyle = {
-  width: '90px',
-  fontWeight: 'bold'
-};
-
-const inputStyle = {
-  flex: 1,
-  padding: '0.4rem',
-  border: '1px solid #ccc',
-  borderRadius: '4px'
-};
+  );
+}
