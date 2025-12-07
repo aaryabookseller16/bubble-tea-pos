@@ -84,6 +84,7 @@ export default function CustomerMenu() {
       }));
     }
     loadOrderId();
+  }, []);
 
   // pick a suggestion once per render
   const suggestion =
