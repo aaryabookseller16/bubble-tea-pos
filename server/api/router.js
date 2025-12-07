@@ -32,25 +32,30 @@ export function routeRequest(req, res) {
     return handleAuth(req, res);
   }
 
+  // Customer-facing endpoints
   if (pathname.startsWith('/api/customer')) {
     return handleCustomer(req, res);
   }
 
+  // Public menu endpoints
   if (pathname.startsWith('/api/menu')) {
     return handleMenu(req, res);
   }
 
+  // Order / checkout / feedback endpoints
   if (pathname.startsWith('/api/order')) {
     return handleOrder(req, res);
   }
 
-  // Manager endpoints (analytics, inventory, menu editing, staff CRUD, audit, etc.)
-  // Everything under /api/manager/* is handled by handleManager.
-  if (pathname.startsWith('/api/manager')) {
+  // Manager endpoints (analytics, inventory, menu editing, staff CRUD,
+  // audit, inventory movement, feedback reports, etc.)
+  // Everything under /api/manager* is handled here.
+  if (pathname === '/api/manager' || pathname.startsWith('/api/manager/')) {
     console.log('Routing manager request to:', pathname);
     return handleManager(req, res);
   }
 
+  // Fallback 404 for unknown API paths
   res.writeHead(404, { 'Content-Type': 'application/json' });
   res.end(JSON.stringify({ error: 'Not Found' }));
 }

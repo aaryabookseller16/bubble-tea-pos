@@ -497,6 +497,57 @@ export async function runZReport(date) {
 }
 
 // =============================
+// Customer feedback / reviews
+// =============================
+export async function getCustomerFeedback(options = {}) {
+  try {
+    const {
+      limit = 100,
+      minRating = null,
+      startDate = null,
+      endDate = null,
+    } = options || {};
+
+    const params = new URLSearchParams();
+    if (limit != null) params.set("limit", String(limit));
+    if (minRating != null) params.set("minRating", String(minRating));
+    if (startDate) params.set("startDate", String(startDate));
+    if (endDate) params.set("endDate", String(endDate));
+
+    const qs = params.toString();
+    const url = qs
+      ? `/api/manager/getFeedback?${qs}`
+      : `/api/manager/getFeedback`;
+
+    const res = await fetch(buildUrl(url), {
+      method: "GET",
+      headers: authHeaders(),
+    });
+
+    if (!res.ok) {
+      console.error("getCustomerFeedback failed:", res.status, res.statusText);
+      return [];
+    }
+
+    const data = await parseJsonSafe(res);
+    if (!Array.isArray(data)) return [];
+
+    return data.map((row) => ({
+      id: Number(row.id),
+      rating:
+        row.rating === null || row.rating === undefined
+          ? null
+          : Number(row.rating),
+      comments: row.comments ?? "",
+      orderDate: row.orderdate ?? row.orderDate ?? null,
+    }));
+  } catch (err) {
+    console.error("getCustomerFeedback error:", err);
+    return [];
+  }
+}
+
+// =============================
 // Staff / employees
 // =============================
 export async function fetchStaff() {

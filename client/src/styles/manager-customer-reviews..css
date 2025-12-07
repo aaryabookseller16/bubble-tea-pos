@@ -1,0 +1,319 @@
+:root {
+  --reviews-bg: #f5f7fb;
+  --reviews-card: #ffffff;
+  --reviews-border: #e2e8f0;
+  --reviews-text: #0f172a;
+  --reviews-muted: #64748b;
+  --reviews-accent: #2563eb;
+  --reviews-bad: #ef4444;
+  --reviews-ok: #f97316;
+  --reviews-good: #22c55e;
+  --reviews-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+  --reviews-radius-lg: 16px;
+  --reviews-radius-md: 10px;
+  --reviews-radius-sm: 6px;
+}
+
+/* Page wrapper */
+.manager-reviews-page,
+.manager-customer-reviews-page {
+  min-height: 100vh;
+  padding: 24px;
+  background: radial-gradient(circle at top left, #dbeafe, #f5f7fb 40%, #eef2ff);
+  color: var(--reviews-text);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Top header */
+.manager-reviews-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 8px;
+}
+
+.manager-reviews-header-main {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.manager-reviews-title {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.manager-reviews-subtitle {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--reviews-muted);
+}
+
+.manager-reviews-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.manager-reviews-back {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--reviews-border);
+  background: rgba(255, 255, 255, 0.8);
+  color: var(--reviews-text);
+  text-decoration: none;
+  font-size: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: background 0.15s ease, box-shadow 0.15s ease, transform 0.08s ease;
+}
+
+.manager-reviews-back:hover {
+  background: #ffffff;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06);
+  transform: translateY(-1px);
+}
+
+/* Summary cards row */
+.manager-reviews-summary-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 220px));
+  gap: 14px;
+  margin-bottom: 8px;
+}
+
+.manager-review-card {
+  background: var(--reviews-card);
+  border-radius: var(--reviews-radius-lg);
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  box-shadow: var(--reviews-shadow);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.manager-review-card-label {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--reviews-muted);
+}
+
+.manager-review-card-value {
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.manager-review-card-extra {
+  font-size: 0.8rem;
+  color: var(--reviews-muted);
+}
+
+/* Filters / controls strip */
+.manager-reviews-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin: 4px 0 8px;
+}
+
+.manager-reviews-filter-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+}
+
+.manager-reviews-filter-label {
+  color: var(--reviews-muted);
+}
+
+.manager-reviews-select,
+.manager-reviews-date-input {
+  border-radius: 999px;
+  border: 1px solid var(--reviews-border);
+  padding: 4px 10px;
+  font-size: 0.85rem;
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--reviews-text);
+}
+
+.manager-reviews-select:focus,
+.manager-reviews-date-input:focus {
+  outline: 2px solid rgba(37, 99, 235, 0.4);
+  outline-offset: 1px;
+}
+
+/* Rating pill / badge */
+.rating-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.rating-1,
+.rating-2 {
+  background: rgba(239, 68, 68, 0.06);
+  color: var(--reviews-bad);
+}
+
+.rating-3 {
+  background: rgba(249, 115, 22, 0.06);
+  color: var(--reviews-ok);
+}
+
+.rating-4,
+.rating-5 {
+  background: rgba(34, 197, 94, 0.06);
+  color: var(--reviews-good);
+}
+
+/* Table wrapper */
+.manager-reviews-table-card {
+  background: var(--reviews-card);
+  border-radius: var(--reviews-radius-lg);
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  box-shadow: var(--reviews-shadow);
+  padding: 12px 16px 16px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.manager-reviews-table-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 8px;
+  gap: 8px;
+}
+
+.manager-reviews-table-title {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.manager-reviews-table-subtitle {
+  font-size: 0.8rem;
+  color: var(--reviews-muted);
+}
+
+/* Scroll container */
+.manager-reviews-table-scroll {
+  margin-top: 4px;
+  border-radius: 12px;
+  border: 1px solid var(--reviews-border);
+  overflow: hidden;
+  max-height: 420px;
+  overflow-y: auto;
+}
+
+/* Table styling */
+.manager-reviews-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.manager-reviews-table thead {
+  background: #f8fafc;
+}
+
+.manager-reviews-table th,
+.manager-reviews-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--reviews-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.manager-reviews-table th {
+  font-weight: 600;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--reviews-muted);
+}
+
+.manager-reviews-table tr:last-child td {
+  border-bottom: none;
+}
+
+.manager-reviews-table tbody tr:nth-child(even) {
+  background: #f9fafb;
+}
+
+/* Date cell */
+.reviews-date-cell {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Comment cell */
+.reviews-comment-cell {
+  max-width: 320px;
+  word-wrap: break-word;
+  white-space: normal;
+}
+
+/* Empty state */
+.manager-reviews-empty {
+  padding: 16px;
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--reviews-muted);
+}
+
+/* Error message */
+.manager-reviews-error {
+  padding: 10px 12px;
+  border-radius: var(--reviews-radius-md);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  background: rgba(254, 226, 226, 0.7);
+  color: var(--reviews-bad);
+  font-size: 0.85rem;
+}
+
+/* Responsive adjustments */
+@media (max-width: 960px) {
+  .manager-reviews-summary-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .manager-reviews-page,
+  .manager-customer-reviews-page {
+    padding: 16px;
+  }
+
+  .manager-reviews-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .manager-reviews-summary-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .manager-reviews-table-scroll {
+    max-height: 320px;
+  }
+}
