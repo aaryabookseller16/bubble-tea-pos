@@ -234,40 +234,61 @@ export async function getInventory(req, res) {
 }
 
 // GET /api/manager/inventory
-// Returns inventory sorted by lowest quantity first, with an isLow flag.
+// Returns inventory sorted by lowest quantity first, with per-item thresholds.
 export async function getInventoryLow(req, res) {
-    if (req.method === 'GET') {
-        try {
-            console.log('getInventoryLow request received');
+  if (req.method === 'GET') {
+    try {
+      console.log('getInventoryLow request received');
 
-            // allow override: /api/manager/getInventoryLow?threshold=15
-            const { threshold } = parseQueryParams(req);
-            const effectiveThreshold = Number.isFinite(Number(threshold))
-                ? Number(threshold)
-                : LOW_STOCK_THRESHOLD;
+      // Optional override: /api/manager/getInventoryLow?threshold=50
+      const { threshold: globalThreshold } = parseQueryParams(req);
+      const globalTh = Number.isFinite(Number(globalThreshold))
+        ? Number(globalThreshold)
+        : null;
 
-            const { rows } = await pool.query(
-                'SELECT id, name, quantity, unit FROM inventory ORDER BY quantity ASC, id ASC'
-            );
+      const { rows } = await pool.query(
+        'SELECT id, name, quantity, unit, threshold FROM inventory ORDER BY quantity ASC, id ASC'
+      );
 
-            const data = rows.map(r => ({
-                ...r,
-                quantity: Number(r.quantity),
-                isLow: Number(r.quantity) <= effectiveThreshold,
-                threshold: effectiveThreshold,
-            }));
+      const data = rows.map((r) => {
+        const qty = Number(r.quantity);
 
-            res.writeHead(200, { 'Content-Type': 'application/json' });
-            res.end(JSON.stringify(data));
-        } catch (err) {
-            console.error('Error in getInventoryLow:', err && err.stack ? err.stack : err);
-            res.writeHead(500, { 'Content-Type': 'application/json' });
-            res.end(JSON.stringify({ error: 'Database query failed', details: err.message }));
-        }
-    } else {
-        res.writeHead(405, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ error: 'Method Not Allowed' }));
+        // Per-item threshold from DB, with a fallback if some rows are still NULL
+        const dbThreshold =
+          r.threshold !== null && r.threshold !== undefined
+            ? Number(r.threshold)
+            : LOW_STOCK_THRESHOLD;
+
+        // Optional global override from the query string, used only for comparisons
+        const effectiveThreshold = globalTh ?? dbThreshold;
+
+        return {
+          id: r.id,
+          name: r.name,
+          unit: r.unit,
+          quantity: qty,
+          threshold: dbThreshold,        // what you see in the table
+          effectiveThreshold,            // what is used for the low-stock check
+          isLow: qty <= effectiveThreshold,
+        };
+      });
+
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify(data));
+    } catch (err) {
+      console.error('Error in getInventoryLow:', err && err.stack ? err.stack : err);
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(
+        JSON.stringify({
+          error: 'Database query failed',
+          details: err.message,
+        }),
+      );
     }
+  } else {
+    res.writeHead(405, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ error: 'Method Not Allowed' }));
+  }
 }
 
 // GET /api/manager/getMenuAudit?limit=100  (reads from menu_audit)
@@ -835,84 +856,172 @@ export async function runZReport(req, res) {
   });
 }
 export async function editInventoryItem(req, res) {
-    if (req.method === 'POST') {
-        let body = '';
-        req.on('data', chunk => {
-            body += chunk.toString();
-        });
-        req.on('end', async () => {
-            try {
-              const parsed = JSON.parse(body || '{}');
-              const modificationIndex = parsed.modificationIndex;
-              const itemId = parsed.itemId;
-              const newQuantity = parsed.newQuantity;
-              const newItem = parsed.newItem; // client may send either itemId (object) or newItem
-              console.log('editInventoryItem request:', { modificationIndex, itemId: itemId ?? newItem, newQuantity });
+  if (req.method !== 'POST') {
+    res.writeHead(405, { 'Content-Type': 'application/json' });
+    return res.end(JSON.stringify({ error: 'Method Not Allowed' }));
+  }
 
-                let query, params;
+  let body = '';
+  req.on('data', chunk => {
+    body += chunk.toString();
+  });
 
-                if (modificationIndex === 0) {
-                  // Add stock
-                  query = 'UPDATE inventory SET quantity = quantity + $1 WHERE id = $2 RETURNING *';
-                  params = [newQuantity, itemId];
-                } else if (modificationIndex === 1) {
-                  // Remove stock
-                  query = 'UPDATE inventory SET quantity = GREATEST(0, quantity - $1) WHERE id = $2 RETURNING *';
-                  params = [newQuantity, itemId];
-                } else if (modificationIndex === 2) {
-                  // Set stock to exact quantity
-                  query = 'UPDATE inventory SET quantity = $1 WHERE id = $2 RETURNING *';
-                  params = [newQuantity, itemId];
-                } else if (modificationIndex === 3) {
-                  // Add new inventory item
-                  // Client may send the new item as `newItem` or (older) via `itemId` holding the object
-                  const itemData = newItem ?? itemId;
-                  if (!itemData || typeof itemData !== 'object') {
-                    res.writeHead(400, { 'Content-Type': 'application/json' });
-                    res.end(JSON.stringify({ error: 'Missing new item data' }));
-                    return;
-                  }
-                  const columns = Object.keys(itemData);
-                  const values = Object.values(itemData);
-                  const placeholders = columns.map((_, i) => `$${i + 1}`).join(', ');
-                  const columnNames = columns.map(col => `"${col}"`).join(', ');
+  req.on('end', async () => {
+    try {
+      const payload = JSON.parse(body || '{}');
 
-                  query = `INSERT INTO inventory (${columnNames}) VALUES (${placeholders}) RETURNING *`;
-                  params = values;
-                    } else if (modificationIndex === 4) {
-                    // Delete inventory item
-                    query = 'DELETE FROM inventory WHERE id = $1 RETURNING *';
-                        params = [itemId];
-                } else {
-                    res.writeHead(400, { 'Content-Type': 'application/json' });
-                    res.end(JSON.stringify({ error: 'Invalid modificationIndex' }));
-                    return;
-                }
+      // Allow for multiple shapes from the frontend
+      const modificationIndexRaw = payload.modificationIndex ?? payload.mode ?? payload.actionIndex;
+      const modificationIndex = Number.isFinite(Number(modificationIndexRaw))
+        ? Number(modificationIndexRaw)
+        : modificationIndexRaw;
 
-                const { rows } = await pool.query(query, params);
+      // For existing item operations we might get several keys
+      const itemId =
+        payload.itemId ??
+        payload.id ??
+        payload.inventoryId ??
+        (payload.item && payload.item.id);
 
-                if (modificationIndex === 4 && rows.length === 0) {
-                  // For delete, if no rows returned, item didn't exist
-                  res.writeHead(404, { 'Content-Type': 'application/json' });
-                  res.end(JSON.stringify({ error: 'Item not found' }));
-                } else if (rows.length === 0 && modificationIndex !== 4) {
-                  res.writeHead(404, { 'Content-Type': 'application/json' });
-                  res.end(JSON.stringify({ error: 'Item not found' }));
-                } else {
-                  res.writeHead(200, { 'Content-Type': 'application/json' });
-                  res.end(JSON.stringify(rows[0] || { success: true }));
-                }
-                
-            } catch (err) {
-                console.error('Error in editInventoryItem:', err && err.stack ? err.stack : err);
-                res.writeHead(500, { 'Content-Type': 'application/json' });
-                res.end(JSON.stringify({ error: 'Database query failed' }));
-            }
-        });
-    } else {
-        res.writeHead(405, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ error: 'Method Not Allowed' }));
+      const rawQuantity =
+        payload.newQuantity ??
+        payload.quantity ??
+        (payload.item && payload.item.quantity);
+
+      const newQuantity = Number(rawQuantity ?? 0);
+
+      // For the "add new inventory item" path we may get newItem, item, or top-level fields
+      const newItemData =
+        payload.newItem ||
+        payload.item ||
+        {
+          id: payload.id,
+          name: payload.name,
+          quantity: payload.quantity,
+          unit: payload.unit,
+        };
+
+      console.log('editInventoryItem payload:', {
+        modificationIndex,
+        itemId,
+        newQuantity,
+        newItemData,
+      });
+
+      let query;
+      let params;
+
+      // 0: Add stock to existing item
+      if (modificationIndex === 0) {
+        if (!itemId || !Number.isFinite(newQuantity) || newQuantity <= 0) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          return res.end(JSON.stringify({ error: 'Valid itemId and positive quantity required for Add' }));
+        }
+        query = 'UPDATE inventory SET quantity = quantity + $1 WHERE id = $2 RETURNING *';
+        params = [newQuantity, itemId];
+      }
+
+      // 1: Remove stock from existing item
+      else if (modificationIndex === 1) {
+        if (!itemId || !Number.isFinite(newQuantity) || newQuantity <= 0) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          return res.end(JSON.stringify({ error: 'Valid itemId and positive quantity required for Remove' }));
+        }
+        query = 'UPDATE inventory SET quantity = GREATEST(0, quantity - $1) WHERE id = $2 RETURNING *';
+        params = [newQuantity, itemId];
+      }
+
+      // 2: Set absolute stock for existing item
+      else if (modificationIndex === 2) {
+        if (!itemId || !Number.isFinite(newQuantity) || newQuantity < 0) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          return res.end(JSON.stringify({ error: 'Valid itemId and non-negative quantity required for Set' }));
+        }
+        query = 'UPDATE inventory SET quantity = $1 WHERE id = $2 RETURNING *';
+        params = [newQuantity, itemId];
+      }
+
+      // 3: Create a brand-new inventory item
+      else if (modificationIndex === 3) {
+        if (!newItemData || typeof newItemData !== 'object') {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          return res.end(JSON.stringify({ error: 'Missing new inventory item data' }));
+        }
+
+        const name = String(newItemData.name || '').trim();
+        if (!name) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          return res.end(JSON.stringify({ error: 'New inventory item requires a name' }));
+        }
+
+        const qty = Number.isFinite(Number(newItemData.quantity))
+          ? Number(newItemData.quantity)
+          : 0;
+
+        const unit = newItemData.unit ? String(newItemData.unit).trim() : null;
+
+        // Generate next numeric id for inventory
+        const nextId = await getNextId('inventory');
+
+        // Build the row we will insert; we only use columns we know exist.
+        // Any other columns on the table will take their DB defaults.
+        const dbItem = {
+          id: nextId,
+          name,
+          quantity: qty,
+          unit,
+        };
+
+        const columns = Object.keys(dbItem);
+        const values = Object.values(dbItem);
+        const placeholders = columns.map((_, i) => '$' + (i + 1)).join(', ');
+        const columnNames = columns.map(col => '"' + col + '"').join(', ');
+
+        query =
+          'INSERT INTO inventory (' +
+          columnNames +
+          ') VALUES (' +
+          placeholders +
+          ') RETURNING *';
+        params = values;
+      }
+
+      // 4: Delete inventory item
+      else if (modificationIndex === 4) {
+        if (!itemId) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          return res.end(JSON.stringify({ error: 'itemId is required to delete inventory item' }));
+        }
+        query = 'DELETE FROM inventory WHERE id = $1 RETURNING *';
+        params = [itemId];
+      }
+
+      // Unknown modification index
+      else {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ error: 'Invalid modificationIndex' }));
+      }
+
+      const { rows } = await pool.query(query, params);
+
+      if (!rows.length && modificationIndex === 4) {
+        res.writeHead(404, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ error: 'Item not found' }));
+      }
+
+      if (!rows.length) {
+        res.writeHead(404, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ error: 'Item not found' }));
+      }
+
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify(rows[0]));
+    } catch (err) {
+      console.error('Error in editInventoryItem:', err && err.stack ? err.stack : err);
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: 'Database query failed' }));
     }
+  });
 }
 
 async function getMenuItems(req, res) {

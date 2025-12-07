@@ -1,0 +1,280 @@
+/* Root layout for the Manage Inventory page */
+.manager-inventory-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2.25rem 1.75rem 3rem;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #111827;
+}
+
+/* Page heading */
+.manager-inventory-page h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  margin-bottom: 0.3rem;
+  color: #111827;
+}
+
+.manager-inventory-page p.page-subtitle {
+  margin: 0 0 1.6rem;
+  font-size: 0.95rem;
+  color: #6b7280;
+}
+
+/* Controls row above the table (add, filters, etc.) */
+.inventory-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
+}
+
+/* Generic button styling */
+.inventory-button,
+.manager-inventory-page button {
+  border: none;
+  border-radius: 999px;
+  padding: 0.45rem 0.95rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease, box-shadow 0.15s ease, transform 0.05s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.inventory-button-primary {
+  background-color: #2563eb;
+  color: white;
+}
+
+.inventory-button-primary:hover {
+  background-color: #1d4ed8;
+  box-shadow: 0 6px 14px rgba(37, 99, 235, 0.25);
+  transform: translateY(-1px);
+}
+
+.inventory-button-secondary {
+  background-color: #f3f4f6;
+  color: #111827;
+}
+
+.inventory-button-secondary:hover {
+  background-color: #e5e7eb;
+}
+
+/* Back link at bottom */
+.inventory-back-link {
+  margin-top: 1.75rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.9rem;
+  color: #2563eb;
+  text-decoration: none;
+}
+
+.inventory-back-link:hover {
+  text-decoration: underline;
+}
+
+/* Card container around the table */
+.inventory-card {
+  margin-top: 0.75rem;
+  border-radius: 0.9rem;
+  border: 1px solid #e5e7eb;
+  background-color: #ffffff;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.05);
+  overflow: hidden;
+}
+
+/* Table wrapper for horizontal scrolling on small screens */
+.inventory-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+/* Table styling */
+.manager-inventory-page table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 820px;
+  font-size: 0.88rem;
+}
+
+.manager-inventory-page thead {
+  background-color: #f9fafb;
+}
+
+.manager-inventory-page th,
+.manager-inventory-page td {
+  padding: 0.6rem 0.9rem;
+  text-align: left;
+  border-bottom: 1px solid #e5e7eb;
+  white-space: nowrap;
+}
+
+.manager-inventory-page th {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #6b7280;
+}
+
+/* Subtle zebra striping + hover */
+.manager-inventory-page tbody tr:nth-child(even) {
+  background-color: #f9fafb;
+}
+
+.manager-inventory-page tbody tr:hover {
+  background-color: #eff6ff;
+}
+
+/* De-emphasize the raw "isLow" column visually by hiding it */
+.manager-inventory-page th:nth-child(5),
+.manager-inventory-page td:nth-child(5) {
+  display: none;
+}
+
+/* On smaller screens, also hide the ID column to reduce clutter */
+@media (max-width: 900px) {
+  .manager-inventory-page th:nth-child(1),
+  .manager-inventory-page td:nth-child(1) {
+    display: none;
+  }
+}
+
+/* Status chip based on isLow/threshold */
+.inventory-status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.18rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.inventory-status-good {
+  background-color: #ecfdf3;
+  color: #166534;
+}
+
+.inventory-status-low {
+  background-color: #fef2f2;
+  color: #b91c1c;
+}
+
+/* Quantity + unit styling */
+.inventory-quantity {
+  font-variant-numeric: tabular-nums;
+}
+
+.inventory-quantity .inventory-unit-tag {
+  margin-left: 0.25rem;
+  font-size: 0.75rem;
+  color: #6b7280;
+}
+
+/* Threshold cell text */
+.inventory-threshold {
+  font-variant-numeric: tabular-nums;
+  color: #4b5563;
+}
+
+/* Action buttons in the table */
+.inventory-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.inventory-actions button {
+  padding: 0.28rem 0.65rem;
+  font-size: 0.8rem;
+  border-radius: 999px;
+}
+
+.inventory-actions .edit-btn {
+  background-color: #f3f4f6;
+  color: #111827;
+}
+
+.inventory-actions .edit-btn:hover {
+  background-color: #e5e7eb;
+}
+
+.inventory-actions .delete-btn {
+  background-color: #fee2e2;
+  color: #b91c1c;
+}
+
+.inventory-actions .delete-btn:hover {
+  background-color: #fecaca;
+}
+
+/* Inline form for editing/adding items */
+.inventory-inline-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.inventory-inline-form label {
+  font-size: 0.8rem;
+  color: #4b5563;
+}
+
+.inventory-inline-form input,
+.inventory-inline-form select {
+  padding: 0.32rem 0.5rem;
+  border-radius: 0.5rem;
+  border: 1px solid #d1d5db;
+  font-size: 0.85rem;
+  min-width: 140px;
+}
+
+.inventory-inline-form input:focus,
+.inventory-inline-form select:focus {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.25);
+}
+
+/* Add new item row styling */
+.inventory-add-row {
+  background-color: #f9fafb;
+}
+
+.inventory-add-row td {
+  border-top: 2px solid #e5e7eb;
+}
+
+/* Mobile tweaks */
+@media (max-width: 768px) {
+  .manager-inventory-page {
+    padding: 1.5rem 1rem 2rem;
+  }
+
+  .manager-inventory-page h1 {
+    font-size: 1.6rem;
+  }
+
+  .inventory-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .inventory-controls > * {
+    width: 100%;
+  }
+
+  .manager-inventory-page table {
+    min-width: 100%;
+    font-size: 0.86rem;
+  }
+}
