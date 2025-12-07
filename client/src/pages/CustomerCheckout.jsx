@@ -35,7 +35,7 @@ export default function CustomerCheckout() {
         
         alert('Order placed successfully! Thank you.');
         setFeedbackOpen(true);
-    }
+    };
 
     return (
         <div className="checkout-container">

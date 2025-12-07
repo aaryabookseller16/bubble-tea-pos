@@ -259,12 +259,13 @@ export default function CustomerMenu() {
               <input
                 type="number"
                 min="0"
-                max={customer?.points}
+                max={Math.min(customer?.points, Math.floor(Number(orderItems.reduce((sum, oi) => sum + oi.totalPrice, 0)).toFixed(2) * 10))}
                 value={pointsToUse}
                 onChange={(e) => {
+                  const maxAllowable = Math.min(customer?.points, Math.floor(Number(orderItems.reduce((sum, oi) => sum + oi.totalPrice, 0)).toFixed(2) * 10));
                   const val = Math.max(
                     0,
-                    Math.min(customer?.points, parseInt(e.target.value) || 0)
+                    Math.min(maxAllowable, parseInt(e.target.value) || 0)
                   );
                   setPointsToUse(val);
                 }}
