@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { sendOrder, sendFeedback } from '../services/orderService'
-//import { updateCustomerPoints } from '../services/orderService'
+import { updateCustomerPoints } from '../services/orderService'
 import Blur from '../components/Blur'
 import FeedbackForm from '../components/FeedbackForm'
 import '../styles/checkout.css'
@@ -24,10 +24,15 @@ export default function CustomerCheckout() {
     const subtotal = calcSubTotal();
     const finalTotal = subtotal - Number(discountAmount);
 
-    const handleCheckout = () => {
+    const handleCheckout = async () => {
         console.log('Place order', { order, orderItems })
         //modify to reflect send order status, include success/failure behavior.
         sendOrder({order, orderItems});
+        
+        if (customerID > 1) {
+            await updateCustomerPoints(customerID, pointsAvailable-Math.round(discountAmount / 0.1)+Math.floor(finalTotal) );
+        }
+        
         alert('Order placed successfully! Thank you.');
         setFeedbackOpen(true);
     }
@@ -96,9 +101,6 @@ export default function CustomerCheckout() {
                 </Link>
                 <button onClick={handleCheckout} className="place-order-btn">
                     Place Order
-                    {/* 
-                    {pointsAvailable > 0 && updateCustomerPoints({ customerID, points: pointsAvailable-Math.round(discountAmount / 0.1)+Math.floor(finalTotal / 10) })}
-                    */}
                 </button>
             </div>
 

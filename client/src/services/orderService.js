@@ -92,7 +92,9 @@ export async function getCustomerPoints(customerId) {
 
 export async function updateCustomerPoints(customerId, points) {
   try {
-    const res = await fetch(`${API_URL}/api/manager/updateCustomerPoints`, {
+    console.log("Client fetching points service.");
+    
+    const res = await fetch(`${API_URL}/api/order/updateCustomerPoints`, {
         method: "POST",
         headers: {
             'Content-Type': 'application/json',

@@ -82,6 +82,7 @@
 }
 
 /* Summary cards row */
+
 .manager-reviews-summary-row {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 220px));

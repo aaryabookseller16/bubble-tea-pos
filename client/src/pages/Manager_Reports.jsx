@@ -252,7 +252,7 @@ export default function Manager_Reports() {
 
   return (
     <div className="manager-analyze-sales">
-      <h1>Reports</h1>
+      <h1 style={{color: '#1f1f1f'}}>Reports</h1>
 
       {/* Tab Bar */}
       <div

@@ -78,7 +78,7 @@ async function checkout(req, res) {
         const { order, orderItems, orderId, orderItemId } = parsedBody;
         
         //update all relevant tables in the database
-        sendOrder({order, orderItems, orderId});
+        await sendOrder({order, orderItems, orderId});
         sendOrderItems({orderItems, orderId, orderItemId});
         updateInventory({orderItems});
         
@@ -385,6 +385,7 @@ async function getCustomerPoints(req, res) {
   });
 }
 
+//given customer id and points, set that customer's points
 async function updateCustomerPoints(req, res) {
   if (req.method !== 'POST') {
     res.writeHead(405, {'Content-Type':'application/json'});

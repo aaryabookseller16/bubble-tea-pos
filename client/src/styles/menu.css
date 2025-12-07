@@ -97,17 +97,17 @@ html, body {
   margin-top: 8px; 
 }
 
-.order-summary h3 { margin: 0 0 0.5rem 0; }
+.order-summary h3 { margin: 0 0 0.5rem 0; color: black; }
 .summary-meta { color: var(--muted); margin-bottom: 0.5rem; }
 .summary-list { max-height: 220px; overflow-y: auto; margin-bottom: 0.6rem; }
 .summary-item { display:flex; justify-content:space-between; align-items:center; padding:0.45rem; border-radius:8px; background: #fbfbfb; margin-bottom:0.45rem; border:1px solid rgba(0,0,0,0.03); }
 .summary-item-detailed { padding:0.6rem; border-radius:8px; background: #fbfbfb; margin-bottom:0.5rem; border:1px solid rgba(0,0,0,0.03); }
-.summary-item-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem; }
+.summary-item-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem; color: #1f1f1f }
 .summary-item-details { display:flex; flex-direction:column; gap:0.6rem; }
 .summary-item-details small { color: var(--muted); font-size:0.8rem; line-height:1.2; }
 .summary-price { color: var(--muted); font-size:0.95rem; }
 .summary-empty { color: var(--muted); padding: 0.5rem 0; }
-.summary-total { margin-top:0.5rem; font-size:1.05rem; display:flex; justify-content:space-between; align-items:center; }
+.summary-total { margin-top:0.5rem; font-size:1.05rem; display:flex; justify-content:space-between; align-items:center; color: #1f1f1f }
 
 .panel-actions { margin-top: 0.6rem; display:flex; flex-direction:column; gap:0.5rem; width: 100%; }
 .panel-button { width:100%; padding:0.6rem; border-radius:10px; background:#f59e0b; color:white; border:none; font-weight:700; cursor:pointer; display: block; }

@@ -711,6 +711,17 @@ export async function getMonthlySummary(req, res) {
 export async function getXReport(req, res) {
   const generateReportFor = async (rawDate) => {
     try {
+      const bizDate = normalizeDateString(new Date().toISOString());
+      //check if Z-Report was already run today
+      const checkRes = await pool.query(
+        'SELECT 1 FROM z_report_log WHERE biz_date = $1 LIMIT 1;',
+        [bizDate]
+      );
+      if (checkRes.rows.length > 0) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ error: 'Z-Report already run for this date', date: bizDate }));
+      }
+
       const normalized = normalizeDateString(rawDate || new Date().toISOString());
 
       if (!normalized) {

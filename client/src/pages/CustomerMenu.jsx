@@ -20,22 +20,22 @@ export default function CustomerMenu() {
   const [itemListOpen, setItemListOpen] = useState(false);
   const [editingExistingItem, setEditingExistingItem] = useState(null);
 
+  const [pointsToUse, setPointsToUse] = useState(0);
+
   // obtain information from location if returning from checkout page
+  // also from proceeding from start page
   const [order, setOrder] = useState({
     orderId: location.state?.orderId ?? -1,
     employeeId:
       location.state?.employeeId ?? location.state?.order?.employeeId ?? -1,
     customerId:
-      location.state?.customerId ?? location.state?.order?.customerId ?? 1,
+      location.state?.customer?.id ?? location.state?.order?.customerId ?? 1,
   });
   const [orderItems, setOrderItems] = useState(
     location.state?.orderItems ?? []
   );
   const [nextOrderItemId, setNextOrderItemId] = useState(0);
-
-  const [customerName] = useState(
-    location.state?.customerName ?? "Customer"
-  );
+  const customer = location.state?.customer;
 
   const teaSeries = ["black tea", "green tea", "oolong tea", "something sweet"];
 
@@ -141,7 +141,7 @@ export default function CustomerMenu() {
           <div className="hp-logo">T21</div>
           <div className="hp-title">Team 21 Tea</div>
         </div>
-        <h1 className="hp-greeting">Hello, {customerName}!</h1>
+        <h1 className="hp-greeting">Hello, {customer?.name ?? 'Customer'}!</h1>
         <nav className="hp-nav">
           {/* Placeholder for future nav items, originally for link to go back home */}
         </nav>
@@ -229,7 +229,7 @@ export default function CustomerMenu() {
           </div>
 
           {/* Points Discount Panel */}
-          {customerPoints >= 0 && (
+          {customer?.points >= 0 && (
             <div
               className="points-panel"
               style={{
@@ -240,17 +240,18 @@ export default function CustomerMenu() {
                 border: "1px solid #e0e0e0",
               }}
             >
-              <h3 style={{ marginTop: 0, marginBottom: "0.5rem" }}>
+              <h3 style={{ marginTop: 0, marginBottom: "0.5rem", color: '#1f1f1f' }}>
                 Reward Points
               </h3>
-              <p style={{ margin: "0 0 1rem 0", fontSize: "14px" }}>
-                You have <strong>{customerPoints}</strong> points
+              <p style={{ margin: "0 0 1rem 0", fontSize: "14px", color: '#1f1f1f' }}>
+                You have <strong>{customer?.points}</strong> points
               </p>
               <label
                 style={{
                   display: "block",
                   marginBottom: "0.5rem",
                   fontSize: "14px",
+                  color: '#1f1f1f',
                 }}
               >
                 How many points do you want to use for discount?
@@ -258,12 +259,12 @@ export default function CustomerMenu() {
               <input
                 type="number"
                 min="0"
-                max={customerPoints}
+                max={customer?.points}
                 value={pointsToUse}
                 onChange={(e) => {
                   const val = Math.max(
                     0,
-                    Math.min(customerPoints, parseInt(e.target.value) || 0)
+                    Math.min(customer?.points, parseInt(e.target.value) || 0)
                   );
                   setPointsToUse(val);
                 }}
@@ -294,10 +295,10 @@ export default function CustomerMenu() {
                 state={{
                   order: order,
                   orderItems: orderItems,
-                  customerName: customerName,
+                  customerName: customer?.name,
                   customerID: order.customerId,
                   pointsToUse: pointsToUse,
-                  pointsAvailable: customerPoints,
+                  pointsAvailable: customer?.points ?? 0,
                   discountAmount: pointsToUse * 0.1,
                 }}
                 className="checkout-button"
