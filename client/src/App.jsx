@@ -19,6 +19,7 @@ import ManagerSales from './pages/Manager_Sales';
 import ManagerUsage from './pages/Manager_Usage';
 import ManagerManageMenu from './pages/Manager_ManageMenu';
 import ManagerManageStaff from './pages/Manager_ManageStaff';
+import ManagerCustomerReviews from './pages/Manager_CustomerReviews';
 import ManagerRoute from './components/ManagerRoute.jsx';
 import ManagerMenuAudit from './pages/Manager_MenuAudit';
 import ManagerInventoryMovement from './pages/Manager_InventoryMovement';
@@ -77,6 +78,14 @@ export default function App() {
           element={
             <ManagerRoute>
               <ManagerReports />
+            </ManagerRoute>
+          }
+        />
+        <Route
+          path="/manager/customerReviews"
+          element={
+            <ManagerRoute>
+              <ManagerCustomerReviews />
             </ManagerRoute>
           }
         />
