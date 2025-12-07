@@ -5,75 +5,127 @@
   --mm-muted: #64748b;
   --mm-border: #e2e8f0;
   --mm-link-bg: #f8fafc;
-  --mm-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
+  --mm-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
   --mm-radius-lg: 16px;
-  --mm-radius-md: 10px;
+  --mm-radius-md: 12px;
+  --mm-accent: #2563eb;
 }
 
+/* Page layout */
 .manager-menu-page {
   min-height: 100vh;
-  min-width: 100vw;
+  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  background: var(--mm-bg);
+  background: radial-gradient(circle at top left, #e0f2fe, #f5f7fb 55%, #e2e8f0);
+  padding: 40px 16px 48px;
+  box-sizing: border-box;
 }
 
-.manager-menu-card {
-  background: var(--mm-card);
-  padding: 24px 24px;
-  border-radius: var(--mm-radius-lg);
-  box-shadow: var(--mm-shadow);
-  max-width: 720px;
-  width: 100%;
-}
-
+/* Title */
 .manager-menu-title {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--mm-text);
   margin: 0 0 8px;
-  font-size: 1.8rem;
+  text-align: center;
 }
 
+/* Optional subtitle if you add one later */
 .manager-menu-subtitle {
   margin: 0 0 24px;
   color: var(--mm-muted);
   font-size: 0.95rem;
+  text-align: center;
 }
 
-.manager-menu-grid {
-  display: grid;
-  width: 60%;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 12px;
-  column-gap: 75px;
+/* Back button row (if present) */
+.manager-menu-header {
+  width: 100%;
+  max-width: 1080px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
 }
 
-.manager-menu-link {
+.manager-menu-back-button {
+  border: 1px solid var(--mm-border);
+  background: #ffffff;
+  border-radius: 999px;
+  padding: 6px 14px;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  padding: 12px 16px;
-  border-radius: 10px;
-  border: 1px solid var(--mm-border);
-  background: var(--mm-link-bg);
+  gap: 6px;
+  font-size: 0.85rem;
+  color: var(--mm-muted);
+  cursor: pointer;
   text-decoration: none;
-  font-weight: 500;
-  color: var(--mm-text);
   transition: all 0.15s ease;
 }
 
-.manager-menu-link:hover {
-  background: var(--mm-text);
-  color: #ffffff;
-  border-color: var(--mm-text);
+.manager-menu-back-button:hover {
+  border-color: var(--mm-accent);
+  color: var(--mm-accent);
+  background: #eff6ff;
 }
 
-.manager-menu-link:focus-visible {
-  outline: 3px solid rgba(15, 23, 42, 0.25);
+/* Grid container */
+.manager-menu-grid {
+  width: 100%;
+  max-width: 1080px;
+  margin-top: 24px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+}
+
+/* Each tile/card (your <Link> elements) */
+.manager-menu-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: var(--mm-card);
+  padding: 18px 18px;
+  border-radius: var(--mm-radius-md);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  box-shadow: 0 10px 20px rgba(15, 23, 42, 0.06);
+  text-decoration: none;
+  color: var(--mm-text);
+  transition: transform 0.15s ease, box-shadow 0.15s ease,
+    border-color 0.15s ease, background 0.15s ease;
+}
+
+.manager-menu-card h2 {
+  font-size: 1rem;
+  margin: 0 0 6px;
+}
+
+.manager-menu-card p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--mm-muted);
+}
+
+/* Hover state */
+.manager-menu-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--mm-shadow);
+  border-color: var(--mm-accent);
+  background: #f9fafb;
+}
+
+/* Focus for accessibility */
+.manager-menu-card:focus-visible {
+  outline: 3px solid rgba(37, 99, 235, 0.5);
   outline-offset: 2px;
 }
 
+/* Footer area if you keep anything below the grid */
 .manager-menu-footer {
+  width: 100%;
+  max-width: 1080px;
   margin-top: 20px;
   text-align: right;
 }
@@ -87,4 +139,23 @@
 .manager-menu-link-secondary:hover {
   color: var(--mm-text);
   text-decoration: underline;
+}
+
+/* Mobile tweaks */
+@media (max-width: 640px) {
+  .manager-menu-page {
+    padding-top: 24px;
+  }
+
+  .manager-menu-title {
+    font-size: 1.6rem;
+  }
+
+  .manager-menu-grid {
+    gap: 16px;
+  }
+
+  .manager-menu-card {
+    padding: 16px 14px;
+  }
 }
