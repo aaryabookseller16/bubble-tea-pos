@@ -112,9 +112,6 @@ export default function CashierCheckout() {
                     Place Order
                 </button>
 
-                <button onClick={() => setRewardsOpen(prev => !prev)}>
-                    Rewards
-                </button>
             </div>
 
             {rewardsOpen && 
