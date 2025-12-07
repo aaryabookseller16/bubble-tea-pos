@@ -299,6 +299,20 @@ body.hide-widgets .goog-te-banner-frame { display: none !important; }
 .hp-menuboard-name { margin: 0; font-weight: 600; }
 .hp-menuboard-sizes { display: flex; gap: 0.6rem; font-family: monospace; flex-wrap: wrap; }
 .hp-menuboard-price { margin: 0; font-family: monospace; }
+html:has(.hp-menuboard) .gt-container,
+html:has(.hp-menuboard) #google_translate_element,
+html:has(.hp-menuboard) .gt-label,
+html:has(.hp-menuboard) .goog-te-gadget,
+html:has(.hp-menuboard) .skiptranslate,
+html:has(.hp-menuboard) .goog-te-banner-frame,
+html:has(.hp-menuboard) .goog-te-balloon-frame,
+html:has(.hp-menuboard) .goog-te-combo {
+  display: none !important;
+}
+
+html:has(.hp-menuboard) body {
+  top: 0 !important;
+}
 
 
 .hp-auth-panel {
