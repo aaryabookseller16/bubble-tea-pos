@@ -8,6 +8,7 @@ import { handleAuth } from './auth.js';
 
 export function routeRequest(req, res) {
   const { url } = req;
+
   // Robust pathname parsing (handles undefined url and querystrings)
   let pathname = '/';
   try {
@@ -26,18 +27,27 @@ export function routeRequest(req, res) {
     return res.end();
   }
 
-  // auth can be accessed via either /auth or /api/auth
+  // Auth can be accessed via either /auth or /api/auth
   if (pathname.startsWith('/auth') || pathname.startsWith('/api/auth')) {
     return handleAuth(req, res);
   }
-  if (pathname.startsWith('/api/customer')) return handleCustomer(req, res);
-  if (pathname.startsWith('/api/menu')) return handleMenu(req, res);
-  if (pathname.startsWith('/api/order')) return handleOrder(req, res);
+
+  if (pathname.startsWith('/api/customer')) {
+    return handleCustomer(req, res);
+  }
+
+  if (pathname.startsWith('/api/menu')) {
+    return handleMenu(req, res);
+  }
+
+  if (pathname.startsWith('/api/order')) {
+    return handleOrder(req, res);
+  }
 
   // Manager endpoints (analytics, inventory, menu editing, staff CRUD, audit, etc.)
   // Everything under /api/manager/* is handled by handleManager.
-  console.log('Routing manager request to:', pathname);
-  if (pathname === '/api/manager' || pathname.startsWith('/api/manager')) {
+  if (pathname.startsWith('/api/manager')) {
+    console.log('Routing manager request to:', pathname);
     return handleManager(req, res);
   }
 

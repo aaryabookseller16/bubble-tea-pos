@@ -10,6 +10,7 @@ export default function ManagerManageInventory() {
   const [editValues, setEditValues] = useState({});
   const [editMode, setEditMode] = useState(0); // 0: add, 1: remove, 2: set exact, 3: add new item, 4: delete item
   const [showAddForm, setShowAddForm] = useState(false);
+
   const [newItemValues, setNewItemValues] = useState({});
 
   useEffect(() => {
@@ -49,30 +50,29 @@ export default function ManagerManageInventory() {
 
   const handleAddNew = async () => {
     try {
-      if (!inventory || inventory.length === 0) {
-        alert("No inventory schema available to add item.");
-        return;
-      }
-
-      // Validate that all fields (except 'id' and computed fields) are provided
-      const keys = Object.keys(inventory[0]).filter(
-        (k) => k !== "id" && k !== "isLow"
-      );
-      for (const k of keys) {
+      // Validate that all fields are provided
+      const fields = ["name", "quantity", "unit", "threshold"];
+      for (const k of fields) {
         const val = newItemValues[k];
-        if (val === undefined || val === null || String(val).trim() === "") {
-          alert(`Please enter a value for ${k}`);
+        if ((k !== "threshold" && (val === undefined || val === null || String(val).trim() === "")) ||
+            (k === "quantity" && (isNaN(Number(val)) || Number(val) < 0))) {
+          alert(`Please enter a valid value for ${k}`);
           return;
         }
       }
 
-      // Prepare payload - remove id if empty, coerce numeric strings
-      const payload = { ...newItemValues };
-      if (payload.id === undefined || String(payload.id).trim() === "") {
-        delete payload.id;
-      } else if (/^\d+$/.test(String(payload.id).trim())) {
-        payload.id = Number(payload.id);
-      }
+      const payload = {
+        name: String(newItemValues.name || "").trim(),
+        quantity: Number(newItemValues.quantity),
+        unit: String(newItemValues.unit || "").trim(),
+        threshold:
+          newItemValues.threshold === "" || newItemValues.threshold == null
+            ? null
+            : Number(newItemValues.threshold),
+      };
+
+      // Never send isLow from frontend
+      delete payload.isLow;
 
       // Call backend to insert new item (modificationIndex 3)
       const result = await editInventoryItem(3, payload);
@@ -155,121 +155,54 @@ export default function ManagerManageInventory() {
   };
 
   return (
-    <>
-      <h1>Manage Inventory</h1>
+    <div className="manager-inventory-page">
+      <h1 className="page-title">Manage Inventory</h1>
 
       {error && <div className="error">{error}</div>}
 
       {loading ? (
-        <div>Loading inventory...</div>
+        <div className="loading-message">Loading inventory...</div>
       ) : inventory && inventory.length > 0 ? (
         <div className="inventory-results">
-          <table
-            style={{
-              width: "100%",
-              borderCollapse: "collapse",
-              tableLayout: "auto",
-            }}
-          >
+          <table className="inventory-table" style={{ borderSpacing: "0 8px" }}>
             <thead>
-              <tr style={{ backgroundColor: "#f5f5f5" }}>
-                {Object.keys(inventory[0]).map((key) => (
-                  <th
-                    key={key}
-                    style={{
-                      padding: "1rem",
-                      textAlign: "left",
-                      borderBottom: "2px solid #ddd",
-                    }}
-                  >
-                    {key}
-                  </th>
-                ))}
-                <th
-                  style={{
-                    padding: "1rem",
-                    textAlign: "center",
-                    borderBottom: "2px solid #ddd",
-                  }}
-                >
-                  Status
-                </th>
-                <th
-                  style={{
-                    padding: "1rem",
-                    textAlign: "center",
-                    borderBottom: "2px solid #ddd",
-                    width: "500px",
-                    minWidth: "300px",
-                  }}
-                >
-                  Actions
-                </th>
+              <tr>
+                <th>Name</th>
+                <th>On Hand</th>
+                <th>Threshold</th>
+                <th>Status</th>
+                <th>Actions</th>
               </tr>
             </thead>
             <tbody>
               {inventory.map((row, idx) => (
                 <tr
                   key={idx}
-                  style={{
-                    backgroundColor: isLowStock(row.quantity)
-                      ? "#ffcccc"
-                      : idx % 2 === 0
-                      ? "#ffffff"
-                      : "#f9f9f9",
-                    borderBottom: "1px solid #ddd",
-                  }}
+                  className={`inventory-row ${
+                    isLowStock(row) ? "low-stock-row" : ""
+                  } ${idx % 2 === 0 ? "row-even" : "row-odd"}`}
                 >
-                  {Object.keys(inventory[0]).map((k) => (
-                    <td
-                      key={k + idx}
-                      style={{
-                        padding: "1rem",
-                        textAlign: k === "quantity" ? "center" : "left",
-                      }}
-                    >
-                      {String(row[k])}
-                    </td>
-                  ))}
-                  <td
-                    style={{
-                      padding: "1rem",
-                      textAlign: "center",
-                      fontWeight: "bold",
-                    }}
-                  >
-                    {isLowStock(row.quantity) ? (
-                      <span style={{ color: "#cc0000" }}>Low In Stock</span>
+                  <td className="cell-name" style={{ padding: "12px 8px" }}>{row.name}</td>
+                  <td className="cell-center" style={{ padding: "12px 8px" }}>
+                    {row.quantity} {row.unit}
+                  </td>
+                  <td className="cell-center" style={{ padding: "12px 8px" }}>
+                    {row.threshold != null ? row.threshold : "—"}
+                  </td>
+                  <td className="status-cell">
+                    {isLowStock(row) ? (
+                      <span className="status-badge" style={{ color: "red", fontWeight: "600" }}>Low</span>
                     ) : (
-                      <span style={{ color: "#00aa00" }}>OK</span>
+                      <span className="status-badge" style={{ color: "green", fontWeight: "600" }}>Good</span>
                     )}
                   </td>
-                  <td
-                    style={{
-                      padding: "1rem",
-                      textAlign: "center",
-                      width: "300px",
-                      minWidth: "300px",
-                    }}
-                  >
+                  <td className="actions-cell">
                     {editingId === row.id ? (
-                      <div
-                        style={{
-                          display: "flex",
-                          gap: "0.75rem",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          flexWrap: "wrap",
-                        }}
-                      >
+                      <div className="actions-group" style={{ display: "flex", gap: "8px" }}>
                         <select
                           value={editMode}
                           onChange={(e) => setEditMode(Number(e.target.value))}
-                          style={{
-                            padding: "0.5rem",
-                            borderRadius: "4px",
-                            border: "1px solid #ccc",
-                          }}
+                          className="edit-mode-select"
                         >
                           <option value={0}>Add</option>
                           <option value={1}>Remove</option>
@@ -285,77 +218,32 @@ export default function ManagerManageInventory() {
                               quantity: e.target.value,
                             })
                           }
-                          style={{
-                            width: "80px",
-                            padding: "0.5rem",
-                            borderRadius: "4px",
-                            border: "1px solid #ccc",
-                          }}
+                          className="quantity-input"
                         />
                         <button
                           onClick={() => handleEditSave(row.id)}
-                          style={{
-                            background: "#28a745",
-                            color: "white",
-                            border: "none",
-                            padding: "0.5rem 1rem",
-                            cursor: "pointer",
-                            borderRadius: "4px",
-                            fontSize: "0.9rem",
-                          }}
+                          className="btn btn-primary"
                         >
                           Save
                         </button>
                         <button
                           onClick={handleEditCancel}
-                          style={{
-                            background: "#dc3545",
-                            color: "white",
-                            border: "none",
-                            padding: "0.5rem 1rem",
-                            cursor: "pointer",
-                            borderRadius: "4px",
-                            fontSize: "0.9rem",
-                          }}
+                          className="btn btn-danger"
                         >
                           Cancel
                         </button>
                       </div>
                     ) : (
-                      <div
-                        style={{
-                          display: "flex",
-                          gap: "0.75rem",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          flexWrap: "wrap",
-                        }}
-                      >
+                      <div className="actions-group" style={{ display: "flex", gap: "8px" }}>
                         <button
                           onClick={() => handleEditStart(row)}
-                          style={{
-                            background: "#007bff",
-                            color: "white",
-                            border: "none",
-                            padding: "0.5rem 1rem",
-                            cursor: "pointer",
-                            borderRadius: "4px",
-                            fontSize: "0.9rem",
-                          }}
+                          className="btn btn-secondary"
                         >
                           Edit
                         </button>
                         <button
                           onClick={() => handleDelete(row.id)}
-                          style={{
-                            background: "#dc3545",
-                            color: "white",
-                            border: "none",
-                            padding: "0.5rem 1rem",
-                            cursor: "pointer",
-                            borderRadius: "4px",
-                            fontSize: "0.9rem",
-                          }}
+                          className="btn btn-danger"
                         >
                           Delete
                         </button>
@@ -365,94 +253,65 @@ export default function ManagerManageInventory() {
                 </tr>
               ))}
               {showAddForm && (
-                <tr
-                  style={{
-                    backgroundColor: "#e8f4f8",
-                    borderBottom: "1px solid #ddd",
-                    marginLeft: "10rem",
-                  }}
-                >
-                  {inventory.length > 0 &&
-                    Object.keys(inventory[0]).map((k) => (
-                      <td
-                        key={`add-${k}`}
-                        style={{
-                          padding: "1rem",
-                        }}
-                      >
-                        <input
-                          type={k === "id" ? "text" : "text"}
-                          placeholder={
-                            k === "id" ? `Enter ${k}` : `Enter ${k}`
-                          }
-                          value={newItemValues[k] || ""}
-                          onChange={(e) =>
-                            setNewItemValues({
-                              ...newItemValues,
-                              [k]: e.target.value,
-                            })
-                          }
-                          style={{
-                            width: k === "id" ? "60%" : "100%",
-                            padding: "0.5rem",
-                            borderRadius: "4px",
-                            border: "1px solid #ccc",
-                            boxSizing: "border-box",
-                          }}
-                        />
-                      </td>
-                    ))}
-                  <td
-                    style={{
-                      padding: "1rem",
-                      textAlign: "center",
-                    }}
-                  >
-                    —
+                <tr className="add-row">
+                  <td>
+                    <input
+                      type="text"
+                      placeholder="Name"
+                      value={newItemValues.name || ""}
+                      onChange={(e) =>
+                        setNewItemValues({ ...newItemValues, name: e.target.value })
+                      }
+                      className="add-input"
+                      style={{ width: "90%" }}
+                    />
                   </td>
-                  <td
-                    style={{
-                      padding: "1rem",
-                      textAlign: "center",
-                      width: "300px",
-                      minWidth: "300px",
-                    }}
-                  >
-                    <div
-                      style={{
-                        display: "flex",
-                        gap: "0.75rem",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        flexWrap: "wrap",
-                      }}
-                    >
-                      <button
-                        onClick={handleAddNew}
-                        style={{
-                          background: "#28a745",
-                          color: "white",
-                          border: "none",
-                          padding: "0.5rem 1rem",
-                          cursor: "pointer",
-                          borderRadius: "4px",
-                          fontSize: "0.9rem",
-                        }}
-                      >
+                  <td className="cell-center" style={{ padding: "12px 8px" }}>
+                    <input
+                      type="number"
+                      min="0"
+                      placeholder="Quantity"
+                      value={newItemValues.quantity || ""}
+                      onChange={(e) =>
+                        setNewItemValues({ ...newItemValues, quantity: e.target.value })
+                      }
+                      className="add-input"
+                      style={{ width: "80%" }}
+                    />
+                    <input
+                      type="text"
+                      placeholder="Unit"
+                      value={newItemValues.unit || ""}
+                      onChange={(e) =>
+                        setNewItemValues({ ...newItemValues, unit: e.target.value })
+                      }
+                      className="add-input add-input-unit"
+                      style={{ width: "80%" }}
+                    />
+                  </td>
+                  <td className="cell-center" style={{ padding: "12px 8px" }}>
+                    <input
+                      type="number"
+                      min="0"
+                      placeholder="Threshold"
+                      value={newItemValues.threshold || ""}
+                      onChange={(e) =>
+                        setNewItemValues({
+                          ...newItemValues,
+                          threshold: e.target.value,
+                        })
+                      }
+                      className="add-input"
+                      style={{ width: "80%" }}
+                    />
+                  </td>
+                  <td className="status-cell">—</td>
+                  <td className="actions-cell">
+                    <div className="actions-group" style={{ display: "flex", gap: "8px" }}>
+                      <button onClick={handleAddNew} className="btn btn-primary">
                         Save
                       </button>
-                      <button
-                        onClick={handleAddCancel}
-                        style={{
-                          background: "#dc3545",
-                          color: "white",
-                          border: "none",
-                          padding: "0.5rem 1rem",
-                          cursor: "pointer",
-                          borderRadius: "4px",
-                          fontSize: "0.9rem",
-                        }}
-                      >
+                      <button onClick={handleAddCancel} className="btn btn-danger">
                         Cancel
                       </button>
                     </div>
@@ -463,29 +322,10 @@ export default function ManagerManageInventory() {
           </table>
 
           {/* Add New Item Button */}
-          <div
-            style={{
-              marginTop: "1rem",
-              display: "flex",
-              justifyContent: "center",
-            }}
-          >
+          <div className="add-button-container">
             <button
               onClick={() => setShowAddForm(!showAddForm)}
-              style={{
-                background: "#17a2b8",
-                color: "white",
-                border: "none",
-                padding: "0.75rem 1.5rem",
-                cursor: "pointer",
-                borderRadius: "50%",
-                fontSize: "1.5rem",
-                width: "50px",
-                height: "50px",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-              }}
+              className="fab-add-button"
               title="Add new inventory item"
             >
               +
@@ -493,13 +333,13 @@ export default function ManagerManageInventory() {
           </div>
         </div>
       ) : (
-        <div className="no-results">No inventory items found.</div>
+        <div className="no-results inventory-empty">No inventory items found.</div>
       )}
 
       <br />
       <Link to="/managerMenu" className="back-button">
         Back to Manager Menu
       </Link>
-    </>
+    </div>
   );
 }

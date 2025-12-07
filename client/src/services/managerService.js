@@ -176,155 +176,182 @@ export async function getInventory() {
   }
 }
 
-export async function getInventoryLow(threshold = 10) {
-  try {
-    const qs = `?threshold=${encodeURIComponent(threshold)}`;
-    const res = await fetch(buildUrl(`/api/manager/getInventoryLow${qs}`), {
-      method: "GET",
-      headers: authHeaders(),
-    });
-    if (!res.ok) throw new Error("Failed to fetch low inventory");
-    const data = await parseJsonSafe(res);
-    return Array.isArray(data)
-      ? data.map((i) => ({
-          ...i,
-          quantity: Number(i.quantity),
-          isLow: i.isLow ?? Number(i.quantity) <= threshold,
-        }))
-      : [];
-  } catch (err) {
-    console.error(err);
-    return [];
-  }
-}
-
-// Existing server contract for Manage Inventory page
-export async function editInventoryItem(modificationIndex, itemIdOrData, newQuantity) {
-  try {
-    const payload = { modificationIndex };
-    if (modificationIndex === 3) {
-      payload.newItem = itemIdOrData;
-    } else if (modificationIndex === 4) {
-      payload.itemId = itemIdOrData;
-    } else {
-      payload.itemId = itemIdOrData;
-      payload.newQuantity = newQuantity;
-    }
-
-    const res = await fetch(buildUrl("/api/manager/editInventoryItem"), {
-      method: "POST",
-      headers: authHeaders({ "Content-Type": "application/json" }),
-      body: JSON.stringify(payload),
-    });
-    if (!res.ok) throw new Error("Failed to edit inventory item");
-    return await parseJsonSafe(res);
-  } catch (err) {
-    console.error(err);
-    return null;
-  }
-}
-export async function getInventoryMovement(fromDate, toDate, limit = 500) {
-  // Normalize to YYYY-MM-DD for backend (date-range aggregation)
-  const normalize = (d) => {
-    if (!d) return null;
-
-    if (typeof d === "string") {
-      if (d.includes("T")) return d.split("T")[0];
-      return d.slice(0, 10); // already YYYY-MM-DD from <input type="date" />
-    }
-
-    if (d instanceof Date) {
-      return d.toISOString().slice(0, 10);
-    }
-
-    return String(d).slice(0, 10);
-  };
-
-  const from = normalize(fromDate);
-  const to = normalize(toDate);
-
-  const params = new URLSearchParams();
-  if (from) params.set("from", from);
-  if (to) params.set("to", to);
-  params.set("limit", String(limit || 500));
-
-  const res = await fetch(
-    buildUrl(`/api/manager/getInventoryMovement?${params.toString()}`),
-    {
-      method: "GET",
-      headers: authHeaders({ Accept: "application/json" }),
-    }
-  );
+export async function getInventoryLow() {
+  const res = await fetch(`${API_URL}/api/manager/getInventoryLow`, {
+    method: 'GET',
+    credentials: 'include',
+  });
 
   if (!res.ok) {
-    console.error(
-      "getInventoryMovement HTTP error:",
-      res.status,
-      res.statusText
-    );
-    throw new Error("Failed to fetch inventory movement");
+    console.error('getInventoryLow failed with status', res.status);
+    throw new Error('Failed to fetch inventory');
   }
 
-  const raw = await parseJsonSafe(res);
-  if (!Array.isArray(raw)) {
+  const data = await res.json();
+  // Ensure numbers
+  return data.map((item) => ({
+    ...item,
+    quantity: Number(item.quantity),
+    threshold:
+      item.threshold !== undefined && item.threshold !== null
+        ? Number(item.threshold)
+        : null,
+    isLow: !!item.isLow,
+  }));
+}
+
+// Edit / add / delete inventory item
+export async function editInventoryItem(modificationIndex, arg2, arg3) {
+  const token = localStorage.getItem("token");
+  let body;
+
+  if (modificationIndex === 3) {
+    // Add new item: arg2 is the new item payload (name, unit, quantity, etc.)
+    body = {
+      modificationIndex: 3,
+      newItem: arg2,
+    };
+  } else if (modificationIndex === 4) {
+    // Delete item: arg2 is itemId
+    body = {
+      modificationIndex: 4,
+      itemId: arg2,
+    };
+  } else {
+    // 0 = add qty, 1 = remove qty, 2 = set qty
+    // arg2 = itemId, arg3 = quantity
+    body = {
+      modificationIndex,
+      itemId: arg2,
+      quantity: arg3,
+    };
+  }
+
+  const res = await fetch(`${API_URL}/api/manager/editInventoryItem`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: JSON.stringify(body),
+  });
+
+  if (!res.ok) {
+    console.error("editInventoryItem failed", res.status, await res.text());
+    throw new Error("Failed to edit inventory");
+  }
+
+  return res.json();
+}
+export async function getInventoryMovement(fromDate, toDate, limit = 500) {
+  try {
+    // Normalize any input into YYYY-MM-DD (date-range aggregation on backend)
+    const normalize = (d) => {
+      if (!d) return null;
+
+      if (typeof d === "string") {
+        if (d.includes("T")) return d.split("T")[0];
+        return d.slice(0, 10); // already YYYY-MM-DD from <input type="date" />
+      }
+
+      if (d instanceof Date) {
+        return d.toISOString().slice(0, 10);
+      }
+
+      return String(d).slice(0, 10);
+    };
+
+    const from = normalize(fromDate);
+    const to = normalize(toDate);
+
+    const params = new URLSearchParams();
+    if (from) params.set("from", from);
+    if (to) params.set("to", to);
+    params.set("limit", String(limit || 500));
+
+    const res = await fetch(
+      buildUrl(`/api/manager/getInventoryMovement?${params.toString()}`),
+      {
+        method: "GET",
+        headers: authHeaders({ Accept: "application/json" }),
+      }
+    );
+
+    if (!res.ok) {
+      console.error(
+        "getInventoryMovement HTTP error:",
+        res.status,
+        res.statusText
+      );
+      return [];
+    }
+
+    const raw = await parseJsonSafe(res);
+    if (!Array.isArray(raw)) {
+      return [];
+    }
+
+    // Map backend rows (aggregated over the date range) into UI-friendly shape
+    return raw.map((row) => {
+      const inventoryId = Number(
+        row.inventory_id ?? row.inventoryId ?? row.id ?? 0
+      );
+
+      const inventoryName =
+        row.inventory_name ??
+        row.inventoryName ??
+        row.name ??
+        (inventoryId ? `Item ${inventoryId}` : "Unknown item");
+
+      const unit = row.inventory_unit ?? row.unit ?? "";
+
+      // Back-end SQL returns total_used (positive usage over the range)
+      // and current_quantity (quantity after that range)
+      const totalUsed = Number(
+        row.total_used ?? row.totalUsed ?? row.used ?? 0
+      );
+
+      const currentQtyRaw =
+        row.current_quantity ?? row.currentQuantity ?? null;
+      const currentQty =
+        currentQtyRaw === null || currentQtyRaw === undefined
+          ? null
+          : Number(currentQtyRaw);
+
+      // Before = after + total_used (since total_used is a positive usage amount)
+      const beforeQty =
+        currentQty === null || Number.isNaN(currentQty)
+          ? null
+          : currentQty + totalUsed;
+
+      // Movement / delta shown as negative for usage (matches existing UI)
+      const movement = -totalUsed;
+
+      return {
+        inventoryId,
+        inventoryName,
+        itemName: inventoryName,
+        unit,
+
+        movement,
+        deltaQty: movement,
+        totalUsed,
+
+        beforeQuantity: beforeQty,
+        afterQuantity: currentQty,
+        before: beforeQty,
+        after: currentQty,
+        currentQuantity: currentQty,
+
+        time: null,
+        reason: totalUsed === 0 ? "No usage" : "Sales (orders)",
+        orderId: null,
+      };
+    });
+  } catch (err) {
+    console.error("getInventoryMovement failed:", err);
     return [];
   }
-
-  // Map backend rows (aggregated over the date range) into UI-friendly shape
-  return raw.map((row) => {
-    const inventoryId = Number(
-      row.inventory_id ?? row.inventoryId ?? row.id ?? 0
-    );
-
-    const inventoryName =
-      row.inventory_name ??
-      row.inventoryName ??
-      row.name ??
-      (inventoryId ? `Item ${inventoryId}` : "Unknown item");
-
-    const unit = row.inventory_unit ?? row.unit ?? "";
-
-    // Back-end script returns total_used and current_quantity
-    const totalUsed = Number(
-      row.total_used ?? row.totalUsed ?? row.used ?? 0
-    );
-
-    const currentQtyRaw =
-      row.current_quantity ?? row.currentQuantity ?? null;
-    const currentQty =
-      currentQtyRaw === null || currentQtyRaw === undefined
-        ? null
-        : Number(currentQtyRaw);
-
-    const beforeQty =
-      currentQty === null || Number.isNaN(currentQty)
-        ? null
-        : currentQty + totalUsed;
-
-    return {
-      inventoryId,
-      inventoryName,
-      itemName: inventoryName,
-      unit,
-
-      // Primary delta for the UI (negative means usage over the selected range)
-      movement: -totalUsed,
-      deltaQty: -totalUsed,
-      totalUsed,
-
-      // Before/after quantities (null will render as "—" in the UI)
-      beforeQuantity: beforeQty,
-      afterQuantity: currentQty,
-      before: beforeQty,
-      after: currentQty,
-      currentQuantity: currentQty,
-
-      // No per-order time granularity in this aggregated view
-      time: null,
-      reason: totalUsed === 0 ? "No usage" : "Sales (orders)",
-      orderId: null,
-    };
-  });
 }
 
 // Back-compat alias
