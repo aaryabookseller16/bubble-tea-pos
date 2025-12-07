@@ -5,9 +5,10 @@
  */
 
 import { useEffect, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { getMenuItems } from "../services/menuService";
 import { getNextOrderId, getNextOrderItemId } from "../services/orderService";
+import { getCustomerPoints } from "../services/orderService";
 import "../styles/menu.css";
 import "../styles/homepage.css";
 import ItemCustomization from "../components/ItemCustomization";
@@ -17,6 +18,7 @@ import Blur from "../components/Blur";
 
 export default function CustomerMenu() {
   const location = useLocation();
+  const navigate = useNavigate();
 
   const [menuItems, setMenuItems] = useState([]);
   const [itemOpen, setItemOpen] = useState(false);
@@ -40,28 +42,9 @@ export default function CustomerMenu() {
     location.state?.customerName ?? "Customer"
   );
 
-  const teaSeries = ["black tea", "green tea", "oolong tea", "something sweet"]; //lava is just kidding 
-  const [tempMax, setTempMax] = useState(null);
-  const [tempMin, setTempMin] = useState(null);
-  const [description, setDescription] = useState("");
+  const [customerPoints, setCustomerPoints] = useState(0);
+  const [pointsToUse, setPointsToUse] = useState(0);
 
-  const getWeather = async () => {
-    const url = `https://weather.visualcrossing.com/VisualCrossingWebServices/rest/services/timeline/College Station/today?unitGroup=us&key=WR9D7J8XNUJC8R4EREPA8JPAM&contentType=json&include=days`;
-
-    try {
-      const response = await fetch(url);
-      if (!response.ok) {
-        throw new Error("Network response was not ok " + response.statusText);
-      }
-      const weatherData = await response.json();
-      const todayWeather = weatherData.days[0];
-      setTempMax(todayWeather.tempmax);
-      setTempMin(todayWeather.tempmin);
-      setDescription(todayWeather.description);
-    } catch (error) {
-      console.error("Fetch error: ", error);
-    }
-  };
   //load full menu and orderId once on mount
   useEffect(() => {
     async function loadMenu() {
@@ -78,40 +61,30 @@ export default function CustomerMenu() {
       }));
     }
     loadOrderId();
-    getWeather();
-  }, []);
 
-  
+    // Fetch customer points
+    async function loadCustomerPoints() {
+      const data = await getCustomerPoints(order.customerId);
+      setCustomerPoints(data.points || 0);
+    }
+    if (order.customerId && order.customerId !== 1) {
+      loadCustomerPoints();
+    }
+  }, []);
 
   return (
     <div className="hp-root">
-      
-      <div className="hp-weather customer" style={{ width: "20%" }}>
-        {tempMax !== null && tempMin !== null ? (
-          <div>
-            <div>Today's Weather:</div>
-            <br />
-            <div><b>High</b>: {tempMax}°F</div>
-            <div><b>Low</b>: {tempMin}°F</div>
-            <br />
-            {description && <div>{description}</div>}
-            <br />
-            <div>
-              It's a good day for a cup of {teaSeries[Math.floor(Math.random() * teaSeries.length)]}.
-            </div>
-          </div>
-        ) : (
-          <div>Loading weather...</div>
-        )}
-      </div>
-
       <header className="hp-header" style={{ marginBottom: "1rem" }}>
         <div className="hp-brand">
           <div className="hp-logo">T21</div>
           <div className="hp-title">Team 21 Tea</div>
         </div>
         <h1 className="hp-greeting">Hello, {customerName}!</h1>
-        <nav className="hp-nav">{/* Placeholder for future nav items, originally for link to go back home */}</nav>
+        <nav className="hp-nav">
+          <Link to="/CustomerStart" className="hp-nav-link">
+            Go Back
+          </Link>
+        </nav>
       </header>
 
       <main className="cashier-layout">
@@ -191,27 +164,89 @@ export default function CustomerMenu() {
               >
                 Edit Order
               </button>
-              {orderItems.length === 0 ? (
-                <button disabled className="disabled-link">
-                  Checkout
-                </button>
-              ) : (
-                <Link
-                  to="/customerCheckout"
-                  state={{
-                    order: order,
-                    orderItems: orderItems,
-                    customerName: customerName,
-                  }}
-                  className="checkout-button"
-                >
-                  Checkout $
-                  {Number(
-                    orderItems.reduce((sum, oi) => sum + oi.totalPrice, 0)
-                  ).toFixed(2)}
-                </Link>
-              )}
             </div>
+          </div>
+
+          {/* Points Discount Panel */}
+          {customerPoints >= 0 && (
+            <div
+              className="points-panel"
+              style={{
+                marginTop: "1.5rem",
+                padding: "1rem",
+                backgroundColor: "#f9f9f9",
+                borderRadius: "8px",
+                border: "1px solid #e0e0e0",
+              }}
+            >
+              <h3 style={{ marginTop: 0, marginBottom: "0.5rem" }}>
+                Reward Points
+              </h3>
+              <p style={{ margin: "0 0 1rem 0", fontSize: "14px" }}>
+                You have <strong>{customerPoints}</strong> points
+              </p>
+              <label
+                style={{
+                  display: "block",
+                  marginBottom: "0.5rem",
+                  fontSize: "14px",
+                }}
+              >
+                How many points do you want to use for discount?
+              </label>
+              <input
+                type="number"
+                min="0"
+                max={customerPoints}
+                value={pointsToUse}
+                onChange={(e) => {
+                  const val = Math.max(
+                    0,
+                    Math.min(customerPoints, parseInt(e.target.value) || 0)
+                  );
+                  setPointsToUse(val);
+                }}
+                style={{
+                  width: "100%",
+                  padding: "8px",
+                  fontSize: "14px",
+                  border: "1px solid #ccc",
+                  borderRadius: "4px",
+                  boxSizing: "border-box",
+                  marginBottom: "0.5rem",
+                }}
+              />
+              <small style={{ display: "block", color: "#666" }}>
+                Discount: ${(pointsToUse * 0.1).toFixed(1)} (1 point = $0.1)
+              </small>
+            </div>
+          )}
+
+          <div className="panel-actions" style={{ marginTop: "1rem" }}>
+            {orderItems.length === 0 ? (
+              <button disabled className="disabled-link">
+                Checkout
+              </button>
+            ) : (
+              <Link
+                to="/customerCheckout"
+                state={{
+                  order: order,
+                  orderItems: orderItems,
+                  customerName: customerName,
+                  customerID: order.customerId,
+                  pointsToUse: pointsToUse,
+                  pointsAvailable: customerPoints,
+                  discountAmount: pointsToUse * 0.1,
+                }}
+                className="checkout-button"
+              >
+                Checkout $
+                {Number(
+                  orderItems.reduce((sum, oi) => sum + oi.totalPrice, 0)
+                ).toFixed(2)}
+              </Link>
+            )}
           </div>
         </aside>
       </main>

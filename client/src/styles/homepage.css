@@ -171,27 +171,6 @@
   border: 1px solid rgba(148, 163, 184, 0.18);
 }
 
-/* Weather box: positioned on large screens, flows on small screens */
-.hp-weather {
-  position: absolute;
-  top: 20px;
-  left: 20px;
-  background-color: rgba(255, 255, 255, 0.9);
-  padding: 12px 14px;
-  border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-  font-size: 14px;
-  font-weight: 500;
-  z-index: 10;
-  width: 16.5%;
-}
-
-.hp-weather.customer {
-  top: 550px;
-  margin-left: auto;
-  right: 100px;
-}
-
 
 .hp-hero-title {
   font-size: 2.1rem;

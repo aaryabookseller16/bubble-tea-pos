@@ -28,11 +28,19 @@ import './App.css';
 import './styles/high-contrast.css';
 import MenuBoard from './pages/MenuBoard';
 import GoogleTranslate from "./services/GoogleTranslate";
+import Weather from './components/Weather.jsx';
 
 export default function App() {
   return (
     <Router>
-      <GoogleTranslate />
+      <div style={{
+        display: "flex",
+        alignItems: "center",
+        gap: "5rem",
+      }}>
+        <Weather />
+        <GoogleTranslate />
+      </div>
       <ThemeToggle />
       <Routes>
         <Route path="/" element={<Homepage/>} />
