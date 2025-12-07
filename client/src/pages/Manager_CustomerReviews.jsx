@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useMemo } from "react";
 import { Link } from "react-router-dom";
-import { getCustomerReviews } from "../services/managerService";
+import { getCustomerFeedback } from "../services/managerService";
+import "../styles/manager-customer-reviews.css";
 
 export default function ManagerCustomerReviews() {
   const [reviews, setReviews] = useState([]);
@@ -14,7 +15,7 @@ export default function ManagerCustomerReviews() {
       setLoading(true);
       setError("");
       try {
-        const data = await getCustomerReviews();
+        const data = await getCustomerFeedback();
         if (mounted) {
           setReviews(Array.isArray(data) ? data : []);
         }
@@ -107,11 +108,11 @@ export default function ManagerCustomerReviews() {
         <>
           {/* Summary strip */}
           <section className="manager-reviews-summary">
-            <div className="summary-card">
-              <div className="summary-label">Total Responses</div>
+            <div className="summary-card" style={{backgroundColor: 'white'}}>
+              <div className="summary-label" >Total Responses</div>
               <div className="summary-value">{stats.count}</div>
             </div>
-            <div className="summary-card">
+            <div className="summary-card" style={{backgroundColor: 'white'}}>
               <div className="summary-label">Average Rating</div>
               <div className="summary-value">
                 {stats.avgRating
@@ -124,7 +125,7 @@ export default function ManagerCustomerReviews() {
                 </div>
               )}
             </div>
-            <div className="summary-card">
+            <div className="summary-card" style={{backgroundColor: 'white'}}>
               <div className="summary-label">Rating Breakdown</div>
               <div className="summary-breakdown">
                 {[5, 4, 3, 2, 1].map((r) => (

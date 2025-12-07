@@ -31,7 +31,6 @@ export default function ItemCustomization({item, orderId, orderItemId, onExit, o
     function handleToggle(topping) {
         setSelectedToppings(prev => {
           const isSelected = prev.some(t => t.id === topping.id);          
-          console.log(isSelected);
           return isSelected
             ? prev.filter(t => t.id !== topping.id)
             : [...prev, topping];

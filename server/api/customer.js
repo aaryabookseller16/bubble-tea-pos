@@ -36,10 +36,7 @@ export async function getCustomerInfo(req, res) {
   
         res.writeHead(200, { 'Content-Type': 'application/json' });
         res.end(
-          JSON.stringify({
-            id: customer ? customer.id : -1,   // return -1 if not found
-            name: customer ? customer.name : 'Customer'
-          })
+          JSON.stringify(customer ?? -1)
         );
       } catch (err) {
         console.error(err);

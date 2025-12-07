@@ -25,19 +25,14 @@ export default function CustomerCheckout() {
     const finalTotal = subtotal - Number(discountAmount);
 
     const handleCheckout = async () => {
-        console.log('Place order', { order, orderItems });
-
-        sendOrder({ order, orderItems });
-
-        // Calculate new points
-        const pointsUsed = Math.round(discountAmount / 0.1);
-        const pointsEarned = Math.floor(finalTotal / 10);
-        const newPointBalance = pointsAvailable - pointsUsed + pointsEarned;
-
-        if (pointsAvailable > 0) {
-            await updateCustomerPoints(customerID, newPointBalance);
+        console.log('Place order', { order, orderItems })
+        //modify to reflect send order status, include success/failure behavior.
+        sendOrder({order, orderItems});
+        
+        if (customerID > 1) {
+            await updateCustomerPoints(customerID, pointsAvailable-Math.round(discountAmount / 0.1)+Math.floor(finalTotal) );
         }
-
+        
         alert('Order placed successfully! Thank you.');
         setFeedbackOpen(true);
     };

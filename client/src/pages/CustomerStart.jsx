@@ -35,8 +35,7 @@ export default function CustomerStart() {
         if (customer.id !== -1) {
             navigate("/customerMenu", {
                 state: {
-                    customerId: customer.id,
-                    customerName: customer.name
+                    customer: customer
                 }
             });
             return;
