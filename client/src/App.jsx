@@ -38,7 +38,9 @@ export default function App() {
         display: "flex",
         alignItems: "center",
         gap: "10rem",
-      }}>
+      }} 
+          role="banner"
+      >
         <Weather />
         <GoogleTranslate />
       </div>
