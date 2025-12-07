@@ -65,3 +65,47 @@ export async function sendFeedback({rating, comments}) {
      if (!res.ok) throw new Error('Failed to send feedback.');
      return await res.json();
 }
+
+
+// =============================
+// Customer points
+// =============================
+export async function getCustomerPoints(customerId) {
+  try {
+    const res = await fetch(`${API_URL}/api/order/customerPoints`, {
+        method: "POST",
+        headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+        },
+        body: JSON.stringify({ customerId })
+    });
+    if (!res.ok) {
+      throw new Error("Failed to fetch customer points");
+    }
+    return await res.json();
+  } catch (err) {
+    console.error(err);
+    return { points: 0 };
+  }
+}
+
+export async function updateCustomerPoints(customerId, points) {
+  try {
+    const res = await fetch(`${API_URL}/api/manager/updateCustomerPoints`, {
+        method: "POST",
+        headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+        },
+        body: JSON.stringify({ customerId, points })
+    });
+    if (!res.ok) {
+      throw new Error("Failed to update customer points");
+    }
+    return await res.json();
+  } catch (err) {
+    console.error(err);
+    return { success: false };
+  }
+}

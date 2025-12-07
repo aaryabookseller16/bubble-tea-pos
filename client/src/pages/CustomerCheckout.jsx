@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { sendOrder, sendFeedback } from '../services/orderService'
+//import { updateCustomerPoints } from '../services/orderService'
 import Blur from '../components/Blur'
 import FeedbackForm from '../components/FeedbackForm'
 import '../styles/checkout.css'
@@ -10,12 +11,18 @@ export default function CustomerCheckout() {
     const order = location.state.order;
     const orderItems = location.state.orderItems;
     const customerName = location.state.customerName;
+    const customerID = location.state.customerID;
 
     const [rewardsOpen, setRewardsOpen] = useState(false);
     const [feedbackOpen, setFeedbackOpen] = useState(false);
+    const [discountAmount, setDiscountAmount] = useState(location.state.discountAmount || 0);
+    const [pointsAvailable, setPointsAvailable] = useState(location.state.pointsAvailable || 0);
 
-    const calcTotal = () => orderItems.reduce((sum, item) =>
-        sum + Number((item.totalPrice)) * 1, 0)
+    const calcSubTotal = () =>
+        orderItems.reduce((sum, item) => sum + Number(item.totalPrice), 0);
+
+    const subtotal = calcSubTotal();
+    const finalTotal = subtotal - Number(discountAmount);
 
     const handleCheckout = () => {
         console.log('Place order', { order, orderItems })
@@ -71,8 +78,14 @@ export default function CustomerCheckout() {
                     </ul>
 
                     <div className="checkout-total-section">
-                        <p className="checkout-total-label">Order Total</p>
-                        <p className="checkout-total-amount">${calcTotal().toFixed(2)}</p>
+                        <p className="checkout-total-label">Order Sub-total</p>
+                        <p className="checkout-total-amount">${subtotal.toFixed(2)}</p>
+
+                        <p className="checkout-total-label">Discount</p>
+                        <p className="checkout-total-amount">-${Number(discountAmount).toFixed(2)}</p>
+
+                        <p className='checkout-total-label'>Order Total</p>
+                        <p className="checkout-total-amount final">${finalTotal.toFixed(2)}</p>
                     </div>
                 </>
             )}
@@ -83,6 +96,9 @@ export default function CustomerCheckout() {
                 </Link>
                 <button onClick={handleCheckout} className="place-order-btn">
                     Place Order
+                    {/* 
+                    {pointsAvailable > 0 && updateCustomerPoints({ customerID, points: pointsAvailable-Math.round(discountAmount / 0.1)+Math.floor(finalTotal / 10) })}
+                    */}
                 </button>
             </div>
 
