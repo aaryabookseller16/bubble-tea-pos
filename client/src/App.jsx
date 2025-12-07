@@ -39,7 +39,7 @@ export default function App() {
         alignItems: "center",
         gap: "10rem",
       }} 
-          role="banner"
+          role="navigation"
       >
         <Weather />
         <GoogleTranslate />

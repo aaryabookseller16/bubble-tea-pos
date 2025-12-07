@@ -225,6 +225,7 @@ export default function CustomerMenu() {
                   boxSizing: "border-box",
                   marginBottom: "0.5rem",
                 }}
+                aria-label="Points To Use"
               />
               <small style={{ display: "block", color: "#666" }}>
                 Discount: ${(pointsToUse * 0.1).toFixed(1)} (1 point = $0.1)
