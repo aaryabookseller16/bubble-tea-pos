@@ -1,7 +1,7 @@
 
 
 import { useEffect, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { getMenuItems } from "../services/menuService";
 import { getNextOrderId } from "../services/orderService";
 import "../styles/menu.css";
@@ -13,6 +13,7 @@ import Blur from "../components/Blur";
 
 export default function CustomerMenu() {
   const location = useLocation();
+  const navigate = useNavigate();
 
   const [menuItems, setMenuItems] = useState([]);
   const [itemOpen, setItemOpen] = useState(false);
@@ -83,8 +84,6 @@ export default function CustomerMenu() {
       }));
     }
     loadOrderId();
-    getWeather();
-  }, []);
 
   // pick a suggestion once per render
   const suggestion =
@@ -225,27 +224,89 @@ export default function CustomerMenu() {
               >
                 Edit Order
               </button>
-              {orderItems.length === 0 ? (
-                <button disabled className="disabled-link">
-                  Checkout
-                </button>
-              ) : (
-                <Link
-                  to="/customerCheckout"
-                  state={{
-                    order: order,
-                    orderItems: orderItems,
-                    customerName: customerName,
-                  }}
-                  className="checkout-button"
-                >
-                  Checkout $
-                  {Number(
-                    orderItems.reduce((sum, oi) => sum + oi.totalPrice, 0)
-                  ).toFixed(2)}
-                </Link>
-              )}
             </div>
+          </div>
+
+          {/* Points Discount Panel */}
+          {customerPoints >= 0 && (
+            <div
+              className="points-panel"
+              style={{
+                marginTop: "1.5rem",
+                padding: "1rem",
+                backgroundColor: "#f9f9f9",
+                borderRadius: "8px",
+                border: "1px solid #e0e0e0",
+              }}
+            >
+              <h3 style={{ marginTop: 0, marginBottom: "0.5rem" }}>
+                Reward Points
+              </h3>
+              <p style={{ margin: "0 0 1rem 0", fontSize: "14px" }}>
+                You have <strong>{customerPoints}</strong> points
+              </p>
+              <label
+                style={{
+                  display: "block",
+                  marginBottom: "0.5rem",
+                  fontSize: "14px",
+                }}
+              >
+                How many points do you want to use for discount?
+              </label>
+              <input
+                type="number"
+                min="0"
+                max={customerPoints}
+                value={pointsToUse}
+                onChange={(e) => {
+                  const val = Math.max(
+                    0,
+                    Math.min(customerPoints, parseInt(e.target.value) || 0)
+                  );
+                  setPointsToUse(val);
+                }}
+                style={{
+                  width: "100%",
+                  padding: "8px",
+                  fontSize: "14px",
+                  border: "1px solid #ccc",
+                  borderRadius: "4px",
+                  boxSizing: "border-box",
+                  marginBottom: "0.5rem",
+                }}
+              />
+              <small style={{ display: "block", color: "#666" }}>
+                Discount: ${(pointsToUse * 0.1).toFixed(1)} (1 point = $0.1)
+              </small>
+            </div>
+          )}
+
+          <div className="panel-actions" style={{ marginTop: "1rem" }}>
+            {orderItems.length === 0 ? (
+              <button disabled className="disabled-link">
+                Checkout
+              </button>
+            ) : (
+              <Link
+                to="/customerCheckout"
+                state={{
+                  order: order,
+                  orderItems: orderItems,
+                  customerName: customerName,
+                  customerID: order.customerId,
+                  pointsToUse: pointsToUse,
+                  pointsAvailable: customerPoints,
+                  discountAmount: pointsToUse * 0.1,
+                }}
+                className="checkout-button"
+              >
+                Checkout $
+                {Number(
+                  orderItems.reduce((sum, oi) => sum + oi.totalPrice, 0)
+                ).toFixed(2)}
+              </Link>
+            )}
           </div>
         </aside>
       </main>

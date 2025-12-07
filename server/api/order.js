@@ -15,6 +15,8 @@ export function handleOrder(req, res) {
     if (url.endsWith('/itemId')) return nextOrderItemId(req, res);
     if (url.endsWith('/checkout')) return checkout(req, res);
     if (url.endsWith('/feedback')) return sendFeedback(req, res);
+    if (url.endsWith('/customerPoints')) return getCustomerPoints(req, res);
+    if (url.endsWith('/updateCustomerPoints')) return updateCustomerPoints(req, res);
 
     res.writeHead(404, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ error: 'URL not Found' }));
@@ -337,6 +339,78 @@ async function sendFeedback(req, res) {
       console.error(err);
       res.writeHead(500, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ success: false, error: err.message }));
+    }
+  });
+}
+
+
+async function getCustomerPoints(req, res) {
+  if (req.method !== 'POST') {
+    res.writeHead(405, {'Content-Type':'application/json'});
+    return res.end(JSON.stringify({ error:'Method Not Allowed' }));
+  }
+  
+  let body = '';
+  req.on('data', chunk => {
+    body += chunk.toString();
+  });
+  req.on('end', async () => {
+    try {
+      const { customerId } = JSON.parse(body || '{}');
+      
+      if (customerId == null || customerId === '') {
+        res.writeHead(400, {'Content-Type':'application/json'});
+        return res.end(JSON.stringify({ error: 'customerId is required' }));
+      }
+      
+      const { rows } = await pool.query(
+        'SELECT "points" AS points FROM customer WHERE id = $1',
+        [customerId]
+      );
+      
+      if (rows.length === 0) {
+        res.writeHead(404, {'Content-Type':'application/json'});
+        return res.end(JSON.stringify({ error: 'Customer not found', points: 0 }));
+      }
+      
+      const points = rows[0].points ?? 0;
+      
+      res.writeHead(200, {'Content-Type':'application/json'});
+      res.end(JSON.stringify({ points: Number(points) }));
+    } catch (err) {
+      console.error('Error in getCustomerPoints:', err && err.stack ? err.stack : err);
+      res.writeHead(500, {'Content-Type':'application/json'});
+      res.end(JSON.stringify({ error: 'Database query failed', points: 0 }));
+    }
+  });
+}
+
+async function updateCustomerPoints(req, res) {
+  if (req.method !== 'POST') {
+    res.writeHead(405, {'Content-Type':'application/json'});
+    return res.end(JSON.stringify({ error:'Method Not Allowed' }));
+  }
+  let body = '';
+  req.on('data', chunk => {
+    body += chunk.toString();
+  });
+  req.on('end', async () => {
+    try {
+      const { customerId, points } = JSON.parse(body || '{}');
+      if (customerId == null || customerId === '' || points == null) {
+        res.writeHead(400, {'Content-Type':'application/json'});
+        return res.end(JSON.stringify({ error: 'customerId and points are required' }));
+      }
+      await pool.query(
+        'UPDATE customer SET points = $1 WHERE id = $2',
+        [points, customerId]
+      );
+      res.writeHead(200, {'Content-Type':'application/json'});
+      res.end(JSON.stringify({ success: true }));
+    } catch (err) {
+      console.error('Error in updateCustomerPoints:', err && err.stack ? err.stack : err);
+      res.writeHead(500, {'Content-Type':'application/json'});
+      res.end(JSON.stringify({ error: 'Database update failed' }));
     }
   });
 }
