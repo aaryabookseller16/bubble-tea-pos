@@ -1,13 +1,9 @@
-/**
- * This file creates the menu view for customers.
- *
- * Author: Henry Hoover, Suhas Guddeti, Jack Lao
- */
+
 
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { getMenuItems } from "../services/menuService";
-import { getNextOrderId, getNextOrderItemId } from "../services/orderService";
+import { getNextOrderId } from "../services/orderService";
 import "../styles/menu.css";
 import "../styles/homepage.css";
 import ItemCustomization from "../components/ItemCustomization";
@@ -23,7 +19,7 @@ export default function CustomerMenu() {
   const [itemListOpen, setItemListOpen] = useState(false);
   const [editingExistingItem, setEditingExistingItem] = useState(null);
 
-  //obtain information from location if returning from checkout page
+  // obtain information from location if returning from checkout page
   const [order, setOrder] = useState({
     orderId: location.state?.orderId ?? -1,
     employeeId:
@@ -36,33 +32,42 @@ export default function CustomerMenu() {
   );
   const [nextOrderItemId, setNextOrderItemId] = useState(0);
 
-  const [customerName, setCustomerName] = useState(
+  const [customerName] = useState(
     location.state?.customerName ?? "Customer"
   );
 
-  const teaSeries = ["black tea", "green tea", "oolong tea", "something sweet"]; //lava is just kidding 
+  const teaSeries = ["black tea", "green tea", "oolong tea", "something sweet"];
+
   const [tempMax, setTempMax] = useState(null);
   const [tempMin, setTempMin] = useState(null);
   const [description, setDescription] = useState("");
+  const [weatherError, setWeatherError] = useState("");
 
   const getWeather = async () => {
-    const url = `https://weather.visualcrossing.com/VisualCrossingWebServices/rest/services/timeline/College Station/today?unitGroup=us&key=WR9D7J8XNUJC8R4EREPA8JPAM&contentType=json&include=days`;
+    const url =
+      "https://weather.visualcrossing.com/VisualCrossingWebServices/rest/services/timeline/College Station/today?unitGroup=us&key=WR9D7J8XNUJC8R4EREPA8JPAM&contentType=json&include=days";
 
     try {
+      setWeatherError("");
       const response = await fetch(url);
       if (!response.ok) {
         throw new Error("Network response was not ok " + response.statusText);
       }
       const weatherData = await response.json();
-      const todayWeather = weatherData.days[0];
+      const todayWeather = weatherData.days?.[0];
+      if (!todayWeather) {
+        throw new Error("No weather data for today");
+      }
       setTempMax(todayWeather.tempmax);
       setTempMin(todayWeather.tempmin);
-      setDescription(todayWeather.description);
+      setDescription(todayWeather.description || "");
     } catch (error) {
       console.error("Fetch error: ", error);
+      setWeatherError("Unable to load weather right now.");
     }
   };
-  //load full menu and orderId once on mount
+
+  // load full menu and orderId once on mount
   useEffect(() => {
     async function loadMenu() {
       const items = await getMenuItems();
@@ -81,28 +86,54 @@ export default function CustomerMenu() {
     getWeather();
   }, []);
 
-  
+  // pick a suggestion once per render
+  const suggestion =
+    teaSeries[Math.floor(Math.random() * teaSeries.length)];
 
   return (
     <div className="hp-root">
-      
-      <div className="hp-weather customer" style={{ width: "20%" }}>
-        {tempMax !== null && tempMin !== null ? (
-          <div>
-            <div>Today's Weather:</div>
-            <br />
-            <div><b>High</b>: {tempMax}°F</div>
-            <div><b>Low</b>: {tempMin}°F</div>
-            <br />
-            {description && <div>{description}</div>}
-            <br />
-            <div>
-              It's a good day for a cup of {teaSeries[Math.floor(Math.random() * teaSeries.length)]}.
+      {/* Weather widget with animation-friendly structure */}
+      <div className="hp-weather-widget customer">
+        <div className="hp-weather-glow" />
+        <div className="hp-weather-inner">
+          {tempMax !== null && tempMin !== null ? (
+            <>
+              <div className="hp-weather-header">
+                <div className="hp-weather-label">Today in College Station</div>
+                <div className="hp-weather-temps">
+                  <span className="hp-weather-temp-high">
+                    High {tempMax}°F
+                  </span>
+                  <span className="hp-weather-temp-low">
+                    Low {tempMin}°F
+                  </span>
+                </div>
+              </div>
+
+              <div className="hp-weather-body">
+                {description && (
+                  <div className="hp-weather-description">
+                    {description}
+                  </div>
+                )}
+                <div className="hp-weather-mood">
+                  It&apos;s a good day for a cup of{" "}
+                  <span className="hp-weather-highlight">{suggestion}</span>.
+                </div>
+              </div>
+            </>
+          ) : weatherError ? (
+            <div className="hp-weather-error">
+              {weatherError}
             </div>
-          </div>
-        ) : (
-          <div>Loading weather...</div>
-        )}
+          ) : (
+            <div className="hp-weather-loading">
+              <div className="hp-weather-skeleton-line" />
+              <div className="hp-weather-skeleton-line thin" />
+              <div className="hp-weather-skeleton-pill" />
+            </div>
+          )}
+        </div>
       </div>
 
       <header className="hp-header" style={{ marginBottom: "1rem" }}>
@@ -111,7 +142,9 @@ export default function CustomerMenu() {
           <div className="hp-title">Team 21 Tea</div>
         </div>
         <h1 className="hp-greeting">Hello, {customerName}!</h1>
-        <nav className="hp-nav">{/* Placeholder for future nav items, originally for link to go back home */}</nav>
+        <nav className="hp-nav">
+          {/* Placeholder for future nav items, originally for link to go back home */}
+        </nav>
       </header>
 
       <main className="cashier-layout">
@@ -158,12 +191,13 @@ export default function CustomerMenu() {
                     </div>
                     <div className="summary-item-details">
                       <small>
-                        Size: {oi.size} | Ice: {oi.ice}% | Sweetness: {oi.sugar}
-                        %
+                        Size: {oi.size} | Ice: {oi.ice}% | Sweetness:{" "}
+                        {oi.sugar}%
                       </small>
                       {oi.toppings && oi.toppings.length > 0 && (
                         <small>
-                          Toppings: {oi.toppings.map((t) => t.name).join(", ")}
+                          Toppings:{" "}
+                          {oi.toppings.map((t) => t.name).join(", ")}
                         </small>
                       )}
                       {oi.notes && <small>Notes: {oi.notes}</small>}
@@ -216,10 +250,8 @@ export default function CustomerMenu() {
         </aside>
       </main>
 
-      {
-        //open item customization pane if an item has been clicked, passing order information
-      }
       {(itemOpen || itemListOpen) && <Blur />}
+
       {itemOpen && (
         <ItemCustomization
           item={editingExistingItem ? itemOpen : itemOpen}
@@ -227,13 +259,12 @@ export default function CustomerMenu() {
           orderItemId={
             editingExistingItem ? editingExistingItem.id : nextOrderItemId
           }
-          onExit={(v) => {
+          onExit={() => {
             setItemOpen(false);
             setEditingExistingItem(null);
           }}
           onSuccess={(newItem) => {
             if (editingExistingItem) {
-              // replace existing item
               setOrderItems((prev) =>
                 prev.map((oi) => (oi.id === newItem.id ? newItem : oi))
               );
@@ -248,9 +279,6 @@ export default function CustomerMenu() {
         />
       )}
 
-      {
-        //open edit order view if the edit order button is clicked
-      }
       {itemListOpen && (
         <OrderItemList
           orderItems={orderItems}

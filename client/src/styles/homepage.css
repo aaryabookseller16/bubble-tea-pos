@@ -480,3 +480,135 @@ body.hide-widgets .goog-te-banner-frame { display: none !important; }
     flex-wrap: wrap;
   }
 }
+
+/* =========================
+   WEATHER WIDGET
+   ========================= */
+
+.hp-weather {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  z-index: 10;
+
+  /* Card look */
+  min-width: 220px;
+  max-width: 260px;
+  padding: 14px 16px 18px;
+  border-radius: 14px;
+  background: radial-gradient(circle at 0% 0%, #e0f2fe, #f9fafb);
+  box-shadow: 0 14px 30px rgba(15, 23, 42, 0.18);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+
+  font-size: 0.9rem;
+  color: #0f172a;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  /* subtle float animation */
+  animation: hpWeatherFloat 6s ease-in-out infinite;
+}
+
+/* for the customer menu placement */
+.hp-weather.customer {
+  top: 80px;
+  left: auto;
+  right: 40px;
+}
+
+/* small sun icon "badge" in the corner */
+.hp-weather::before {
+  content: "☀️";
+  position: absolute;
+  top: -12px;
+  right: -8px;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background: #fef9c3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 16px rgba(234, 179, 8, 0.5);
+  font-size: 1.1rem;
+  animation: hpWeatherSpin 14s linear infinite;
+}
+
+/* internal structure helpers (optional, but nice if you add classes in JSX) */
+.hp-weather-heading {
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+}
+
+.hp-weather-main {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.hp-weather-temps {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-weight: 500;
+}
+
+.hp-weather-temps span strong {
+  font-weight: 700;
+}
+
+.hp-weather-description {
+  font-size: 0.85rem;
+  color: #4b5563;
+}
+
+.hp-weather-suggestion {
+  margin-top: 4px;
+  font-size: 0.8rem;
+  color: #6b7280;
+}
+
+/* animated strip at bottom */
+.hp-weather-strip {
+  margin-top: 8px;
+  width: 100%;
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #38bdf8, #6366f1, #a855f7);
+  background-size: 200% 100%;
+  animation: hpWeatherPulse 3s ease-in-out infinite;
+}
+
+/* ========== ANIMATIONS ========== */
+
+@keyframes hpWeatherFloat {
+  0%   { transform: translateY(0px); }
+  50%  { transform: translateY(-4px); }
+  100% { transform: translateY(0px); }
+}
+
+@keyframes hpWeatherPulse {
+  0%   { opacity: 0.6; background-position: 0% 0%; }
+  50%  { opacity: 1;   background-position: 100% 0%; }
+  100% { opacity: 0.6; background-position: 0% 0%; }
+}
+
+@keyframes hpWeatherSpin {
+  0%   { transform: rotate(0deg) scale(1); }
+  50%  { transform: rotate(180deg) scale(1.05); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+
+/* Mobile: stop absolute positioning and let it flow */
+@media (max-width: 768px) {
+  .hp-weather,
+  .hp-weather.customer {
+    position: static;
+    margin-bottom: 1rem;
+    width: 100%;
+    max-width: 100%;
+  }
+}
