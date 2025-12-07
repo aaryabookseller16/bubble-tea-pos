@@ -42,6 +42,7 @@ export default function Weather() {
         fontSize: "14px",
         fontWeight: "500",
         width: "auto",
+        marginBottom: "10px",
       }}
     >
       {tempMax !== null && tempMin !== null ? (
