@@ -1,0 +1,64 @@
+/* Outer container */
+.gt-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 1rem;
+}
+
+/* Label above the control */
+.gt-label {
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #111827;
+}
+
+/* Inner widget wrapper */
+.gt-widget {
+  /* so we can control width */
+}
+
+/* Style the actual select Google injects */
+.gt-widget select.goog-te-combo {
+  min-width: 220px;
+  padding: 0.4rem 0.5rem;
+  border-radius: 9999px;
+  border: 1px solid #cbd5f5;
+  background: #f9fafb;
+  font-size: 0.9rem;
+  color: #111827;
+  outline: none;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.gt-widget select.goog-te-combo:focus {
+  border-color: #4f46e5;
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+  background: #ffffff;
+}
+
+/* Make the Google text smaller + subtle but still visible */
+.goog-te-gadget {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif !important;
+  font-size: 0.75rem !important;
+  color: #6b7280 !important;
+}
+
+/* Remove the redundant "Select Language" text they inject */
+.goog-te-gadget > span:not(:has(select)) {
+  display: none;
+}
+
+/* Keep the logo but tone it down */
+.goog-logo-link img {
+  vertical-align: middle;
+}
+
+.goog-logo-link {
+  color: #9ca3af !important;
+}
