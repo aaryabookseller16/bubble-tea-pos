@@ -5,20 +5,29 @@ import { useState, useEffect } from "react";
 import "../App.css";
 import "../styles/menu.css";
 import "../styles/homepage.css";
+import mainHero from "../assets/main.jpg";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
 
 export default function Homepage() {
   const navigate = useNavigate();
+
   const [loginError, setLoginError] = useState("");
   const [tempMax, setTempMax] = useState(null);
   const [tempMin, setTempMin] = useState(null);
   const [description, setDescription] = useState("");
-  const teaSeries = ["black tea", "green tea", "oolong tea", "your favorite drink"]; //lava is just kidding
+
+  const teaSeries = [
+    "black tea",
+    "green tea",
+    "oolong tea",
+    "your favorite drink",
+  ];
 
   const handleGoogleSuccess = async (credResponse, target) => {
     try {
       setLoginError("");
+
       const { data } = await axios.post(`${API_URL}/auth/google`, {
         credential: credResponse.credential,
       });
@@ -42,10 +51,10 @@ export default function Homepage() {
         }
       }
     } catch (err) {
+      console.error(err);
       setLoginError(
         "Google login failed or you are not authorized as an employee."
       );
-      console.error(err);
     }
   };
 
@@ -54,15 +63,18 @@ export default function Homepage() {
   };
 
   const getWeather = async () => {
-    const url = `https://weather.visualcrossing.com/VisualCrossingWebServices/rest/services/timeline/College Station/today?unitGroup=us&key=WR9D7J8XNUJC8R4EREPA8JPAM&contentType=json&include=days`;
+    const url =
+      "https://weather.visualcrossing.com/VisualCrossingWebServices/rest/services/timeline/College Station/today?unitGroup=us&key=WR9D7J8XNUJC8R4EREPA8JPAM&contentType=json&include=days";
 
     try {
       const response = await fetch(url);
       if (!response.ok) {
         throw new Error("Network response was not ok " + response.statusText);
       }
+
       const weatherData = await response.json();
       const todayWeather = weatherData.days[0];
+
       setTempMax(todayWeather.tempmax);
       setTempMin(todayWeather.tempmin);
       setDescription(todayWeather.description);
@@ -75,8 +87,11 @@ export default function Homepage() {
     getWeather();
   }, []);
 
+  const randomTea = teaSeries[Math.floor(Math.random() * teaSeries.length)];
+
   return (
     <div className="hp-root">
+      {/* Top brand bar (translate + HC button live outside this component) */}
       <header className="hp-header">
         <div className="hp-brand">
           <div className="hp-logo">T21</div>
@@ -84,109 +99,134 @@ export default function Homepage() {
         </div>
       </header>
 
-      <div className="hp-weather">
-        {tempMax !== null && tempMin !== null ? (
-          <div>
-            <div>Today's Weather:</div>
-            <br />
-            <div><b>High</b>: {tempMax}°F</div>
-            <div><b>Low</b>: {tempMin}°F</div>
-            <br />
-            {description && <div>{description}</div>}
-            <br />
-            <div>
-              It's a good day for a cup of {teaSeries[Math.floor(Math.random() * teaSeries.length)]}.
+      <main className="hp-home-main">
+        {/* Big hero shell with image background */}
+        <div
+          className="hp-hero-shell"
+          style={{
+            backgroundImage: `linear-gradient(135deg, rgba(15,23,42,0.84), rgba(15,23,42,0.38)), url(${mainHero})`,
+            backgroundSize: "cover",
+            backgroundPosition: "center",
+          }}
+        >
+          {/* Left column: headline + CTAs + auth */}
+          <section className="hp-hero-left">
+            <h1 className="hp-hero-title">
+              Fresh bubble tea,
+              <br />
+              made your way.
+            </h1>
+
+            <p className="hp-hero-sub">
+              Fast ordering, simple customization, and a cashier flow built for
+              busy bubble tea shops.
+            </p>
+
+            <div className="hp-cta-row">
+              <Link to="/customerStart" className="cta-button primary">
+                Start your order
+              </Link>
+
+              <Link to="/menuBoard" className="cta-button secondary">
+                View full menu
+              </Link>
             </div>
-          </div>
-        ) : (
-          <div>Loading weather...</div>
-        )}
-      </div>
 
-      <main className="hp-hero">
-        <div className="hp-hero-card">
-          <h1 className="hp-hero-title">Fresh bubble tea made your way</h1>
-          <p className="hp-hero-sub">
-            Fast ordering, simple customization, and a cashier flow built for
-            teamwork.
-          </p>
+            <div className="hp-auth-panel">
+              <div className="hp-auth-section">
+                <h3>Staff sign in</h3>
+                <p className="hp-auth-sub">
+                  Cashiers and baristas use your Texas A&amp;M Google account.
+                </p>
+                <span className="hp-auth-label">Cashier login</span>
+                <GoogleLogin
+                  onSuccess={(res) => handleGoogleSuccess(res, "cashier")}
+                  onError={handleGoogleError}
+                />
+              </div>
 
-          <div className="hp-cta-row">
-            <Link to="/customerStart" className="cta-button primary">
-              Start your Order
-            </Link>
+              <div className="hp-auth-section">
+                <span className="hp-auth-label">Manager login</span>
+                <GoogleLogin
+                  onSuccess={(res) => handleGoogleSuccess(res, "manager")}
+                  onError={handleGoogleError}
+                />
+              </div>
 
-            <Link to="/menuBoard" className="cta-button primary">
-              View Full Menu
-            </Link>
-          </div>
-
-          <div className="hp-auth-row" style={{ marginTop: "5rem" }}>
-            <p>
-              <Link to="/cashierMenu">Cashiers</Link>, sign in below:
-            </p>
-            <GoogleLogin
-              onSuccess={(res) => handleGoogleSuccess(res, "cashier")}
-              onError={handleGoogleError}
-            />
-
-            <p>
-              For store <Link to="/managerMenu">managers</Link>:
-            </p>
-            <GoogleLogin
-              onSuccess={(res) => handleGoogleSuccess(res, "manager")}
-              onError={handleGoogleError}
-            />
-            {loginError && (
-              <p
-                className="hp-auth-error"
-                style={{ color: "crimson", marginTop: "0.5rem" }}
-              >
-                {loginError}
-              </p>
-            )}
-          </div>
-        </div>
-
-        <div className="hp-feature-cards">
-          <div className="feature-card">
-            <div
-              className="feature-icon"
-              style={{ backgroundColor: "#ffdede" }}
-            >
-              BT
+              {loginError && (
+                <p className="hp-auth-error">{loginError}</p>
+              )}
             </div>
-            <h4>Black Tea Series</h4>
-            <p className="feature-desc">
-              Robust and classic. Add toppings or adjust sweetness.
-            </p>
-          </div>
+          </section>
 
-          <div className="feature-card">
-            <div
-              className="feature-icon"
-              style={{ backgroundColor: "#deffd8" }}
-            >
-              GT
-            </div>
-            <h4>Green Tea Series</h4>
-            <p className="feature-desc">
-              Light and refreshing — perfect iced or hot.
-            </p>
-          </div>
+          {/* Right column: weather + feature cards */}
+          <aside className="hp-hero-right">
+            <div className="hp-weather-card">
+              {tempMax !== null && tempMin !== null ? (
+                <>
+                  <div className="hp-weather-header">
+                    <span className="hp-weather-chip">College Station</span>
+                    <span className="hp-weather-label">
+                      Today&apos;s weather
+                    </span>
+                  </div>
 
-          <div className="feature-card">
-            <div
-              className="feature-icon"
-              style={{ backgroundColor: "#dedefd" }}
-            >
-              OT
+                  <div className="hp-weather-temps">
+                    <div>
+                      <div className="hp-weather-temp-main">
+                        {Math.round(tempMax)}°
+                      </div>
+                      <div className="hp-weather-temp-range">
+                        High {Math.round(tempMax)}° • Low{" "}
+                        {Math.round(tempMin)}°
+                      </div>
+                    </div>
+                    <div className="hp-weather-description">
+                      {description}
+                    </div>
+                  </div>
+
+                  <div className="hp-weather-footer">
+                    It&apos;s a good day for a cup of {randomTea}.
+                  </div>
+                </>
+              ) : (
+                <div className="hp-weather-loading">Loading weather...</div>
+              )}
             </div>
-            <h4>Oolong Tea Series</h4>
-            <p className="feature-desc">
-              Smooth and balanced, a crowd favorite.
-            </p>
-          </div>
+
+            <div className="hp-feature-column">
+              <div className="feature-card">
+                <div className="feature-icon feature-icon-bt">BT</div>
+                <div className="feature-text">
+                  <h4>Black Tea Series</h4>
+                  <p className="feature-desc">
+                    Robust and classic. Add toppings or adjust sweetness.
+                  </p>
+                </div>
+              </div>
+
+              <div className="feature-card">
+                <div className="feature-icon feature-icon-gt">GT</div>
+                <div className="feature-text">
+                  <h4>Green Tea Series</h4>
+                  <p className="feature-desc">
+                    Light and refreshing — perfect iced or hot.
+                  </p>
+                </div>
+              </div>
+
+              <div className="feature-card">
+                <div className="feature-icon feature-icon-ot">OT</div>
+                <div className="feature-text">
+                  <h4>Oolong Tea Series</h4>
+                  <p className="feature-desc">
+                    Smooth and balanced, a crowd favorite.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </aside>
         </div>
       </main>
 

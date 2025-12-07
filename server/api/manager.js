@@ -157,6 +157,15 @@ export function handleManager(req, res) {
         return getMenuAudit(req, res);
     }
 
+    // Customer feedback (ratings + free‑text comments)
+    if (pathname.endsWith('/getFeedback') || pathname === '/api/manager/feedback') {
+      if (req.method !== 'GET') {
+        res.writeHead(405, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ error: 'Method Not Allowed' }));
+      }
+      return getFeedback(req, res);
+    }
+
     if (pathname.endsWith('/getSales')) return getSales(req, res);
     if (pathname.endsWith('/getInventory')) return getInventory(req, res);
     if (pathname.endsWith('/getInventoryLow')) return getInventoryLow(req, res);
@@ -319,6 +328,35 @@ export async function getMenuAudit(req, res) {
     res.end(JSON.stringify(rows));
   } catch (err) {
     console.error('Error in getMenuAudit:', err && err.stack ? err.stack : err);
+    res.writeHead(500, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ error: 'Database query failed' }));
+  }
+}
+
+// GET /api/manager/getFeedback or /api/manager/feedback
+// Returns recent customer feedback (rating + comments) ordered by most recent first.
+export async function getFeedback(req, res) {
+  if (req.method !== 'GET') {
+    res.writeHead(405, { 'Content-Type': 'application/json' });
+    return res.end(JSON.stringify({ error: 'Method Not Allowed' }));
+  }
+
+  try {
+    const sql = `
+      SELECT
+        id,
+        orderdate,
+        rating,
+        comments
+      FROM feedback
+      ORDER BY orderdate DESC, id DESC;
+    `;
+    const { rows } = await pool.query(sql);
+
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify(rows));
+  } catch (err) {
+    console.error('Error in getFeedback:', err && err.stack ? err.stack : err);
     res.writeHead(500, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ error: 'Database query failed' }));
   }
