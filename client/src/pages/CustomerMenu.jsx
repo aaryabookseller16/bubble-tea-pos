@@ -1,6 +1,6 @@
 
 
-import { useEffect, useState } from "react";
+import { use, useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { getMenuItems } from "../services/menuService";
 import { getNextOrderId } from "../services/orderService";
@@ -10,6 +10,7 @@ import ItemCustomization from "../components/ItemCustomization";
 import TeaSeriesGrid from "../components/TeaSeriesGrid";
 import OrderItemList from "../components/OrderItemList";
 import Blur from "../components/Blur";
+import { getCustomerPoints } from "../services/orderService";
 
 export default function CustomerMenu() {
   const location = useLocation();
@@ -37,36 +38,9 @@ export default function CustomerMenu() {
   const [nextOrderItemId, setNextOrderItemId] = useState(0);
   const customer = location.state?.customer;
 
-  const teaSeries = ["black tea", "green tea", "oolong tea", "something sweet"];
 
-  const [tempMax, setTempMax] = useState(null);
-  const [tempMin, setTempMin] = useState(null);
-  const [description, setDescription] = useState("");
-  const [weatherError, setWeatherError] = useState("");
+  const [customerPoints, setCustomerPoints] = useState(0);
 
-  const getWeather = async () => {
-    const url =
-      "https://weather.visualcrossing.com/VisualCrossingWebServices/rest/services/timeline/College Station/today?unitGroup=us&key=WR9D7J8XNUJC8R4EREPA8JPAM&contentType=json&include=days";
-
-    try {
-      setWeatherError("");
-      const response = await fetch(url);
-      if (!response.ok) {
-        throw new Error("Network response was not ok " + response.statusText);
-      }
-      const weatherData = await response.json();
-      const todayWeather = weatherData.days?.[0];
-      if (!todayWeather) {
-        throw new Error("No weather data for today");
-      }
-      setTempMax(todayWeather.tempmax);
-      setTempMin(todayWeather.tempmin);
-      setDescription(todayWeather.description || "");
-    } catch (error) {
-      console.error("Fetch error: ", error);
-      setWeatherError("Unable to load weather right now.");
-    }
-  };
 
   // load full menu and orderId once on mount
   useEffect(() => {
@@ -74,68 +48,41 @@ export default function CustomerMenu() {
       const items = await getMenuItems();
       setMenuItems(items);
     }
-    loadMenu();
 
     async function loadOrderId() {
       const id = await getNextOrderId();
-      setOrder((prev) => ({
+      setOrder(prev => ({
         ...prev,
         orderId: id.nextId,
       }));
     }
-    loadOrderId();
-  }, []);
 
-  // pick a suggestion once per render
-  const suggestion =
-    teaSeries[Math.floor(Math.random() * teaSeries.length)];
+    async function loadCustomerPoints() {
+      try {
+        const res = await getCustomerPoints(order.customerId);
+        const pts = Number(res.points ?? 0);
+        console.log("Fetched customer points:", pts);
+        setCustomerPoints(pts);
+      } catch (err) {
+        console.error("Failed to load customer points:", err);
+        setCustomerPoints(0);
+      }
+    }
+
+    loadMenu();
+    loadOrderId();
+
+    if (order.customerId) {
+      loadCustomerPoints();
+    }
+
+  }, [location.key, order.customerId]);
+
+
+
 
   return (
     <div className="hp-root">
-      {/* Weather widget with animation-friendly structure */}
-      <div className="hp-weather-widget customer">
-        <div className="hp-weather-glow" />
-        <div className="hp-weather-inner">
-          {tempMax !== null && tempMin !== null ? (
-            <>
-              <div className="hp-weather-header">
-                <div className="hp-weather-label">Today in College Station</div>
-                <div className="hp-weather-temps">
-                  <span className="hp-weather-temp-high">
-                    High {tempMax}°F
-                  </span>
-                  <span className="hp-weather-temp-low">
-                    Low {tempMin}°F
-                  </span>
-                </div>
-              </div>
-
-              <div className="hp-weather-body">
-                {description && (
-                  <div className="hp-weather-description">
-                    {description}
-                  </div>
-                )}
-                <div className="hp-weather-mood">
-                  It&apos;s a good day for a cup of{" "}
-                  <span className="hp-weather-highlight">{suggestion}</span>.
-                </div>
-              </div>
-            </>
-          ) : weatherError ? (
-            <div className="hp-weather-error">
-              {weatherError}
-            </div>
-          ) : (
-            <div className="hp-weather-loading">
-              <div className="hp-weather-skeleton-line" />
-              <div className="hp-weather-skeleton-line thin" />
-              <div className="hp-weather-skeleton-pill" />
-            </div>
-          )}
-        </div>
-      </div>
-
       <header className="hp-header" style={{ marginBottom: "1rem" }}>
         <div className="hp-brand">
           <div className="hp-logo">T21</div>
@@ -229,7 +176,7 @@ export default function CustomerMenu() {
           </div>
 
           {/* Points Discount Panel */}
-          {customer?.points >= 0 && (
+          {customerPoints >= 0 && (
             <div
               className="points-panel"
               style={{
@@ -244,7 +191,7 @@ export default function CustomerMenu() {
                 Reward Points
               </h3>
               <p style={{ margin: "0 0 1rem 0", fontSize: "14px", color: '#1f1f1f' }}>
-                You have <strong>{customer?.points}</strong> points
+                You have <strong>{customerPoints}</strong> points
               </p>
               <label
                 style={{
@@ -259,10 +206,10 @@ export default function CustomerMenu() {
               <input
                 type="number"
                 min="0"
-                max={Math.min(customer?.points, Math.floor(Number(orderItems.reduce((sum, oi) => sum + oi.totalPrice, 0)).toFixed(2) * 10))}
+                max={Math.min(customerPoints, Math.floor(Number(orderItems.reduce((sum, oi) => sum + oi.totalPrice, 0)).toFixed(2) * 10))}
                 value={pointsToUse}
                 onChange={(e) => {
-                  const maxAllowable = Math.min(customer?.points, Math.floor(Number(orderItems.reduce((sum, oi) => sum + oi.totalPrice, 0)).toFixed(2) * 10));
+                  const maxAllowable = Math.min(customerPoints, Math.floor(Number(orderItems.reduce((sum, oi) => sum + oi.totalPrice, 0)).toFixed(2) * 10));
                   const val = Math.max(
                     0,
                     Math.min(maxAllowable, parseInt(e.target.value) || 0)
@@ -299,15 +246,15 @@ export default function CustomerMenu() {
                   customerName: customer?.name,
                   customerID: order.customerId,
                   pointsToUse: pointsToUse,
-                  pointsAvailable: customer?.points ?? 0,
+                  pointsAvailable: customerPoints ?? 0,
                   discountAmount: pointsToUse * 0.1,
                 }}
                 className="checkout-button"
               >
                 Checkout $
-                {Number(
+                {(Number(
                   orderItems.reduce((sum, oi) => sum + oi.totalPrice, 0)
-                ).toFixed(2)}
+                ).toFixed(2) - (pointsToUse * 0.1).toFixed(2)).toFixed(2)}
               </Link>
             )}
           </div>
