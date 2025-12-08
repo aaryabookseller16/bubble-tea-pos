@@ -31,7 +31,8 @@ export default function OrderItemList({orderItems, onExit, setOrderItems, onRequ
                             <i> Size</i>: {orderItem.size} &nbsp;&nbsp;  | &nbsp;&nbsp; 
                             <i> Ice</i>: {orderItem.ice}% &nbsp;&nbsp;  | &nbsp;&nbsp;  
                             <i> Sweetness</i>: {orderItem.sugar}% &nbsp;&nbsp;  | &nbsp;&nbsp; 
-                            <i> Tea</i>: {orderItem.tea}
+                            <i> Tea</i>: {orderItem.tea} &nbsp;&nbsp;  | &nbsp;&nbsp; 
+                            <i> Style</i>: {orderItem.style}
                         </p>
                         <p>{orderItem.toppings.map(t => t.name).join(' | ')}</p>
                         <p><i>Notes</i>: {orderItem.notes || ""}</p>

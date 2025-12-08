@@ -67,6 +67,7 @@ export default function CustomerCheckout() {
                                     {it.sugar !== undefined && <span>• Sugar: {it.sugar}</span>}
                                     {it.ice !== undefined && <span>• Ice: {it.ice}</span>}
                                     {it.notes && <span>• Notes: {it.notes}</span>}
+                                    {it.style && <span>• Style: {it.style}</span>}
                                     {Array.isArray(it.toppings) && it.toppings.length > 0 && (
                                         <span>• Extras: {it.toppings.map(t => {
                                             const name = typeof t === 'string' ? t : t?.name ?? '';
