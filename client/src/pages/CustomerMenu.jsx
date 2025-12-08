@@ -1,5 +1,3 @@
-
-
 import { use, useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { getMenuItems } from "../services/menuService";
@@ -32,15 +30,18 @@ export default function CustomerMenu() {
     customerId:
       location.state?.customer?.id ?? location.state?.order?.customerId ?? 1,
   });
+
   const [orderItems, setOrderItems] = useState(
-    location.state?.orderItems ?? []
+    (location.state?.orderItems ?? []).map((oi) => ({
+      ...oi,
+      quantity: oi.quantity ?? 1,
+    }))
   );
+
   const [nextOrderItemId, setNextOrderItemId] = useState(0);
   const customer = location.state?.customer;
 
-
   const [customerPoints, setCustomerPoints] = useState(0);
-
 
   // load full menu and orderId once on mount
   useEffect(() => {
@@ -51,7 +52,7 @@ export default function CustomerMenu() {
 
     async function loadOrderId() {
       const id = await getNextOrderId();
-      setOrder(prev => ({
+      setOrder((prev) => ({
         ...prev,
         orderId: id.nextId,
       }));
@@ -75,11 +76,7 @@ export default function CustomerMenu() {
     if (order.customerId) {
       loadCustomerPoints();
     }
-
   }, [location.key, order.customerId]);
-
-
-
 
   return (
     <div className="hp-root">
@@ -88,7 +85,7 @@ export default function CustomerMenu() {
           <div className="hp-logo">T21</div>
           <div className="hp-title">Team 21 Tea</div>
         </div>
-        <h1 className="hp-greeting">Hello, {customer?.name ?? 'Customer'}!</h1>
+        <h1 className="hp-greeting">Hello, {customer?.name ?? "Customer"}!</h1>
         <nav className="hp-nav">
           {/* Placeholder for future nav items, originally for link to go back home */}
         </nav>
@@ -122,7 +119,10 @@ export default function CustomerMenu() {
           <div className="order-summary">
             <h3>Current Order</h3>
             <div className="summary-meta">
-              Items: <strong>{orderItems.length}</strong>
+              Items:{" "}
+              <strong>
+                {orderItems.reduce((sum, oi) => sum + (oi.quantity ?? 1), 0)}
+              </strong>
             </div>
             <div className="summary-list">
               {orderItems.length === 0 ? (
@@ -132,19 +132,27 @@ export default function CustomerMenu() {
                   <div key={idx} className="summary-item-detailed">
                     <div className="summary-item-header">
                       <strong>{oi.menuItem?.name || oi.name || "Item"}</strong>
+                      <span
+                        style={{
+                          marginLeft: "0.5rem",
+                          fontSize: "0.9rem",
+                          color: "#666",
+                        }}
+                      >
+                        Qty: {oi.quantity ?? 1}
+                      </span>
                       <span className="summary-price">
-                        ${Number(oi.totalPrice).toFixed(2)}
+                        ${Number(oi.totalPrice * (oi.quantity ?? 1)).toFixed(2)}
                       </span>
                     </div>
                     <div className="summary-item-details">
                       <small>
-                        Size: {oi.size} | Ice: {oi.ice}% | Sweetness:{" "}
-                        {oi.sugar}%
+                        Size: {oi.size} | Ice: {oi.ice}% | Sweetness: {oi.sugar}
+                        %
                       </small>
                       {oi.toppings && oi.toppings.length > 0 && (
                         <small>
-                          Toppings:{" "}
-                          {oi.toppings.map((t) => t.name).join(", ")}
+                          Toppings: {oi.toppings.map((t) => t.name).join(", ")}
                         </small>
                       )}
                       {oi.notes && <small>Notes: {oi.notes}</small>}
@@ -159,7 +167,10 @@ export default function CustomerMenu() {
                 <strong>
                   $
                   {Number(
-                    orderItems.reduce((sum, oi) => sum + oi.totalPrice, 0)
+                    orderItems.reduce(
+                      (sum, oi) => sum + oi.totalPrice * (oi.quantity ?? 1),
+                      0
+                    )
                   ).toFixed(2)}
                 </strong>
               </div>
@@ -187,10 +198,22 @@ export default function CustomerMenu() {
                 border: "1px solid #e0e0e0",
               }}
             >
-              <h3 style={{ marginTop: 0, marginBottom: "0.5rem", color: '#1f1f1f' }}>
+              <h3
+                style={{
+                  marginTop: 0,
+                  marginBottom: "0.5rem",
+                  color: "#1f1f1f",
+                }}
+              >
                 Reward Points
               </h3>
-              <p style={{ margin: "0 0 1rem 0", fontSize: "14px", color: '#1f1f1f' }}>
+              <p
+                style={{
+                  margin: "0 0 1rem 0",
+                  fontSize: "14px",
+                  color: "#1f1f1f",
+                }}
+              >
                 You have <strong>{customerPoints}</strong> points
               </p>
               <label
@@ -198,7 +221,7 @@ export default function CustomerMenu() {
                   display: "block",
                   marginBottom: "0.5rem",
                   fontSize: "14px",
-                  color: '#1f1f1f',
+                  color: "#1f1f1f",
                 }}
               >
                 How many points do you want to use for discount?
@@ -206,10 +229,30 @@ export default function CustomerMenu() {
               <input
                 type="number"
                 min="0"
-                max={Math.min(customerPoints, Math.floor(Number(orderItems.reduce((sum, oi) => sum + oi.totalPrice, 0)).toFixed(2) * 10))}
+                max={Math.min(
+                  customerPoints,
+                  Math.floor(
+                    Number(
+                      orderItems.reduce(
+                        (sum, oi) => sum + oi.totalPrice * (oi.quantity ?? 1),
+                        0
+                      )
+                    ).toFixed(2) * 10
+                  )
+                )}
                 value={pointsToUse}
                 onChange={(e) => {
-                  const maxAllowable = Math.min(customerPoints, Math.floor(Number(orderItems.reduce((sum, oi) => sum + oi.totalPrice, 0)).toFixed(2) * 10));
+                  const maxAllowable = Math.min(
+                    customerPoints,
+                    Math.floor(
+                      Number(
+                        orderItems.reduce(
+                          (sum, oi) => sum + oi.totalPrice * (oi.quantity ?? 1),
+                          0
+                        )
+                      ).toFixed(2) * 10
+                    )
+                  );
                   const val = Math.max(
                     0,
                     Math.min(maxAllowable, parseInt(e.target.value) || 0)
@@ -253,9 +296,14 @@ export default function CustomerMenu() {
                 className="checkout-button"
               >
                 Checkout $
-                {(Number(
-                  orderItems.reduce((sum, oi) => sum + oi.totalPrice, 0)
-                ).toFixed(2) - (pointsToUse * 0.1).toFixed(2)).toFixed(2)}
+                {(
+                  Number(
+                    orderItems.reduce(
+                      (sum, oi) => sum + oi.totalPrice * (oi.quantity ?? 1),
+                      0
+                    )
+                  ).toFixed(2) - (pointsToUse * 0.1).toFixed(2)
+                ).toFixed(2)}
               </Link>
             )}
           </div>
@@ -276,13 +324,20 @@ export default function CustomerMenu() {
             setEditingExistingItem(null);
           }}
           onSuccess={(newItem) => {
+            const normalizedItem = {
+              ...newItem,
+              quantity: newItem.quantity ?? 1,
+            };
+
             if (editingExistingItem) {
               setOrderItems((prev) =>
-                prev.map((oi) => (oi.id === newItem.id ? newItem : oi))
+                prev.map((oi) =>
+                  oi.id === normalizedItem.id ? normalizedItem : oi
+                )
               );
               setEditingExistingItem(null);
             } else {
-              setOrderItems((prev) => [...prev, newItem]);
+              setOrderItems((prev) => [...prev, normalizedItem]);
               setNextOrderItemId((prev) => prev + 1);
             }
             setItemOpen(false);
