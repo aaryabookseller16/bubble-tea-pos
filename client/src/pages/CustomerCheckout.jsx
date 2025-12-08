@@ -132,11 +132,9 @@ export default function CustomerCheckout() {
                         })
                         .filter(Boolean)
                         .join(", ")}
-                  {it.quantity && it.quantity > 1 && (
-                    <span>• Quantity: {it.quantity}</span>
-                  )}
                     </span>
                   )}
+                  {it.quantity && it.quantity > 1 && (<span>• Quantity: {it.quantity}</span>)}
                 </div>
                 <div className="checkout-item-price">
                   Total: $

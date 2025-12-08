@@ -25,6 +25,8 @@ export default function ItemCustomization({
   const [toppings, setToppings] = useState([]);
   const [selectedToppings, setSelectedToppings] = useState([]);
 
+  let testing = 0;
+
   //default buttons to select, ex. sugar starts selected at 100
   const [startingIndices, setStartingIndices] = useState({
     sugar: 2,
@@ -180,7 +182,6 @@ export default function ItemCustomization({
     setNotes(newNotes);
   };
 
-  console.log(orderItem);
 
   return (
     <div className="item-popup">
