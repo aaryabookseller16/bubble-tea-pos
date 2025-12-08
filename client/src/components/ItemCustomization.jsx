@@ -24,6 +24,7 @@ export default function ItemCustomization({item, orderId, orderItemId, onExit, o
         ice: 2,
         size: 1,
         tea: item.baseteaid - 1,
+        style: 1,
     });
     const [notes, setNotes] = useState('');
     
@@ -52,6 +53,7 @@ export default function ItemCustomization({item, orderId, orderItemId, onExit, o
                 size: 'Medium',
                 notes: 'None',
                 tea: 'Black',
+                style: 'Iced',
                 sugar: 100,
                 ice: 100,
                 toppings: [],
@@ -72,11 +74,16 @@ export default function ItemCustomization({item, orderId, orderItemId, onExit, o
     //if editing an existing item, load the customizations previously selected
     useEffect(() => {
         if (existingItem) {
-            const sugarIndex = existingItem.sugar === 0 ? 0 : existingItem.sugar === 50 ? 1 : 2;
-            const iceIndex = existingItem.ice === 0 ? 0 : existingItem.ice === 50 ? 1 : 2;
+            const sugarIndex = 
+                existingItem.sugar === 0 ? 0 : existingItem.sugar === 50 ? 1 : 
+                existingItem.sugar === 150 ? 3 : 2;
+            const iceIndex = 
+                existingItem.ice === 0 ? 0 : existingItem.ice === 50 ? 1 : 
+                existingItem.ice === 125 ? 3 : 2;
     
             const sizeIndex = existingItem.size === 'Small' ? 0 : existingItem.size === 'Medium' ? 1 : 2;
             const teaIndex = existingItem.tea === 'Black' ? 0 : existingItem.tea === 'Green' ? 1 : 2;
+            const styleIndex = existingItem.style === 'Blended' ? 0 : existingItem.style === 'Iced' ? 1 : 2;
     
             setSelectedToppings(existingItem.toppings || []);
             
@@ -87,6 +94,7 @@ export default function ItemCustomization({item, orderId, orderItemId, onExit, o
                 ice: iceIndex,
                 size: sizeIndex,
                 tea: teaIndex,
+                style: styleIndex,
             });
             
             setNotes(existingItem.notes && existingItem.notes !== 'None' ? existingItem.notes : '');
@@ -121,10 +129,13 @@ export default function ItemCustomization({item, orderId, orderItemId, onExit, o
     const handleSugarChange = (value) => setOrderItem(prev => ({ ...prev, sugar: parseInt(value) }));
     const handleSizeChange = (value) => {setOrderItem(prev => ({...prev, size: value}));};
     const handleTeaChange = (value) => setOrderItem(prev => ({ ...prev, tea: value }));
+    const handleStyleChange = (value) => setOrderItem(prev => ({ ...prev, style: value }));
     const handleNotesChange = (newNotes) => {
         setOrderItem(prev => ({ ...prev, notes: newNotes }));
         setNotes(newNotes);
     };
+
+    console.log(orderItem);
 
     return (
     <div className="item-popup">
@@ -135,12 +146,12 @@ export default function ItemCustomization({item, orderId, orderItemId, onExit, o
         {/*functionality for each customizable feature of the drink*/}
         <div className="customization-section ice">
             <div><p className="customization-label">Ice % 🧊</p></div>
-            <div><ToggleButtonGrid labels={["0", "50", "100"]} start={startingIndices.ice} style="ice" onChange={handleIceChange} /></div>
+            <div><ToggleButtonGrid labels={["0", "50", "100", "125"]} start={startingIndices.ice} style="ice" onChange={handleIceChange} /></div>
         </div>
 
         <div className="customization-section sugar">
             <p className="customization-label">Sugar % 🍚</p>
-            <ToggleButtonGrid labels={["0", "50", "100"]} start={startingIndices.sugar} style="sugar" onChange={handleSugarChange} />
+            <ToggleButtonGrid labels={["0", "50", "100", "150"]} start={startingIndices.sugar} style="sugar" onChange={handleSugarChange} />
         </div>
 
         <div className="customization-section size">
@@ -165,25 +176,31 @@ export default function ItemCustomization({item, orderId, orderItemId, onExit, o
         </div>
         <TextField prompt="Notes" onChange={handleNotesChange} style="notes" value={notes}/>
         
-        {/*creates button grid of all toppings on the menu
-           this grid will have 3 columns and as many rows as necessary*/}
-        <Grid container rowSpacing={0} columnSpacing={0} columns={3} className="topping-grid">
-            {toppings.map(topping => (
-                <Grid size={1} key={topping.id}>
-                    <ToggleButton 
-                        selected={selectedToppings.some(t => t.id === topping.id)} 
-                        className="topping-button" 
-                        onClick={() => handleToggle(topping)}
-                    >   
-                        <img src={`../../topping${topping.id}.webp`} className="topping-image"/>
-                        <br />
-                        <p>
-                        {`${topping.name} (+$${topping.price})`}
-                        </p>
-                    </ToggleButton>     
-                </Grid>
-            ))}
-        </Grid>
+        <div className="customization-column">
+            {/*creates button grid of all toppings on the menu
+            this grid will have 3 columns and as many rows as necessary*/}
+            <Grid container rowSpacing={0} columnSpacing={0} columns={3} className="topping-grid">
+                {toppings.map(topping => (
+                    <Grid size={1} key={topping.id}>
+                        <ToggleButton 
+                            selected={selectedToppings.some(t => t.id === topping.id)} 
+                            className="topping-button" 
+                            onClick={() => handleToggle(topping)}
+                        >   
+                            <img src={`../../topping${topping.id}.webp`} className="topping-image"/>
+                            <br />
+                            <p>
+                            {`${topping.name} (+$${topping.price})`}
+                            </p>
+                        </ToggleButton>     
+                    </Grid>
+                ))}
+            </Grid>
+            <div className="customization-section style">
+                <p className="customization-label">Style 🛠️</p>
+                <ToggleButtonGrid labels={["Blended", "Iced", "Hot"]} start={startingIndices.style} style="tea" onChange={handleStyleChange} />
+            </div>
+        </div>
         
         <button onClick={() => {onSuccess(orderItem); onExit(null)}} className="add-item-button">
             Add to Order
