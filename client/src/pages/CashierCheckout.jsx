@@ -41,10 +41,14 @@ export default function CashierCheckout() {
       0
     );
 
-  const handleCheckout = () => {
+  const handleCheckout = async () => {
     console.log("Place order", { order, orderItems: expandedOrderItems });
     //modify to reflect send order status, include success/failure behavior.
-    sendOrder({ order, orderItems: expandedOrderItems });
+    if (!order.customerId || order.customerId < 1) {
+      order.customerId = 1;  // Guest customer
+    }
+
+    await sendOrder({ order, orderItems: expandedOrderItems });
     alert("Order placed successfully.");
   };
 
