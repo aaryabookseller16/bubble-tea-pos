@@ -311,7 +311,7 @@ export default function CustomerMenu() {
                       (sum, oi) => sum + oi.totalPrice * (oi.quantity ?? 1),
                       0
                     )
-                  ).toFixed(2) - (Number(pointsToUse) * 0.1).toFixed(2)
+                  ).toFixed(2) - ((Number(pointsToUse) || 0) * 0.1).toFixed(2)
                 ).toFixed(2)}
               </Link>
             )}
