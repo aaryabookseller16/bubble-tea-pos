@@ -227,13 +227,17 @@ html, body {
 
 .customization-section.ice,
 .customization-section.sugar,
-.customization-section.tea {
-  align-items: center;
-}
-
+.customization-section.tea,
 .customization-section.size {
   align-items: center;
 }
+
+.customization-section.style {
+  align-items: center;
+  width: 85%;
+}
+
+.customization-section
 
 .customization-section:hover {
   border-color: rgba(100,100,255,0.2);
@@ -243,6 +247,7 @@ html, body {
 .customization-column {
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 12px;
 }
 .size-options {
@@ -270,6 +275,38 @@ html, body {
   padding: 0.4rem;
   border-radius: 6px;
   text-align: center;
+}
+
+.quantity-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.qty-btn {
+  width: 56px;
+  height: 56px;
+  font-size: 22px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background: #7070dd;
+  color: white;
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  user-select: none;
+}
+
+
+.qty-input {
+  width: 70px;
+  height: 48px;
+  padding: 8px;
+  font-size: 16px;
+  text-align: center;
+  border: 1px solid #ccc;
+  border-radius: 6px;
 }
 
 .customization-label {

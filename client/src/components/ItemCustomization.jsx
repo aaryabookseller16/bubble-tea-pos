@@ -278,6 +278,7 @@ export default function ItemCustomization({
             </Grid>
           ))}
         </Grid>
+
         <div className="customization-section style">
           <p className="customization-label">Style 🛠️</p>
           <ToggleButtonGrid
@@ -288,24 +289,34 @@ export default function ItemCustomization({
           />
         </div>
         
-        <div className="customization-section quantity">
-            <p className="customization-label">Quantity</p>
+        <div className="customization-section qty">
+          <p className="customization-label">Quantity</p>
+          <div className="quantity-wrapper">
+            <button 
+                className="qty-btn" 
+                onClick={() => handleQuantityChange(Math.max(1, quantity - 1))}
+            >
+                –
+            </button>
+
             <input
-            type="number"
-            min="1"
-            value={Number(quantity)}
-            onChange={(e) =>
-                handleQuantityChange(Math.max(1, parseInt(e.target.value, 10) || 1))
-            }
-            style={{
-                width: "80px",
-                padding: "8px",
-                fontSize: "16px",
-                border: "1px solid #ccc",
-                borderRadius: "4px",
-            }}
+                min="1"
+                value={Number(quantity)}
+                onChange={(e) =>
+                    handleQuantityChange(Math.max(1, parseInt(e.target.value, 10) || 1))
+                }
+                className="qty-input"
             />
+
+            <button 
+                className="qty-btn" 
+                onClick={() => handleQuantityChange(quantity + 1)}
+            >
+                +
+            </button>
+          </div>
         </div>
+
       </div>
 
 
@@ -317,7 +328,7 @@ export default function ItemCustomization({
         className="add-item-button"
       >
         Add to Order
-        <br></br>${Number(orderItem.totalPrice).toFixed(2)}
+        <br></br>${Number(quantity * orderItem.totalPrice).toFixed(2)}
       </button>
 
       <img src={`drink${item.id}.png`} className="item-image" />
