@@ -19,7 +19,7 @@ export default function CustomerMenu() {
   const [itemListOpen, setItemListOpen] = useState(false);
   const [editingExistingItem, setEditingExistingItem] = useState(null);
 
-  const [pointsToUse, setPointsToUse] = useState(0);
+  const [pointsToUse, setPointsToUse] = useState("");
 
   // obtain information from location if returning from checkout page
   // also from proceeding from start page
@@ -73,8 +73,12 @@ export default function CustomerMenu() {
     loadMenu();
     loadOrderId();
 
-    if (order.customerId) {
+    if (order.customerId > 1) {
       loadCustomerPoints();
+      setPointsToUse(location.state?.pointsToUse?.toString());
+    }
+    else {
+      setCustomerPoints(-1);
     }
   }, [location.key, order.customerId]);
 
@@ -227,7 +231,8 @@ export default function CustomerMenu() {
                 How many points do you want to use for discount?
               </label>
               <input
-                type="number"
+                disabled={orderItems.length === 0}
+                placeholder="0"
                 min="0"
                 max={Math.min(
                   customerPoints,
@@ -242,6 +247,10 @@ export default function CustomerMenu() {
                 )}
                 value={pointsToUse}
                 onChange={(e) => {
+                  const raw = e.target.value;
+
+                  if (raw === "") return setPointsToUse("");
+
                   const maxAllowable = Math.min(
                     customerPoints,
                     Math.floor(
@@ -257,7 +266,7 @@ export default function CustomerMenu() {
                     0,
                     Math.min(maxAllowable, parseInt(e.target.value) || 0)
                   );
-                  setPointsToUse(val);
+                  setPointsToUse(val.toString());
                 }}
                 style={{
                   width: "100%",
@@ -271,7 +280,7 @@ export default function CustomerMenu() {
                 aria-label="Points To Use"
               />
               <small style={{ display: "block", color: "#666" }}>
-                Discount: ${(pointsToUse * 0.1).toFixed(1)} (1 point = $0.1)
+                Discount: ${((Number(pointsToUse) || 0) * 0.1).toFixed(1)} (1 point = $0.1)
               </small>
             </div>
           )}
@@ -287,9 +296,9 @@ export default function CustomerMenu() {
                 state={{
                   order: order,
                   orderItems: orderItems,
-                  customerName: customer?.name,
-                  customerID: order.customerId,
-                  pointsToUse: pointsToUse,
+                  customer: customer,
+                  pointsToUse: Math.min(Number(pointsToUse), 
+                    Math.floor(Number(orderItems.reduce((sum, oi) => sum + oi.totalPrice * (oi.quantity ?? 1),0)))),
                   pointsAvailable: customerPoints ?? 0,
                   discountAmount: pointsToUse * 0.1,
                 }}
@@ -302,7 +311,7 @@ export default function CustomerMenu() {
                       (sum, oi) => sum + oi.totalPrice * (oi.quantity ?? 1),
                       0
                     )
-                  ).toFixed(2) - (pointsToUse * 0.1).toFixed(2)
+                  ).toFixed(2) - (Number(pointsToUse) * 0.1).toFixed(2)
                 ).toFixed(2)}
               </Link>
             )}

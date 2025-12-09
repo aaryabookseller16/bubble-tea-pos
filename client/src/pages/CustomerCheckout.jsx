@@ -10,6 +10,7 @@ export default function CustomerCheckout() {
   const location = useLocation();
   const order = location.state.order;
   const originalOrderItems = location.state.orderItems;
+  const customer = location.state.customer;
 
   // Helper function to expand orderItems by quantity
   const expandOrderItemsByQuantity = (items) => {
@@ -28,8 +29,6 @@ export default function CustomerCheckout() {
 
   // Use expanded items only for backend, original for display
   const expandedOrderItems = expandOrderItemsByQuantity(originalOrderItems);
-  const customerName = location.state.customerName;
-  const customerID = location.state.customerID;
 
   const [rewardsOpen, setRewardsOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
@@ -54,9 +53,9 @@ export default function CustomerCheckout() {
     //modify to reflect send order status, include success/failure behavior.
     sendOrder({ order, orderItems: expandedOrderItems });
 
-    if (customerID > 1) {
+    if (customer.id > 1) {
       await updateCustomerPoints(
-        customerID,
+        customer.id,
         pointsAvailable -
           Math.round(discountAmount / 0.1) +
           Math.floor(finalTotal)
@@ -164,7 +163,7 @@ export default function CustomerCheckout() {
       <div className="checkout-actions">
         <Link
           to="/customerMenu"
-          state={{ order, orderItems: originalOrderItems, customerName }}
+          state={{ order, orderItems: originalOrderItems, customer: customer, pointsToUse: location.state.pointsToUse }}
           className="back-link"
         >
           Back To Menu
