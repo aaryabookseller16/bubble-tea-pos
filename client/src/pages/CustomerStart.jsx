@@ -32,7 +32,7 @@ export default function CustomerStart() {
         const customer = await findCustomer({ phoneNumber });
 
         //existing customer, proceed to menu screen
-        if (customer.id !== -1) {
+        if (customer !== -1) {
             navigate("/customerMenu", {
                 state: {
                     customer: customer
@@ -53,12 +53,14 @@ export default function CustomerStart() {
     const handleRegister = async () => {
         const customer = await registerCustomer({ name, phoneNumber });
 
+        console.log(customer);
+        
         navigate("/customerMenu", {
             state: {
-                customerId: customer.id,
-                customerName: name
+                customer: customer
             }
         });
+        return;
     };
 
     return (

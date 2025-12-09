@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { sendOrder } from "../services/orderService";
 import { findCustomer, registerCustomer } from "../services/customerService";
 import Blur from "../components/Blur";
@@ -8,6 +8,8 @@ import TextField from "../components/TextField";
 
 export default function CashierCheckout() {
   const location = useLocation();
+  const navigate = useNavigate();
+
   const order = location.state.order;
   const originalOrderItems = location.state.orderItems;
 
@@ -50,6 +52,7 @@ export default function CashierCheckout() {
 
     await sendOrder({ order, orderItems: expandedOrderItems });
     alert("Order placed successfully.");
+    navigate("/cashierMenu");
   };
 
   //helper functions for rewards functionality

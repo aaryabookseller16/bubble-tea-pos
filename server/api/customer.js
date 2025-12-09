@@ -65,16 +65,14 @@ export async function registerCustomer(req, res) {
       const { rows } = await pool.query(
         `INSERT INTO Customer(phone, name, points)
          VALUES ($1, $2, 0)
-         RETURNING id`,
+         RETURNING *`,
         [phoneNumber, name]
       );
       const customer = rows[0];
 
       res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end(
-        JSON.stringify({
-          id: customer ? customer.id : -1
-        })
+        JSON.stringify(customer)
       );
     } catch (err) {
       console.error(err);
