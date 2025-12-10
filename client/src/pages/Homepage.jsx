@@ -133,29 +133,42 @@ export default function Homepage() {
             </div>
 
             <div className="hp-auth-panel">
-              <div className="hp-auth-section">
-                <h3>Staff sign in</h3>
+              <div className="hp-auth-header">
+                <h3>Staff Sign In</h3>
                 <p className="hp-auth-sub">
                   Cashiers and baristas use your Texas A&amp;M Google account.
                 </p>
-                <span className="hp-auth-label">Cashier login</span>
-                <GoogleLogin
-                  onSuccess={(res) => handleGoogleSuccess(res, "cashier")}
-                  onError={handleGoogleError}
-                />
               </div>
 
-              <div className="hp-auth-section">
-                <span className="hp-auth-label">Manager login</span>
-                <GoogleLogin
-                  onSuccess={(res) => handleGoogleSuccess(res, "manager")}
-                  onError={handleGoogleError}
-                />
+              <div className="hp-auth-row">
+                <div className="hp-auth-section">
+                  <span className="hp-auth-label">Cashier Login</span>
+                  <GoogleLogin
+                    onSuccess={(res) => handleGoogleSuccess(res, "cashier")}
+                    onError={handleGoogleError}
+                    shape="pill"
+                    size="large"
+                    theme="outline"
+                    text="continue_with"
+                    width="100%"
+                  />
+                </div>
+
+                <div className="hp-auth-section">
+                  <span className="hp-auth-label">Manager Login</span>
+                  <GoogleLogin
+                    onSuccess={(res) => handleGoogleSuccess(res, "manager")}
+                    onError={handleGoogleError}
+                    shape="pill"
+                    size="large"
+                    theme="outline"
+                    text="continue_with"
+                    width="100%"
+                  />
+                </div>
               </div>
 
-              {loginError && (
-                <p className="hp-auth-error">{loginError}</p>
-              )}
+              {loginError && <p className="hp-auth-error">{loginError}</p>}
             </div>
           </section>
 
