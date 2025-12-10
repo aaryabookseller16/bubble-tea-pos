@@ -43,7 +43,7 @@ export default function CustomerMenu() {
 
   const [customerPoints, setCustomerPoints] = useState(0);
 
-  // load full menu and orderId once on mount
+  // load full menu, orderId, and customerPoints once on mount
   useEffect(() => {
     async function loadMenu() {
       const items = await getMenuItems();
@@ -81,6 +81,21 @@ export default function CustomerMenu() {
       setCustomerPoints(-1);
     }
   }, [location.key, order.customerId]);
+
+  //for customers inputting rewards points, clamp between 0 and points or dollar total
+  const handlePointsChange = (newPoints) => {
+    const maxAllowable = Math.min(
+      customerPoints,
+      Math.floor(
+        Number(
+          orderItems.reduce((sum, oi) => sum + (oi.totalPrice || 0) * (oi.quantity ?? 1), 0)
+        ).toFixed(2) * 10
+      )
+    );
+    
+    const clampedPoints = Math.max(0, Math.min(maxAllowable, newPoints || 0));
+    setPointsToUse(clampedPoints.toString());
+  };
 
   return (
     <div className="hp-root">
@@ -230,28 +245,18 @@ export default function CustomerMenu() {
               >
                 How many points do you want to use for discount?
               </label>
-              <input
-                disabled={orderItems.length === 0}
-                placeholder="0"
-                min="0"
-                max={Math.min(
-                  customerPoints,
-                  Math.floor(
-                    Number(
-                      orderItems.reduce(
-                        (sum, oi) => sum + oi.totalPrice * (oi.quantity ?? 1),
-                        0
-                      )
-                    ).toFixed(2) * 10
-                  )
-                )}
-                value={pointsToUse}
-                onChange={(e) => {
-                  const raw = e.target.value;
-
-                  if (raw === "") return setPointsToUse("");
-
-                  const maxAllowable = Math.min(
+              <div className="quantity-wrapper">
+                <button 
+                  className="qty-btn" 
+                  onClick={() => handlePointsChange((Number(pointsToUse) || 0) - 1)}
+                >
+                  -
+                </button>
+                <input
+                  disabled={orderItems.length === 0}
+                  placeholder="0"
+                  min="0"
+                  max={Math.min(
                     customerPoints,
                     Math.floor(
                       Number(
@@ -261,24 +266,48 @@ export default function CustomerMenu() {
                         )
                       ).toFixed(2) * 10
                     )
-                  );
-                  const val = Math.max(
-                    0,
-                    Math.min(maxAllowable, parseInt(e.target.value) || 0)
-                  );
-                  setPointsToUse(val.toString());
-                }}
-                style={{
-                  width: "100%",
-                  padding: "8px",
-                  fontSize: "14px",
-                  border: "1px solid #ccc",
-                  borderRadius: "4px",
-                  boxSizing: "border-box",
-                  marginBottom: "0.5rem",
-                }}
-                aria-label="Points To Use"
-              />
+                  )}
+                  value={pointsToUse}
+                  onChange={(e) => {
+                    const raw = e.target.value;
+
+                    if (raw === "") return setPointsToUse("");
+
+                    const maxAllowable = Math.min(
+                      customerPoints,
+                      Math.floor(
+                        Number(
+                          orderItems.reduce(
+                            (sum, oi) => sum + oi.totalPrice * (oi.quantity ?? 1),
+                            0
+                          )
+                        ).toFixed(2) * 10
+                      )
+                    );
+                    const val = Math.max(
+                      0,
+                      Math.min(maxAllowable, parseInt(e.target.value) || 0)
+                    );
+                    setPointsToUse(val.toString());
+                  }}
+                  style={{
+                    width: "100%",
+                    padding: "8px",
+                    fontSize: "14px",
+                    border: "1px solid #ccc",
+                    borderRadius: "4px",
+                    boxSizing: "border-box",
+                    marginBottom: "0.5rem",
+                  }}
+                  aria-label="Points To Use"
+                />
+                <button 
+                  className="qty-btn" 
+                  onClick={() => handlePointsChange((Number(pointsToUse) || 0) + 1)}
+                >
+                  +
+                </button>
+              </div>
               <small style={{ display: "block", color: "#666" }}>
                 Discount: ${((Number(pointsToUse) || 0) * 0.1).toFixed(1)} (1 point = $0.1)
               </small>

@@ -53,7 +53,7 @@ export default function CustomerCheckout() {
     //modify to reflect send order status, include success/failure behavior.
     sendOrder({ order, orderItems: expandedOrderItems });
 
-    if (customer.id > 1) {
+    if (customer?.id > 1) {
       await updateCustomerPoints(
         customer.id,
         pointsAvailable -
