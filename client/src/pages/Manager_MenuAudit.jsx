@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, Fragment } from "react";
 import { Link } from "react-router-dom";
 import { getMenuAudit } from "../services/managerService";
 import "../App.css";
@@ -47,121 +47,170 @@ export default function Manager_MenuAudit() {
   }
 
   function renderSnapshot(obj) {
-    if (!obj) return <span style={{ opacity: 0.7 }}>—</span>;
+    if (!obj) {
+      return <span className="audit-snapshot-empty">—</span>;
+    }
     return (
-      <pre
-        style={{
-          margin: 0,
-          whiteSpace: "pre-wrap",
-          wordBreak: "break-word",
-          background: "rgba(0,0,0,0.04)",
-          padding: "8px",
-          borderRadius: "6px",
-          maxHeight: "240px",
-          overflow: "auto",
-          fontSize: "0.85rem",
-        }}
-      >
+      <pre className="audit-snapshot">
         {JSON.stringify(obj, null, 2)}
       </pre>
     );
   }
 
   return (
-    <div className="page-container">
-      <h1 className="page-title">Menu Audit Report</h1>
-      <p style={{ maxWidth: 900 }}>
-        This report lists every create/update/delete of menu items with before/after snapshots.
-      </p>
-
-      <div style={{ display: "flex", gap: 12, alignItems: "center", margin: "16px 0" }}>
-        <label htmlFor="limit" style={{ fontWeight: 600 }}>Limit</label>
-        <input
-          id="limit"
-          type="number"
-          min={1}
-          max={500}
-          value={limit}
-          onChange={(e) => setLimit(Number(e.target.value))}
-          style={{ width: 100, padding: "6px 8px" }}
-        />
-        <button
-          className="primary-btn"
-          onClick={() => loadAudit(limit)}
-          disabled={loading}
-        >
-          Refresh
-        </button>
-        <div style={{ marginLeft: "auto" }}>
-          <Link to="/managerMenu" className="secondary-btn">Back to Manager Menu</Link>
+    <div className="audit-page">
+      {/* Header */}
+      <header className="audit-header">
+        <div className="audit-header-title">
+          <h1>Menu Audit Report</h1>
+          <p>
+            This report lists every create, update, and delete to menu items,
+            with before/after snapshots to help you understand exactly what changed.
+          </p>
+          <div className="audit-header-actions">
+            <Link to="/managerMenu" className="mm-btn mm-btn-secondary">
+              ← Back to Manager Menu
+            </Link>
+          </div>
         </div>
-      </div>
+      </header>
 
-      {loading && <p>Loading audit trail…</p>}
+      {/* Controls / filters */}
+      <section className="audit-controls-card">
+        <div className="audit-controls-row">
+          <div className="audit-controls-left">
+            <label htmlFor="limit" className="audit-label">
+              Show latest
+            </label>
+            <input
+              id="limit"
+              type="number"
+              min={1}
+              max={500}
+              value={limit}
+              onChange={(e) => setLimit(Number(e.target.value) || 1)}
+              className="audit-input"
+            />
+            <span className="audit-label-suffix">entries</span>
+            <button
+              className="mm-btn mm-btn-primary audit-refresh-btn"
+              onClick={() => loadAudit(limit)}
+              disabled={loading}
+            >
+              {loading ? "Refreshing…" : "Refresh"}
+            </button>
+          </div>
+          <div className="audit-controls-meta">
+            {!loading && !error && rows.length > 0 && (
+              <span>
+                Showing <strong>{rows.length}</strong> entr
+                {rows.length === 1 ? "y" : "ies"}
+              </span>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* Status messages */}
+      {loading && (
+        <div className="audit-status audit-status-loading">
+          Loading audit trail…
+        </div>
+      )}
+
       {!loading && error && (
-        <p style={{ color: "crimson", fontWeight: 600 }}>{error}</p>
+        <div className="audit-status audit-status-error">
+          {error}
+        </div>
       )}
 
       {!loading && !error && rows.length === 0 && (
-        <p>No audit records yet. Make a menu edit to generate one.</p>
+        <div className="audit-status audit-status-empty">
+          No audit records yet. Make a menu edit to generate one.
+        </div>
       )}
 
+      {/* Table */}
       {!loading && !error && rows.length > 0 && (
-        <div style={{ overflowX: "auto" }}>
-          <table className="table" style={{ minWidth: 900 }}>
-            <thead>
-              <tr>
-                <th style={{ width: 160 }}>Time</th>
-                <th style={{ width: 90 }}>Action</th>
-                <th style={{ width: 110 }}>Menu ID</th>
-                <th>Changed By</th>
-                <th style={{ width: 120 }}>Details</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((r) => {
-                const isOpen = !!expanded[r.id];
-                return (
-                  <>
-                    <tr key={r.id}>
-                      <td>{r._whenStr}</td>
-                      <td>{r._actionStr}</td>
-                      <td>{r.menuItemId ?? ""}</td>
-                      <td>
-                        {r.changedByName || ""}
-                        {r.changedByEmail ? ` (${r.changedByEmail})` : ""}
-                      </td>
-                      <td>
-                        <button
-                          className="secondary-btn"
-                          onClick={() => toggleExpanded(r.id)}
-                        >
-                          {isOpen ? "Hide" : "View"}
-                        </button>
-                      </td>
-                    </tr>
-                    {isOpen && (
-                      <tr key={`${r.id}-expanded`}>
-                        <td colSpan={5} style={{ padding: "12px 8px" }}>
-                          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-                            <div>
-                              <h3 style={{ margin: "0 0 6px 0" }}>Before</h3>
-                              {renderSnapshot(r.before)}
-                            </div>
-                            <div>
-                              <h3 style={{ margin: "0 0 6px 0" }}>After</h3>
-                              {renderSnapshot(r.after)}
-                            </div>
-                          </div>
-                        </td>
-                      </tr>
-                    )}
-                  </>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+        <section className="audit-table-section">
+          <article className="audit-table-card">
+            <header className="audit-table-header">
+              <h2>Audit Entries</h2>
+              <p>
+                Expand a row to inspect the JSON snapshots of the menu item
+                before and after the change.
+              </p>
+            </header>
+
+            <div className="audit-table-scroll">
+              <table className="audit-table">
+                <thead>
+                  <tr>
+                    <th style={{ width: "18%" }}>Time</th>
+                    <th style={{ width: "12%" }}>Action</th>
+                    <th style={{ width: "12%" }}>Menu ID</th>
+                    <th style={{ width: "28%" }}>Changed By</th>
+                    <th style={{ width: "10%" }}>Details</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((r) => {
+                    const isOpen = !!expanded[r.id];
+                    return (
+                      <Fragment key={r.id}>
+                        <tr>
+                          <td>{r._whenStr}</td>
+                          <td>
+                            <span
+                              className={`audit-action-badge audit-action-${r._actionStr.toLowerCase()}`}
+                            >
+                              {r._actionStr}
+                            </span>
+                          </td>
+                          <td>{r.menuItemId ?? ""}</td>
+                          <td>
+                            {r.changedByName || ""}
+                            {r.changedByEmail ? (
+                              <span className="audit-email">
+                                {" "}
+                                ({r.changedByEmail})
+                              </span>
+                            ) : null}
+                          </td>
+                          <td>
+                            <button
+                              className="mm-btn mm-btn-secondary audit-toggle-btn"
+                              onClick={() => toggleExpanded(r.id)}
+                            >
+                              {isOpen ? "Hide" : "View"}
+                            </button>
+                          </td>
+                        </tr>
+
+                        {isOpen && (
+                          <tr className="audit-expanded-row">
+                            <td colSpan={5}>
+                              <div className="audit-snapshots-grid">
+                                <div className="audit-snapshot-column">
+                                  <h3>Before</h3>
+                                  {renderSnapshot(r.before)}
+                                </div>
+                                <div className="audit-snapshot-column">
+                                  <h3>After</h3>
+                                  {renderSnapshot(r.after)}
+                                </div>
+                              </div>
+                            </td>
+                          </tr>
+                        )}
+                      </Fragment>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </article>
+        </section>
       )}
     </div>
   );
