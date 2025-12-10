@@ -110,7 +110,7 @@ export default function CustomerMenu() {
         </nav>
       </header>
 
-      <main className="cashier-layout">
+      <main className="customer-layout">
         <section className="cashier-menu">
           <h2 className="series series-black">Black Tea Series</h2>
           <TeaSeriesGrid
@@ -134,7 +134,7 @@ export default function CustomerMenu() {
           />
         </section>
 
-        <aside className="cashier-panel">
+        <aside className="customer-panel">
           <div className="order-summary">
             <h3>Current Order</h3>
             <div className="summary-meta">

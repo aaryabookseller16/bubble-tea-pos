@@ -11,6 +11,10 @@
   --hp-shadow-lg: 0 24px 60px rgba(15, 23, 42, 0.75);
 }
 
+body {
+  padding: 0;
+}
+
 .hp-greeting{margin: 0; margin-left: 350px; color: #eee; text-align: center;}
 .hp-nav{display:flex;align-items:center;gap:0.5rem}
 .hp-nav-link{color:var(--accent);text-decoration:none;padding:0.4rem 0.6rem;border-radius:8px;font-weight:600}
@@ -42,6 +46,7 @@
 
 .hp-root {
   min-height: 100vh;
+  min-width: 100vw;
   background: radial-gradient(circle at top left, #1d2341 0, #050816 45%, #020617 100%);
   color: var(--hp-text-main);
   display: flex;
@@ -94,7 +99,6 @@
 .hp-home-main {
   flex: 1;
   width: 100%;
-  max-width: 1120px;
   padding: 1rem 1.5rem 2rem;
   display: flex;
   justify-content: center;
@@ -205,6 +209,8 @@ body.hide-widgets #google_translate_element,
 body.hide-widgets .skiptranslate,
 body.hide-widgets .goog-te-gadget,
 body.hide-widgets .goog-te-banner-frame { display: none !important; }
+body.hide-widgets .weather-widget {display: none !important; }
+body.hide-widgets .gt-container {display: none !important; }
 
 .hp-menuboard { padding: relative; }
 .hp-menuboard-title { margin-top: 0; }
@@ -586,7 +592,8 @@ html:has(.hp-menuboard) body {
 .hp-footer {
   width: 100%;
   text-align: center;
-  padding: 0.85rem 0 1.2rem;
+  padding-left: 25px;
+  padding-bottom: 25px;
   font-size: 0.8rem;
   color: rgba(148, 163, 184, 0.85);
 }
