@@ -150,8 +150,8 @@ export default function ManagerManageInventory() {
   // Prefer backend `isLow` if present, fallback to qty <= 10
   const isLowStock = (row) => {
     const qty = Number(row?.quantity);
-    if (row && typeof row.isLow === "boolean") return row.isLow;
-    return !isNaN(qty) && qty <= 10;
+    const threshold = row.threshold != null ? Number(row.threshold) : 10; // default threshold 10
+    return !isNaN(qty) && qty <= threshold;
   };
 
   return (
