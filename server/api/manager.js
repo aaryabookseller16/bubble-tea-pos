@@ -545,10 +545,10 @@ export async function getInventoryMovement(req, res) {
 
     // Default: last 7 days if params are not provided
     const today = new Date();
-    const defaultTo = today.toISOString().slice(0, 10);
+    const defaultTo = today.slice(0, 10);
     const defaultFrom = new Date(
       today.getTime() - 7 * 24 * 60 * 60 * 1000
-    ).toISOString().slice(0, 10);
+    ).slice(0, 10);
 
     const fromDate = normalizeDateString(from) || defaultFrom;
     const toDate = normalizeDateString(to) || defaultTo;
@@ -711,7 +711,18 @@ export async function getMonthlySummary(req, res) {
 export async function getXReport(req, res) {
   const generateReportFor = async (rawDate) => {
     try {
-      const normalized = normalizeDateString(rawDate || new Date().toISOString());
+      const bizDate = normalizeDateString(new Date().toISOString());
+      //check if Z-Report was already run today
+      const checkRes = await pool.query(
+        'SELECT 1 FROM z_report_log WHERE biz_date = $1 LIMIT 1;',
+        [bizDate]
+      );
+      if (checkRes.rows.length > 0) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ error: 'Z-Report already run for this date', date: bizDate }));
+      }
+
+      const normalized = normalizeDateString(rawDate || new Date());
 
       if (!normalized) {
         res.writeHead(400, { 'Content-Type': 'application/json' });
@@ -776,7 +787,7 @@ export async function getXReport(req, res) {
 
   if (req.method === 'GET') {
     const { date, day, reportDate, from, to } = parseQueryParams(req);
-    const rawDate = date || day || reportDate || from || to || new Date().toISOString();
+    const rawDate = date || day || reportDate || from || to || new Date();
     console.log('getXReport GET params:', { date, day, reportDate, from, to, rawDate });
     return generateReportFor(rawDate);
   }
@@ -795,7 +806,7 @@ export async function getXReport(req, res) {
       }
 
       const { date, day, reportDate, from, to } = payload;
-      const rawDate = date || day || reportDate || from || to || new Date().toISOString();
+      const rawDate = date || day || reportDate || from || to || new Date();
       console.log('getXReport POST payload:', { date, day, reportDate, from, to, rawDate });
       return generateReportFor(rawDate);
     });
@@ -998,6 +1009,8 @@ export async function editInventoryItem(req, res) {
 
         const unit = newItemData.unit ? String(newItemData.unit).trim() : null;
 
+        const threshold = newItemData.threshold ? String(newItemData.threshold).trim() : null;
+
         // Generate next numeric id for inventory
         const nextId = await getNextId('inventory');
 
@@ -1008,6 +1021,7 @@ export async function editInventoryItem(req, res) {
           name,
           quantity: qty,
           unit,
+          threshold: threshold
         };
 
         const columns = Object.keys(dbItem);

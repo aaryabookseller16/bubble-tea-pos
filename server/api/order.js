@@ -78,7 +78,7 @@ async function checkout(req, res) {
         const { order, orderItems, orderId, orderItemId } = parsedBody;
         
         //update all relevant tables in the database
-        sendOrder({order, orderItems, orderId});
+        await sendOrder({order, orderItems, orderId});
         sendOrderItems({orderItems, orderId, orderItemId});
         updateInventory({orderItems});
         
@@ -132,7 +132,7 @@ async function sendOrderItems({orderItems, orderId, orderItemId}) {
     //for each order item, add its information to the values array
     orderItems.forEach((oi, index) => {
       valuesClauses.push(
-        `($${paramIndex}, $${paramIndex + 1}, $${paramIndex + 2}, $${paramIndex + 3}, $${paramIndex + 4}, $${paramIndex + 5}, $${paramIndex + 6}, $${paramIndex + 7})`
+        `($${paramIndex}, $${paramIndex + 1}, $${paramIndex + 2}, $${paramIndex + 3}, $${paramIndex + 4}, $${paramIndex + 5}, $${paramIndex + 6}, $${paramIndex + 7}, $${paramIndex + 8})`
       );
       
       //increments orderItemId for each order item using index
@@ -144,7 +144,8 @@ async function sendOrderItems({orderItems, orderId, orderItemId}) {
         oi.notes,                 
         oi.sugar,                 
         oi.ice,                   
-        oi.tea                    
+        oi.tea,
+        oi.style              
       );
       
       //add values for OrderItem_Topping table
@@ -162,14 +163,14 @@ async function sendOrderItems({orderItems, orderId, orderItemId}) {
         toppingParamIndex += 2;
       });
 
-      //8 columns in OrderItem
-      paramIndex += 8;
+      //9 columns in OrderItem
+      paramIndex += 9;
       
     });
 
     //send all items in one query using multiple value sets
     const query = `
-      INSERT INTO OrderItem (id, "menuItemId", "orderId", size, notes, sugar, ice, tea)
+      INSERT INTO OrderItem (id, "menuItemId", "orderId", size, notes, sugar, ice, tea, style)
       VALUES ${valuesClauses.join(', ')}
     `;
 
@@ -385,6 +386,7 @@ async function getCustomerPoints(req, res) {
   });
 }
 
+//given customer id and points, set that customer's points
 async function updateCustomerPoints(req, res) {
   if (req.method !== 'POST') {
     res.writeHead(405, {'Content-Type':'application/json'});

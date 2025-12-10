@@ -41,7 +41,7 @@ export default function MenuBoard() {
     }, []);
 
     return (
-      <div className="hp-root">
+      <div className="hp-root menuboard-page">
         <div className="hp-menuboard">
           <h1 className="hp-menuboard-title">Full Menu</h1>
           <div className="hp-menuboard-header">

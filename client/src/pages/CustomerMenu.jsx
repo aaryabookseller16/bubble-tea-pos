@@ -1,6 +1,4 @@
-
-
-import { useEffect, useState } from "react";
+import { use, useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { getMenuItems } from "../services/menuService";
 import { getNextOrderId } from "../services/orderService";
@@ -10,6 +8,7 @@ import ItemCustomization from "../components/ItemCustomization";
 import TeaSeriesGrid from "../components/TeaSeriesGrid";
 import OrderItemList from "../components/OrderItemList";
 import Blur from "../components/Blur";
+import { getCustomerPoints } from "../services/orderService";
 
 export default function CustomerMenu() {
   const location = useLocation();
@@ -20,61 +19,36 @@ export default function CustomerMenu() {
   const [itemListOpen, setItemListOpen] = useState(false);
   const [editingExistingItem, setEditingExistingItem] = useState(null);
 
+  const [pointsToUse, setPointsToUse] = useState("");
+
   // obtain information from location if returning from checkout page
+  // also from proceeding from start page
   const [order, setOrder] = useState({
     orderId: location.state?.orderId ?? -1,
     employeeId:
       location.state?.employeeId ?? location.state?.order?.employeeId ?? -1,
     customerId:
-      location.state?.customerId ?? location.state?.order?.customerId ?? 1,
+      location.state?.customer?.id ?? location.state?.order?.customerId ?? 1,
   });
+
   const [orderItems, setOrderItems] = useState(
-    location.state?.orderItems ?? []
+    (location.state?.orderItems ?? []).map((oi) => ({
+      ...oi,
+      quantity: oi.quantity ?? 1,
+    }))
   );
+
   const [nextOrderItemId, setNextOrderItemId] = useState(0);
+  const customer = location.state?.customer;
 
-  const [customerName] = useState(
-    location.state?.customerName ?? "Customer"
-  );
+  const [customerPoints, setCustomerPoints] = useState(0);
 
-  const teaSeries = ["black tea", "green tea", "oolong tea", "something sweet"];
-
-  const [tempMax, setTempMax] = useState(null);
-  const [tempMin, setTempMin] = useState(null);
-  const [description, setDescription] = useState("");
-  const [weatherError, setWeatherError] = useState("");
-
-  const getWeather = async () => {
-    const url =
-      "https://weather.visualcrossing.com/VisualCrossingWebServices/rest/services/timeline/College Station/today?unitGroup=us&key=WR9D7J8XNUJC8R4EREPA8JPAM&contentType=json&include=days";
-
-    try {
-      setWeatherError("");
-      const response = await fetch(url);
-      if (!response.ok) {
-        throw new Error("Network response was not ok " + response.statusText);
-      }
-      const weatherData = await response.json();
-      const todayWeather = weatherData.days?.[0];
-      if (!todayWeather) {
-        throw new Error("No weather data for today");
-      }
-      setTempMax(todayWeather.tempmax);
-      setTempMin(todayWeather.tempmin);
-      setDescription(todayWeather.description || "");
-    } catch (error) {
-      console.error("Fetch error: ", error);
-      setWeatherError("Unable to load weather right now.");
-    }
-  };
-
-  // load full menu and orderId once on mount
+  // load full menu, orderId, and customerPoints once on mount
   useEffect(() => {
     async function loadMenu() {
       const items = await getMenuItems();
       setMenuItems(items);
     }
-    loadMenu();
 
     async function loadOrderId() {
       const id = await getNextOrderId();
@@ -83,64 +57,54 @@ export default function CustomerMenu() {
         orderId: id.nextId,
       }));
     }
+
+    async function loadCustomerPoints() {
+      try {
+        const res = await getCustomerPoints(order.customerId);
+        const pts = Number(res.points ?? 0);
+        console.log("Fetched customer points:", pts);
+        setCustomerPoints(pts);
+      } catch (err) {
+        console.error("Failed to load customer points:", err);
+        setCustomerPoints(0);
+      }
+    }
+
+    loadMenu();
     loadOrderId();
 
-  // pick a suggestion once per render
-  const suggestion =
-    teaSeries[Math.floor(Math.random() * teaSeries.length)];
+    if (order.customerId > 1) {
+      loadCustomerPoints();
+      setPointsToUse(location.state?.pointsToUse?.toString());
+    }
+    else {
+      setCustomerPoints(-1);
+    }
+  }, [location.key, order.customerId]);
+
+  //for customers inputting rewards points, clamp between 0 and points or dollar total
+  const handlePointsChange = (newPoints) => {
+    const maxAllowable = Math.min(
+      customerPoints,
+      Math.floor(
+        Number(
+          orderItems.reduce((sum, oi) => sum + (oi.totalPrice || 0) * (oi.quantity ?? 1), 0)
+        ).toFixed(2) * 10
+      )
+    );
+    
+    const clampedPoints = Math.max(0, Math.min(maxAllowable, newPoints || 0));
+    setPointsToUse(clampedPoints.toString());
+  };
 
   return (
     <div className="hp-root">
-      {/* Weather widget with animation-friendly structure */}
-      <div className="hp-weather-widget customer">
-        <div className="hp-weather-glow" />
-        <div className="hp-weather-inner">
-          {tempMax !== null && tempMin !== null ? (
-            <>
-              <div className="hp-weather-header">
-                <div className="hp-weather-label">Today in College Station</div>
-                <div className="hp-weather-temps">
-                  <span className="hp-weather-temp-high">
-                    High {tempMax}°F
-                  </span>
-                  <span className="hp-weather-temp-low">
-                    Low {tempMin}°F
-                  </span>
-                </div>
-              </div>
-
-              <div className="hp-weather-body">
-                {description && (
-                  <div className="hp-weather-description">
-                    {description}
-                  </div>
-                )}
-                <div className="hp-weather-mood">
-                  It&apos;s a good day for a cup of{" "}
-                  <span className="hp-weather-highlight">{suggestion}</span>.
-                </div>
-              </div>
-            </>
-          ) : weatherError ? (
-            <div className="hp-weather-error">
-              {weatherError}
-            </div>
-          ) : (
-            <div className="hp-weather-loading">
-              <div className="hp-weather-skeleton-line" />
-              <div className="hp-weather-skeleton-line thin" />
-              <div className="hp-weather-skeleton-pill" />
-            </div>
-          )}
-        </div>
-      </div>
-
       <header className="hp-header" style={{ marginBottom: "1rem" }}>
         <div className="hp-brand">
           <div className="hp-logo">T21</div>
           <div className="hp-title">Team 21 Tea</div>
         </div>
-        <h1 className="hp-greeting">Hello, {customerName}!</h1>
+        <h1 className="hp-greeting">Hello, {customer?.name ?? "Customer"}!</h1>
         <nav className="hp-nav">
           {/* Placeholder for future nav items, originally for link to go back home */}
         </nav>
@@ -174,7 +138,10 @@ export default function CustomerMenu() {
           <div className="order-summary">
             <h3>Current Order</h3>
             <div className="summary-meta">
-              Items: <strong>{orderItems.length}</strong>
+              Items:{" "}
+              <strong>
+                {orderItems.reduce((sum, oi) => sum + (oi.quantity ?? 1), 0)}
+              </strong>
             </div>
             <div className="summary-list">
               {orderItems.length === 0 ? (
@@ -184,19 +151,27 @@ export default function CustomerMenu() {
                   <div key={idx} className="summary-item-detailed">
                     <div className="summary-item-header">
                       <strong>{oi.menuItem?.name || oi.name || "Item"}</strong>
+                      <span
+                        style={{
+                          marginLeft: "0.5rem",
+                          fontSize: "0.9rem",
+                          color: "#666",
+                        }}
+                      >
+                        Qty: {oi.quantity ?? 1}
+                      </span>
                       <span className="summary-price">
-                        ${Number(oi.totalPrice).toFixed(2)}
+                        ${Number(oi.totalPrice * (oi.quantity ?? 1)).toFixed(2)}
                       </span>
                     </div>
                     <div className="summary-item-details">
                       <small>
-                        Size: {oi.size} | Ice: {oi.ice}% | Sweetness:{" "}
-                        {oi.sugar}%
+                        Size: {oi.size} | Ice: {oi.ice}% | Sweetness: {oi.sugar}
+                        %
                       </small>
                       {oi.toppings && oi.toppings.length > 0 && (
                         <small>
-                          Toppings:{" "}
-                          {oi.toppings.map((t) => t.name).join(", ")}
+                          Toppings: {oi.toppings.map((t) => t.name).join(", ")}
                         </small>
                       )}
                       {oi.notes && <small>Notes: {oi.notes}</small>}
@@ -211,7 +186,10 @@ export default function CustomerMenu() {
                 <strong>
                   $
                   {Number(
-                    orderItems.reduce((sum, oi) => sum + oi.totalPrice, 0)
+                    orderItems.reduce(
+                      (sum, oi) => sum + oi.totalPrice * (oi.quantity ?? 1),
+                      0
+                    )
                   ).toFixed(2)}
                 </strong>
               </div>
@@ -239,10 +217,22 @@ export default function CustomerMenu() {
                 border: "1px solid #e0e0e0",
               }}
             >
-              <h3 style={{ marginTop: 0, marginBottom: "0.5rem" }}>
+              <h3
+                style={{
+                  marginTop: 0,
+                  marginBottom: "0.5rem",
+                  color: "#1f1f1f",
+                }}
+              >
                 Reward Points
               </h3>
-              <p style={{ margin: "0 0 1rem 0", fontSize: "14px" }}>
+              <p
+                style={{
+                  margin: "0 0 1rem 0",
+                  fontSize: "14px",
+                  color: "#1f1f1f",
+                }}
+              >
                 You have <strong>{customerPoints}</strong> points
               </p>
               <label
@@ -250,34 +240,76 @@ export default function CustomerMenu() {
                   display: "block",
                   marginBottom: "0.5rem",
                   fontSize: "14px",
+                  color: "#1f1f1f",
                 }}
               >
                 How many points do you want to use for discount?
               </label>
-              <input
-                type="number"
-                min="0"
-                max={customerPoints}
-                value={pointsToUse}
-                onChange={(e) => {
-                  const val = Math.max(
-                    0,
-                    Math.min(customerPoints, parseInt(e.target.value) || 0)
-                  );
-                  setPointsToUse(val);
-                }}
-                style={{
-                  width: "100%",
-                  padding: "8px",
-                  fontSize: "14px",
-                  border: "1px solid #ccc",
-                  borderRadius: "4px",
-                  boxSizing: "border-box",
-                  marginBottom: "0.5rem",
-                }}
-              />
+              <div className="quantity-wrapper">
+                <button 
+                  className="qty-btn" 
+                  onClick={() => handlePointsChange((Number(pointsToUse) || 0) - 1)}
+                >
+                  -
+                </button>
+                <input
+                  disabled={orderItems.length === 0}
+                  placeholder="0"
+                  min="0"
+                  max={Math.min(
+                    customerPoints,
+                    Math.floor(
+                      Number(
+                        orderItems.reduce(
+                          (sum, oi) => sum + oi.totalPrice * (oi.quantity ?? 1),
+                          0
+                        )
+                      ).toFixed(2) * 10
+                    )
+                  )}
+                  value={pointsToUse}
+                  onChange={(e) => {
+                    const raw = e.target.value;
+
+                    if (raw === "") return setPointsToUse("");
+
+                    const maxAllowable = Math.min(
+                      customerPoints,
+                      Math.floor(
+                        Number(
+                          orderItems.reduce(
+                            (sum, oi) => sum + oi.totalPrice * (oi.quantity ?? 1),
+                            0
+                          )
+                        ).toFixed(2) * 10
+                      )
+                    );
+                    const val = Math.max(
+                      0,
+                      Math.min(maxAllowable, parseInt(e.target.value) || 0)
+                    );
+                    setPointsToUse(val.toString());
+                  }}
+                  style={{
+                    width: "100%",
+                    padding: "8px",
+                    fontSize: "14px",
+                    border: "1px solid #ccc",
+                    borderRadius: "4px",
+                    boxSizing: "border-box",
+                    marginBottom: "0.5rem",
+                  }}
+                  aria-label="Points To Use"
+                />
+                <button 
+                  className="qty-btn" 
+                  onClick={() => handlePointsChange((Number(pointsToUse) || 0) + 1)}
+                >
+                  +
+                </button>
+              </div>
               <small style={{ display: "block", color: "#666" }}>
-                Discount: ${(pointsToUse * 0.1).toFixed(1)} (1 point = $0.1)
+                Discount: ${((Number(pointsToUse) || 0) * 0.1).toFixed(1)} (1 point = $0.1)
               </small>
             </div>
           )}
@@ -293,17 +325,22 @@ export default function CustomerMenu() {
                 state={{
                   order: order,
                   orderItems: orderItems,
-                  customerName: customerName,
-                  customerID: order.customerId,
-                  pointsToUse: pointsToUse,
-                  pointsAvailable: customerPoints,
+                  customer: customer,
+                  pointsToUse: Math.min(Number(pointsToUse), 
+                    Math.floor(Number(orderItems.reduce((sum, oi) => sum + oi.totalPrice * (oi.quantity ?? 1),0)))),
+                  pointsAvailable: customerPoints ?? 0,
                   discountAmount: pointsToUse * 0.1,
                 }}
                 className="checkout-button"
               >
                 Checkout $
-                {Number(
-                  orderItems.reduce((sum, oi) => sum + oi.totalPrice, 0)
+                {(
+                  Number(
+                    orderItems.reduce(
+                      (sum, oi) => sum + oi.totalPrice * (oi.quantity ?? 1),
+                      0
+                    )
+                  ).toFixed(2) - ((Number(pointsToUse) || 0) * 0.1).toFixed(2)
                 ).toFixed(2)}
               </Link>
             )}
@@ -325,13 +362,20 @@ export default function CustomerMenu() {
             setEditingExistingItem(null);
           }}
           onSuccess={(newItem) => {
+            const normalizedItem = {
+              ...newItem,
+              quantity: newItem.quantity ?? 1,
+            };
+
             if (editingExistingItem) {
               setOrderItems((prev) =>
-                prev.map((oi) => (oi.id === newItem.id ? newItem : oi))
+                prev.map((oi) =>
+                  oi.id === normalizedItem.id ? normalizedItem : oi
+                )
               );
               setEditingExistingItem(null);
             } else {
-              setOrderItems((prev) => [...prev, newItem]);
+              setOrderItems((prev) => [...prev, normalizedItem]);
               setNextOrderItemId((prev) => prev + 1);
             }
             setItemOpen(false);

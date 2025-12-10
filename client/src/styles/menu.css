@@ -97,17 +97,17 @@ html, body {
   margin-top: 8px; 
 }
 
-.order-summary h3 { margin: 0 0 0.5rem 0; }
+.order-summary h3 { margin: 0 0 0.5rem 0; color: black; }
 .summary-meta { color: var(--muted); margin-bottom: 0.5rem; }
 .summary-list { max-height: 220px; overflow-y: auto; margin-bottom: 0.6rem; }
 .summary-item { display:flex; justify-content:space-between; align-items:center; padding:0.45rem; border-radius:8px; background: #fbfbfb; margin-bottom:0.45rem; border:1px solid rgba(0,0,0,0.03); }
 .summary-item-detailed { padding:0.6rem; border-radius:8px; background: #fbfbfb; margin-bottom:0.5rem; border:1px solid rgba(0,0,0,0.03); }
-.summary-item-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem; }
+.summary-item-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem; color: #1f1f1f }
 .summary-item-details { display:flex; flex-direction:column; gap:0.6rem; }
 .summary-item-details small { color: var(--muted); font-size:0.8rem; line-height:1.2; }
 .summary-price { color: var(--muted); font-size:0.95rem; }
 .summary-empty { color: var(--muted); padding: 0.5rem 0; }
-.summary-total { margin-top:0.5rem; font-size:1.05rem; display:flex; justify-content:space-between; align-items:center; }
+.summary-total { margin-top:0.5rem; font-size:1.05rem; display:flex; justify-content:space-between; align-items:center; color: #1f1f1f }
 
 .panel-actions { margin-top: 0.6rem; display:flex; flex-direction:column; gap:0.5rem; width: 100%; }
 .panel-button { width:100%; padding:0.6rem; border-radius:10px; background:#f59e0b; color:white; border:none; font-weight:700; cursor:pointer; display: block; }
@@ -227,19 +227,29 @@ html, body {
 
 .customization-section.ice,
 .customization-section.sugar,
-.customization-section.tea {
-  align-items: center;
-}
-
+.customization-section.tea,
 .customization-section.size {
   align-items: center;
 }
+
+.customization-section.style {
+  align-items: center;
+  width: 85%;
+}
+
+.customization-section
 
 .customization-section:hover {
   border-color: rgba(100,100,255,0.2);
   box-shadow: 0 4px 12px rgba(100,100,255,0.08);
 }
 
+.customization-column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
 .size-options {
   display: flex;
   flex-direction: column;
@@ -265,6 +275,38 @@ html, body {
   padding: 0.4rem;
   border-radius: 6px;
   text-align: center;
+}
+
+.quantity-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.qty-btn {
+  width: 56px;
+  height: 56px;
+  font-size: 22px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background: #7070dd;
+  color: white;
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  user-select: none;
+}
+
+
+.qty-input {
+  width: 70px;
+  height: 48px;
+  padding: 8px;
+  font-size: 16px;
+  text-align: center;
+  border: 1px solid #ccc;
+  border-radius: 6px;
 }
 
 .customization-label {

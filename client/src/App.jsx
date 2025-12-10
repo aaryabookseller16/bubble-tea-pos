@@ -37,8 +37,10 @@ export default function App() {
       <div style={{
         display: "flex",
         alignItems: "center",
-        gap: "5rem",
-      }}>
+        gap: "10rem",
+      }} 
+          role="navigation"
+      >
         <Weather />
         <GoogleTranslate />
       </div>
