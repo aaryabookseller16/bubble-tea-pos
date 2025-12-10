@@ -255,7 +255,7 @@ export async function getInventoryMovement(fromDate, toDate, limit = 500) {
       }
 
       if (d instanceof Date) {
-        return d.toISOString().slice(0, 10);
+        return d.slice(0, 10);
       }
 
       return String(d).slice(0, 10);
@@ -438,11 +438,11 @@ export async function getXReport(date) {
   try {
     let dateStr;
     if (date instanceof Date) {
-      dateStr = date.toISOString().slice(0, 10);
+      dateStr = date.slice(0, 10);
     } else if (typeof date === "string" && date.trim() !== "") {
       dateStr = date.trim();
     } else {
-      dateStr = new Date().toISOString().slice(0, 10);
+      dateStr = new Date().slice(0, 10);
     }
 
     const params = new URLSearchParams({
@@ -465,7 +465,7 @@ export async function runZReport(date) {
   try {
     let dateStr = null;
     if (date instanceof Date) {
-      dateStr = date.toISOString().slice(0, 10);
+      dateStr = date.slice(0, 10);
     } else if (typeof date === "string" && date.trim() !== "") {
       dateStr = date.trim();
     }
