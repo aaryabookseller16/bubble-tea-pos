@@ -7,10 +7,8 @@ import "../styles/manager-inventory-movement.css";
 // Shows inventory changes between a start/end date and allows CSV export.
 
 export default function Manager_InventoryMovement() {
-  const todayStr = new Date().toISOString().slice(0, 10);
-  const weekAgoStr = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000)
-    .toISOString()
-    .slice(0, 10);
+  const todayStr = new Date().toLocaleDateString('en-CA').slice(0, 10);
+  const weekAgoStr = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toLocaleDateString('en-CA').slice(0, 10);
 
   const [from, setFrom] = useState(weekAgoStr);
   const [to, setTo] = useState(todayStr);
