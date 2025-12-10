@@ -11,10 +11,23 @@
   --mm-accent: #2563eb;
 }
 
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+}
+
 /* Page layout */
 .manager-menu-page {
   min-height: 100vh;
-  width: 100%;
+  min-width: 100vw;
+  max-width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -43,7 +56,7 @@
 /* Back button row (if present) */
 .manager-menu-header {
   width: 100%;
-  max-width: 1080px;
+  /*max-width: 1080px; */
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -74,12 +87,13 @@
 /* Grid container */
 .manager-menu-grid {
   width: 100%;
-  max-width: 1080px;
+  max-width: 100%;  
   margin-top: 24px;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 20px;
 }
+
 
 /* Each tile/card (your <Link> elements) */
 .manager-menu-card {
@@ -125,7 +139,7 @@
 /* Footer area if you keep anything below the grid */
 .manager-menu-footer {
   width: 100%;
-  max-width: 1080px;
+  /*max-width: 1080px;*/
   margin-top: 20px;
   text-align: right;
 }

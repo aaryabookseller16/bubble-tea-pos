@@ -45,6 +45,7 @@ export default function Weather() {
         marginBottom: "10px",
         color: "#000",
       }}
+      className="weather-widget"
     >
       {tempMax !== null && tempMin !== null ? (
         <div>

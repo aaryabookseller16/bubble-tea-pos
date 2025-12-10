@@ -10,7 +10,7 @@ import Grid from '@mui/material/Grid';
 
 export default function TeaSeriesGrid({menuItems, teaId, onClick, style=""}) {
     return (
-        <Grid container spacing={2} columns={{xs: 2, sm: 3, md: 4}} sx={{width: '100%', maxWidth: '100%'}}>
+        <Grid container spacing={2} columns={style === " cashier" ? { xs: 3, sm: 4, md: 8 } : { xs: 2, sm: 3, md: 4 }} sx={{width: '100%', maxWidth: '100%'}}>
           
           {//filter to only include drinks made with the same tea
           }

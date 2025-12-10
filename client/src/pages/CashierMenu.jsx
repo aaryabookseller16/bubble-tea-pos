@@ -53,6 +53,9 @@ export default function CashierMenu() {
       }));
     }
     loadOrderId();
+
+    document.body.classList.add('hide-widgets');
+    return () => document.body.classList.remove('hide-widgets');
   }, []);
 
   //update edit order and checkout buttons when order items change
@@ -60,16 +63,11 @@ export default function CashierMenu() {
 
   return (
     <div className="hp-root">
-      <header className="hp-header" style={{ marginBottom: "1rem" }}>
+      <header className="hp-header" style={{ marginBottom: "0rem" }}>
         <div className="hp-brand">
           <div className="hp-logo">T21</div>
           <div className="hp-title">Team 21 Tea — Cashier</div>
         </div>
-        {/* 
-        <nav className="hp-nav">
-          <Link to="/" className="hp-nav-link">Home</Link>
-        </nav>
-        */}
       </header>
 
       <main className="cashier-layout">
@@ -100,7 +98,7 @@ export default function CashierMenu() {
         </section>
 
         <aside className="cashier-panel">
-          <div className="order-summary">
+          <div className="order-summary cashier">
             <h3>Current Order</h3>
             <div className="summary-meta">
               Items:{" "}
@@ -108,73 +106,22 @@ export default function CashierMenu() {
                 {orderItems.reduce((sum, oi) => sum + (oi.quantity ?? 1), 0)}
               </strong>
             </div>
-            <div className="summary-list">
-              {orderItems.length === 0 ? (
-                <div className="summary-empty">
-                  No items yet. Add items from the menu.
-                </div>
-              ) : (
-                orderItems.slice(0, 6).map((oi, idx) => (
-                  <div key={idx} className="summary-item-detailed">
-                    <div className="summary-item-header">
-                      <strong>{oi.menuItem?.name || oi.name || "Item"}</strong>
-                      <span
-                        style={{
-                          marginLeft: "0.5rem",
-                          fontSize: "0.9rem",
-                          color: "#666",
-                        }}
-                      >
-                        Qty: {oi.quantity ?? 1}
-                      </span>
-                      <span className="summary-price">
-                        ${Number(oi.totalPrice * (oi.quantity ?? 1)).toFixed(2)}
-                      </span>
-                    </div>
-                    <div className="summary-item-details">
-                      <small>
-                        Size: {oi.size} | Ice: {oi.ice}% | Sweetness: {oi.sugar}
-                        %
-                      </small>
-                      {oi.toppings && oi.toppings.length > 0 && (
-                        <small>
-                          Toppings: {oi.toppings.map((t) => t.name).join(", ")}
-                        </small>
-                      )}
-                      {oi.notes && <small>Notes: {oi.notes}</small>}
-                    </div>
-                  </div>
-                ))
-              )}
-            </div>
+            
 
-            <div className="summary-total">
-              Total:{" "}
-              <strong>
-                $
-                {Number(
-                  orderItems.reduce(
-                    (sum, oi) => sum + oi.totalPrice * (oi.quantity ?? 1),
-                    0
-                  )
-                ).toFixed(2)}
-              </strong>
-            </div>
-
-            <div className="panel-actions">
+            <div className="panel-actions cashier">
               <button
-                className="panel-button"
+                className="panel-button cashier"
                 onClick={() => setItemListOpen(true)}
                 disabled={orderItems.length === 0}
               >
-                Edit Order
+                View/Edit Order
               </button>
 
               {orderItems.length === 0 ? (
                 <button
                   disabled
                   className="disabled-link"
-                  style={{ width: "100%", marginTop: "0.75rem" }}
+                  style={{ width: "100%"}}
                 >
                   Checkout
                 </button>
@@ -183,7 +130,7 @@ export default function CashierMenu() {
                   to="/cashierCheckout"
                   state={{ order: order, orderItems: orderItems }}
                   className="checkout-button"
-                  style={{ width: "100%", marginTop: "0.75rem" }}
+                  style={{ width: "100%"}}
                 >
                   Checkout $
                   {Number(
@@ -223,6 +170,7 @@ export default function CashierMenu() {
             setItemOpen(false);
           }}
           existingItem={editingExistingItem}
+          style="cashier"
         />
       )}
 

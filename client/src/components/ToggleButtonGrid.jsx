@@ -34,7 +34,7 @@ export default function ToggleButtonGrid({labels, start, style, onChange}) {
         <>
         <ToggleButtonGroup exclusive value={selected} onChange={handleChange} className={`toggle-button-grid ${style}`}>
             {labels.map(label => (
-                <ToggleButton value={label} className='toggle-button-element'>
+                <ToggleButton value={label} className={`toggle-button-element ${style}`}>
                     {label}
                 </ToggleButton>
             ))}
