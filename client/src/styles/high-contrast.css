@@ -357,6 +357,11 @@ html.high-contrast-theme .hp-hero-sub {
   color: #ffff00;
 }
 
+html.high-contrast-theme .qty-btn {
+  background: #ffff00;
+  color: black;
+}
+
 html.high-contrast-theme .hp-hero-card {
   background: #000000;
   border: 3px solid #ffff00;
