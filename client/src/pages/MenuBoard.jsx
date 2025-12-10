@@ -99,24 +99,50 @@ export default function MenuBoard() {
               )}
             </div>
 
-            {/* Toppings with images and prices, boxed */}
-            <section className="hp-menuboard-list toppings hp-menuboard-section hp-menuboard-box">
-              <h2 className="series series-green">Toppings</h2>
-              {toppings.map(t => (
-                <div className="hp-menuboard-item" key={t.id}>
-                  <img
-                    src={`/topping${t.id}.webp`}
+            <div className="hp-menuboard-right">
+             <section className="hp-menuboard-list toppings hp-menuboard-section hp-menuboard-box">
+               <h2 className="series series-green">Toppings</h2>
+               {toppings.map(t => (
+                 <div className="hp-menuboard-item" key={t.id}>
+                   <img
+                     src={`/topping${t.id}.webp`}
                     alt={t.name}
-                    className="hp-menuboard-image topping"
-                    onError={(e) => { e.target.style.visibility = 'hidden'; }}
-                  />
-                  <div className="hp-menuboard-info">
-                    <p className="hp-menuboard-name">{t.name}</p>
-                    <p className="hp-menuboard-price">+${Number(t.price).toFixed(2)}</p>
-                  </div>
-                </div>
-              ))}
-            </section>
+                     className="hp-menuboard-image topping"
+                     onError={(e) => { e.target.style.visibility = 'hidden'; }}
+                   />
+                   <div className="hp-menuboard-info">
+                     <p className="hp-menuboard-name">{t.name}</p>
+                     <p className="hp-menuboard-price">+${Number(t.price).toFixed(2)}</p>
+                   </div>
+                 </div>
+               ))}
+             </section>
+
+             {/* Customizations UNDER toppings, still in right column */}
+             <section className="hp-menuboard-section hp-menuboard-box" style={{ marginTop: '1rem' }}>
+               <h2 className="series series-oolong">Customizations</h2>
+               <div className="hp-customizations">
+                 <div className="hp-customizations-group">
+                   <p className="customization-label">Sugar % 🍚</p>
+                   <div className="hp-customizations-options">
+                     <span>0</span><span>50</span><span>100</span><span>150</span>
+                   </div>
+                 </div>
+                 <div className="hp-customizations-group">
+                   <p className="customization-label">Ice % 🧊</p>
+                   <div className="hp-customizations-options">
+                     <span>0</span><span>50</span><span>100</span><span>125</span>
+                   </div>
+                 </div>
+                 <div className="hp-customizations-group">
+                   <p className="customization-label">Style 🛠️</p>
+                   <div className="hp-customizations-options">
+                     <span>Blended</span><span>Iced</span><span>Hot</span>
+                   </div>
+                 </div>
+               </div>
+             </section>
+           </div>
           </div>
         </div>
       </div>
