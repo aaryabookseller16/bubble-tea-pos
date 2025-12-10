@@ -57,7 +57,20 @@ export default function Weather() {
             <b>Low</b>: {tempMin}°F
           </div>
           <br />
-          {description && <div>{description}</div>}
+          {description && (
+            <div
+              style={{
+                color: "white",
+                backgroundColor: "rgba(0, 0, 0, 0.35)",
+                padding: "6px 10px",
+                borderRadius: "6px",
+                display: "inline-block",
+                backdropFilter: "blur(4px)",
+              }}
+            >
+              {description}
+            </div>
+          )}
           <br />
           <div>
             It's a good day for a cup of{" "}
