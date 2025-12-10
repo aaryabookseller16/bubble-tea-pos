@@ -161,6 +161,11 @@
   font-weight: 600;
 }
 
+.audit-status-row button,
+.audit-status-row .mm-btn {
+  margin-left: 20px;
+}
+
 .audit-error {
   margin-top: 14px;
   padding: 10px 12px;
