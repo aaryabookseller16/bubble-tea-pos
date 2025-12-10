@@ -545,9 +545,11 @@ export async function getInventoryMovement(req, res) {
 
     // Default: last 7 days if params are not provided
     const today = new Date();
-    const defaultTo = today.slice(0, 10);
-    const defaultFrom = new Date(
-      today.getTime() - 7 * 24 * 60 * 60 * 1000
+    const formatHelper = (d) => d.toLocaleDateString('en-CA');
+
+    const defaultTo = formatHelper(today).slice(0, 10);
+    const defaultFrom = formatHelper(
+      new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000)
     ).slice(0, 10);
 
     const fromDate = normalizeDateString(from) || defaultFrom;
