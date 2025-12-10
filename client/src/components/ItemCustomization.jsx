@@ -21,6 +21,7 @@ export default function ItemCustomization({
   onExit,
   onSuccess,
   existingItem = null,
+  style = ""
 }) {
   const [toppings, setToppings] = useState([]);
   const [selectedToppings, setSelectedToppings] = useState([]);
@@ -191,7 +192,7 @@ export default function ItemCustomization({
 
       <div className="customization-container">
         {/*functionality for each customizable feature of the drink*/}
-        <div className="customization-section ice">
+        <div className={`customization-section ice ${style}`}>
           <div>
             <p className="customization-label">Ice % 🧊</p>
           </div>
@@ -199,7 +200,7 @@ export default function ItemCustomization({
             <ToggleButtonGrid
               labels={["0", "50", "100", "125"]}
               start={startingIndices.ice}
-              style="ice"
+              style={`ice ${style}`}
               onChange={handleIceChange}
             />
           </div>
@@ -210,7 +211,7 @@ export default function ItemCustomization({
           <ToggleButtonGrid
             labels={["0", "50", "100", "150"]}
             start={startingIndices.sugar}
-            style="sugar"
+            style={`sugar ${style}`}
             onChange={handleSugarChange}
           />
         </div>
@@ -222,7 +223,7 @@ export default function ItemCustomization({
               <ToggleButtonGrid
                 labels={["Small", "Medium", "Large"]}
                 start={startingIndices.size}
-                style="size"
+                style={`size ${style}`}
                 onChange={handleSizeChange}
               />
             </div>
@@ -239,17 +240,11 @@ export default function ItemCustomization({
           <ToggleButtonGrid
             labels={["Black", "Green", "Oolong"]}
             start={startingIndices.tea}
-            style="tea"
+            style={`tea ${style}`}
             onChange={handleTeaChange}
           />
         </div>
       </div>
-      <TextField
-        prompt="Notes"
-        onChange={handleNotesChange}
-        style="notes"
-        value={notes}
-      />
 
       <div className="customization-column">
         {/*creates button grid of all toppings on the menu
@@ -284,7 +279,7 @@ export default function ItemCustomization({
           <ToggleButtonGrid
             labels={["Blended", "Iced", "Hot"]}
             start={startingIndices.style}
-            style="tea"
+            style={`tea ${style}`}
             onChange={handleStyleChange}
           />
         </div>
@@ -319,19 +314,27 @@ export default function ItemCustomization({
 
       </div>
 
+      <div className="customization-right-column">
+        <img src={`drink${item.id}.png`} className="item-image" />
 
-      <button
-        onClick={() => {
-          onSuccess({ ...orderItem, quantity: quantity });
-          onExit(null);
-        }}
-        className="add-item-button"
-      >
-        Add to Order
-        <br></br>${Number(quantity * orderItem.totalPrice).toFixed(2)}
-      </button>
+        <TextField
+        prompt="Notes"
+        onChange={handleNotesChange}
+        style="notes"
+        value={notes}
+        />
 
-      <img src={`drink${item.id}.png`} className="item-image" />
+        <button
+          onClick={() => {
+            onSuccess({ ...orderItem, quantity: quantity });
+            onExit(null);
+          }}
+          className="add-item-button"
+        >
+          Add to Order
+          <br></br>${Number(quantity * orderItem.totalPrice).toFixed(2)}
+        </button>
+      </div>
     </div>
   );
 }

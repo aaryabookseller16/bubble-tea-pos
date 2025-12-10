@@ -268,7 +268,8 @@ html, body {
   width: 85%;
 }
 
-.customization-section
+.customization-section.ice.cashier {
+}
 
 .customization-section:hover {
   border-color: rgba(100,100,255,0.2);
@@ -281,6 +282,13 @@ html, body {
   align-items: center;
   gap: 12px;
 }
+
+.customization-right-column {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
 .size-options {
   display: flex;
   flex-direction: column;
@@ -575,6 +583,10 @@ html, body {
   min-height: 70px !important;
   color: black !important;
 } 
+
+.toggle-button-element.cashier {
+  min-height: 20px !important;
+}
 
 .toggle-button-element.Mui-selected {
   background-color: #afa !important;

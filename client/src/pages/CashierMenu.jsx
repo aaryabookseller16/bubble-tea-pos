@@ -170,6 +170,7 @@ export default function CashierMenu() {
             setItemOpen(false);
           }}
           existingItem={editingExistingItem}
+          style="cashier"
         />
       )}
 
