@@ -124,6 +124,8 @@
   flex-direction: column;
   justify-content: center;
   max-width: 640px;
+  width: 100%;
+  margin: 0 auto;
   align-items: center;
   text-align: center;
 }
@@ -155,6 +157,7 @@
   flex-wrap: wrap;
   gap: 0.85rem;
   margin-bottom: 2.25rem;
+  justify-content: center;
 }
 
 .cta-button {
@@ -317,18 +320,38 @@ html:has(.hp-menuboard) body {
 
 .hp-auth-panel {
   margin-top: 0.75rem;
-  padding: 1.4rem 1.6rem;
+  padding: 1.4rem 1.6rem 1.5rem;
   border-radius: 18px;
   background: radial-gradient(circle at top left, rgba(15, 23, 42, 0.98), rgba(15, 23, 42, 0.85));
   border: 1px solid rgba(148, 163, 184, 0.55);
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  column-gap: 2rem;
-  row-gap: 0.5rem;
   box-shadow: 0 18px 40px rgba(15, 23, 42, 0.8);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.9rem;
+}
+
+.hp-auth-header {
+  text-align: center;
+  margin-bottom: 0.25rem;
+}
+
+.hp-auth-header h3 {
+  margin: 0 0 0.25rem;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.hp-auth-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.5rem;
 }
 
 .hp-auth-section {
+  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -361,6 +384,24 @@ html:has(.hp-menuboard) body {
   margin-bottom: 0.45rem;
   color: rgba(199, 210, 254, 0.95);
   opacity: 0.9;
+}
+
+.hp-auth-google {
+  margin-top: 0.2rem;
+  padding: 0.18rem;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.9);
+  box-shadow: 0 14px 30px rgba(15, 23, 42, 0.75);
+  transition:
+    transform 0.15s ease-out,
+    box-shadow 0.15s ease-out,
+    background 0.15s ease-out;
+}
+
+.hp-auth-google:hover {
+  transform: translateY(-1px) scale(1.02);
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.9);
+  background: rgba(15, 23, 42, 0.98);
 }
 
 .hp-auth-staff {
@@ -568,11 +609,13 @@ html:has(.hp-menuboard) body {
   .hp-hero-right {
     padding: 1.2rem 1.75rem 1.9rem;
   }
-
+  
   .hp-auth-panel {
-    grid-template-columns: 1fr;
     padding: 0.9rem 1rem 1.05rem;
-    row-gap: 0.85rem;
+  }
+
+  .hp-auth-row {
+    flex-direction: column;
   }
 }
 
@@ -633,6 +676,11 @@ html:has(.hp-menuboard) body {
 
   /* subtle float animation */
   animation: hpWeatherFloat 6s ease-in-out infinite;
+}
+
+/* Hide the floating weather widget on the homepage hero */
+.hp-root .hp-weather:not(.customer) {
+  display: none;
 }
 
 /* for the customer menu placement */
