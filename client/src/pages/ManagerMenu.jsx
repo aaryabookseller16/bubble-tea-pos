@@ -45,7 +45,7 @@ export default function ManagerMenu() {
             <p>Manage staff names and roles.</p>
           </Link>
 
-          <Link to="/manager/customer-reviews" className="manager-menu-card">
+          <Link to="/manager/customerReviews" className="manager-menu-card">
             <h2>Customer Reviews</h2>
             <p>Read feedback submitted by customers.</p>
           </Link>
