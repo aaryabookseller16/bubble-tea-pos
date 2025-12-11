@@ -101,7 +101,10 @@ async function sendOrder({order, orderItems, orderId}) {
   try {
     //sum price of order items
     const totalPrice = orderItems.reduce((sum, oi) => sum + Number(oi.totalPrice), 0.0);
-    const currentDate = new Date();
+
+    const currentDate = new Date().toLocaleString('sv-SE', {
+      timeZone: 'America/Chicago'
+    }).replace(' ', 'T');
 
     await pool.query(
       `INSERT INTO "Order" (id, date, price, "employeeId", "customerId")

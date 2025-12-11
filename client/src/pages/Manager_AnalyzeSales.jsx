@@ -131,7 +131,7 @@ export default function ManagerAnalyzeSales() {
 
   return (
     <div className="manager-analyze-sales">
-      <h1>Manager Analytics</h1>
+      <h1 style={{color: 'black'}}>Manager Analytics</h1>
 
       {/* Summary Bar */}
       <div className="summary-bar">
