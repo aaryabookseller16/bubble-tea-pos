@@ -15,7 +15,13 @@ export default function Homepage() {
   const [loginError, setLoginError] = useState("");
   const [tempMax, setTempMax] = useState(null);
   const [tempMin, setTempMin] = useState(null);
-  const [description, setDescription] = useState("");
+  const [description, setDescription] = useState(""); 
+
+  //hide weather, translate, contrast widgets for portal page
+  useEffect(() => {
+    document.body.classList.add('hide-widgets');
+    return () => document.body.classList.remove('hide-widgets');
+  }, []);
 
   const teaSeries = [
     "black tea",

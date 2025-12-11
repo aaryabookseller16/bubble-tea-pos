@@ -819,6 +819,16 @@ export async function getXReport(req, res) {
   res.end(JSON.stringify({ error: 'Method Not Allowed' }));
 }
 
+//helper for Z-Report to convert UTC business date to central time
+function toCentralDateString(bizDateUTC) {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Chicago",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).format(new Date(bizDateUTC));
+}
+
 // Z-Report: business day summary with logging and one-run-per-date enforcement.
 export async function runZReport(req, res) {
   if (req.method !== 'POST') {
@@ -872,8 +882,8 @@ export async function runZReport(req, res) {
         ORDER BY hour ASC;
       `;
       const [summaryResult, hourlyResult] = await Promise.all([
-        pool.query(summarySql, [bizDate]),
-        pool.query(hourlySql, [bizDate])
+        pool.query(summarySql, [toCentralDateString(bizDate)]),
+        pool.query(hourlySql, [toCentralDateString(bizDate)])
       ]);
       const summaryRow = summaryResult.rows[0] || {};
       const orderCount = summaryRow.order_count ?? 0;
